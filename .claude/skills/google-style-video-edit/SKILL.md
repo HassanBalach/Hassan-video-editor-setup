@@ -58,7 +58,29 @@ otherwise). He is a creator, not a video engineer: explain choices in one line e
 - Keep the face visible except during hero cards. Overlays live in safe zones (see style guide).
 - End with the outro card: four dots → the main mantra → one-line takeaway → "Follow for more".
 
+## B-roll (cutaways)
+
+Hassan wants B-roll in his edits. Stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked
+from cloud sessions, so offer: **A** animated B-roll built in HyperFrames (default), **B** clips he records or
+downloads himself, **C** allow Pexels for the environment + a Pexels API key via the secure credential form.
+
+Animated B-roll rules (see `projects/reel-3` for five working examples: maze, road of people, stairs climb,
+start button + cursor, ? → ✓ rows):
+- a full-screen `.broll` layer (paper background + dot grid) that slides up over the video
+  (`broll(sel, tin, tout)`: `yPercent 100 → 0 → -100`, 0.5 s `power3.inOut`); voice and captions keep going
+- 2–4 s each, roughly a third of the runtime at most, placed on lines where *showing* beats your face
+  (metaphors, "everyone…", "take action", lists); keep the face on personal / emotional lines and the CTA
+- each B-roll has a kicker + title at the top (y 160–300) and one visual metaphor in y 400–1500
+- change the video mode (card / pip / full) with `tl.set` while a B-roll or hero covers the screen
+- generic UI only: no real logos; a chat-app look is fine but no WhatsApp/brand logo
+
 ## Lessons from past edits
+
+- Fresh container: run `./setup.sh` first (~5 min, 2 GB model) — check `models/` and `node_modules/` exist.
+- Flex pills put a `gap` between every text node and span; wrap mixed text in one `<span>`.
+- Don't put a CSS `transform` (translateX(-50%), scaleX(0)) on anything GSAP animates — centre with
+  `left:0; right:0; margin:0 auto; width:fit-content` and set start states in `fromTo`.
+- ASR mishears "action" as "section" / "elections" in Hassan's accent — check context.
 
 - **Short reels (< 60 s):** one section per sentence or two, one hero only, outro may overlap the last spoken
   line (its text should repeat that line, e.g. "Let me know in the comments").

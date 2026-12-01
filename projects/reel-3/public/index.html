@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Outfit";
+        src: url("fonts/Outfit.ttf") format("truetype");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Noto Nastaliq Urdu";
+        src: url("fonts/NotoNastaliqUrdu.ttf") format("truetype");
+        font-weight: 400 700;
+        font-display: block;
+      }
+      :root {
+        --blue: #4285f4;
+        --red: #ea4335;
+        --yellow: #fbbc05;
+        --green: #34a853;
+        --ink: #1f1f1f;
+        --ink2: #5f6368;
+        --paper: #f8fafd;
+        --card: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Outfit", "Noto Nastaliq Urdu", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      .abs {
+        position: absolute;
+      }
+      .row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* ---------- soft canvas behind the video ---------- */
+      #bg {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      .blob {
+        position: absolute;
+        width: 640px;
+        height: 640px;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.42;
+      }
+      .grid-dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(60, 64, 67, 0.13) 2px, transparent 2px);
+        background-size: 44px 44px;
+      }
+
+      /* ---------- video + its chrome ---------- */
+      #video-wrap {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        clip-path: inset(0px 0px 0px 0px round 0px);
+      }
+      #video-wrap video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      #card-shadow {
+        left: 70px;
+        top: 80px;
+        width: 940px;
+        height: 850px;
+        border-radius: 56px;
+        box-shadow:
+          0 30px 70px rgba(60, 64, 67, 0.28),
+          0 0 0 6px #fff;
+        opacity: 0;
+      }
+      #pip-ring {
+        left: 344px;
+        top: 144px;
+        width: 392px;
+        height: 392px;
+        border-radius: 50%;
+        background: conic-gradient(var(--blue), var(--red), var(--yellow), var(--green), var(--blue));
+        opacity: 0;
+      }
+      #pip-ring-inner {
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      /* ---------- common UI atoms ---------- */
+      .pill {
+        background: #fff;
+        border-radius: 999px;
+        box-shadow: 0 10px 30px rgba(60, 64, 67, 0.18);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 0 42px;
+        height: 104px;
+        font-weight: 700;
+        font-size: 46px;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .card {
+        background: #fff;
+        border-radius: 44px;
+        box-shadow: 0 24px 60px rgba(60, 64, 67, 0.22);
+      }
+      .glass {
+        background: rgba(255, 255, 255, 0.86);
+        border-radius: 40px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      }
+      .dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .b {
+        background: var(--blue);
+      }
+      .r {
+        background: var(--red);
+      }
+      .y {
+        background: var(--yellow);
+      }
+      .g {
+        background: var(--green);
+      }
+      .cb {
+        color: var(--blue);
+      }
+      .cr {
+        color: var(--red);
+      }
+      .cy {
+        color: #e3a600;
+      }
+      .cg {
+        color: var(--green);
+      }
+      .ch {
+        display: inline-block;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+
+      /* ---------- captions ---------- */
+      #caps {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1580px;
+        height: 130px;
+      }
+      .cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        display: flex;
+        justify-content: center;
+        opacity: 0;
+      }
+      .cap-in {
+        background: #fff;
+        border-radius: 34px;
+        padding: 14px 34px 18px;
+        font-weight: 800;
+        font-size: 62px;
+        letter-spacing: -0.5px;
+        color: var(--ink);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+        white-space: nowrap;
+      }
+      .cap-in span {
+        display: inline-block;
+        margin: 0 8px;
+      }
+
+      /* ---------- search UI ---------- */
+      #search-bar {
+        left: 50px;
+        top: 980px;
+        width: 980px;
+        height: 120px;
+        border-radius: 60px;
+        background: #fff;
+        box-shadow: 0 12px 34px rgba(60, 64, 67, 0.22);
+        display: flex;
+        align-items: center;
+        padding: 0 40px;
+        gap: 26px;
+        font-size: 44px;
+        color: var(--ink);
+        font-weight: 500;
+      }
+      #search-text {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      #caret {
+        display: inline-block;
+        width: 4px;
+        height: 52px;
+        background: var(--blue);
+        vertical-align: middle;
+        margin-left: 4px;
+      }
+      #sugg {
+        left: 50px;
+        top: 1118px;
+        width: 980px;
+        height: 344px;
+        border-radius: 40px;
+        background: #fff;
+        box-shadow: 0 16px 40px rgba(60, 64, 67, 0.2);
+        overflow: hidden;
+        padding: 14px 0;
+      }
+      .sg {
+        position: relative;
+        height: 79px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 0 40px;
+        font-size: 40px;
+        color: var(--ink);
+        font-weight: 500;
+        opacity: 0;
+      }
+      .sg-hl {
+        position: absolute;
+        inset: 0;
+        background: #e8f0fe;
+        transform-origin: left center;
+      }
+      .sg > * {
+        position: relative;
+      }
+
+      /* ---------- hero overlays ---------- */
+      .hero {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .big {
+        font-weight: 800;
+        font-size: 150px;
+        line-height: 1;
+        letter-spacing: -3px;
+        text-align: center;
+      }
+      .kicker {
+        font-weight: 600;
+        font-size: 44px;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+      }
+
+      /* chips */
+      .chip {
+        background: #fff;
+        border-radius: 999px;
+        height: 96px;
+        padding: 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 42px;
+        font-weight: 700;
+        color: var(--ink);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+        white-space: nowrap;
+      }
+
+      /* chat */
+      .bubble {
+        position: absolute;
+        height: 108px;
+        border-radius: 54px;
+        display: flex;
+        align-items: center;
+        padding: 0 44px;
+        font-size: 48px;
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .urdu {
+        font-family: "Noto Nastaliq Urdu", "Outfit", sans-serif;
+        font-size: 40px;
+        line-height: 1.1;
+      }
+      .tile {
+        position: absolute;
+        border-radius: 22px;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="reel3" data-start="0" data-duration="43.60" data-fps="30" data-width="1080" data-height="1920">
+      <!-- soft canvas -->
+      <div id="bg">
+        <div class="grid-dots"></div>
+        <div class="blob b" id="blob1" style="left: -180px; top: 120px"></div>
+        <div class="blob r" id="blob2" style="left: 620px; top: 420px"></div>
+        <div class="blob y" id="blob3" style="left: -120px; top: 1180px"></div>
+        <div class="blob g" id="blob4" style="left: 600px; top: 1360px"></div>
+      </div>
+
+      <!-- chrome that sits behind the cropped video -->
+      <div class="abs" id="card-shadow"></div>
+      <div class="abs" id="pip-ring"><div id="pip-ring-inner"></div></div>
+
+      <!-- the footage -->
+      <div id="video-wrap">
+        <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="43.60" data-track-index="1"></video>
+      </div>
+
+      <style>
+        .broll {
+          position: absolute;
+          inset: 0;
+          background: var(--paper);
+          overflow: hidden;
+        }
+        .broll .grid-dots {
+          opacity: 0.8;
+        }
+        .br-title {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 230px;
+          text-align: center;
+          font-size: 74px;
+          font-weight: 800;
+          color: var(--ink);
+          letter-spacing: -1px;
+        }
+        .br-kick {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 160px;
+          text-align: center;
+          font-size: 36px;
+          font-weight: 600;
+          letter-spacing: 6px;
+          text-transform: uppercase;
+          color: var(--ink2);
+        }
+        .person {
+          position: absolute;
+          width: 120px;
+          height: 220px;
+        }
+        .person .hd {
+          position: absolute;
+          left: 30px;
+          top: 0;
+          width: 60px;
+          height: 60px;
+          border-radius: 50%;
+        }
+        .person .bd {
+          position: absolute;
+          left: 10px;
+          top: 70px;
+          width: 100px;
+          height: 150px;
+          border-radius: 50px 50px 20px 20px;
+        }
+        .qb {
+          position: absolute;
+          width: 76px;
+          height: 76px;
+          border-radius: 50%;
+          background: #fff;
+          box-shadow: 0 8px 20px rgba(60, 64, 67, 0.25);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 48px;
+          font-weight: 800;
+          color: var(--red);
+        }
+        .msg {
+          position: absolute;
+          max-width: 760px;
+          padding: 22px 34px;
+          border-radius: 36px;
+          font-size: 40px;
+          font-weight: 600;
+          white-space: nowrap;
+        }
+      </style>
+
+      <!-- ===== A. hook (0 – 3.4) ===== -->
+      <div class="layer" id="A">
+        <div class="row" style="top: 170px; height: 120px">
+          <div class="pill" id="hook-pill">
+            <span class="dot b hd0"></span><span class="dot r hd0"></span><span class="dot y hd0"></span><span class="dot g hd0"></span>
+            <span id="hook-text" style="margin-left: 8px">Want to <span class="cb">build</span> something?</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== B-roll 1: lost in a maze (3.4 – 5.8) ===== -->
+      <div class="broll" id="BR1">
+        <div class="grid-dots"></div>
+        <div class="br-kick">Feeling</div>
+        <div class="br-title"><span class="cr">Lost?</span></div>
+        <svg class="abs" style="left: 180px; top: 480px" width="720" height="720" viewBox="0 0 720 720">
+          <path id="maze" d="M0 0 H600 M720 0 V720 H120 M0 720 V0 M120 0 V240 H360 M240 120 H480 V360 M600 120 V480 H480 M120 360 H360 V600 M240 480 V720 M480 600 H720 M600 480 V600" fill="none" stroke="#1f1f1f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="abs" id="mdot" style="left: 626px; top: 506px; width: 48px; height: 48px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 10px rgba(66, 133, 244, 0.25)"></div>
+        <div class="qb" id="mq" style="left: 562px; top: 640px; opacity: 0">?</div>
+      </div>
+
+      <!-- ===== B-roll 2: everyone ahead is confused (5.8 – 9.3) ===== -->
+      <div class="broll" id="BR2">
+        <svg class="abs" style="left: 0; top: 0" width="1080" height="1920" viewBox="0 0 1080 1920">
+          <path d="M470 420 L610 420 L1000 1560 L80 1560 Z" fill="#e8eaed" />
+          <path id="lane" d="M540 430 L540 1560" stroke="#fbbc05" stroke-width="16" stroke-dasharray="60 60" />
+        </svg>
+        <div class="br-kick">Everyone ahead of you</div>
+        <div class="br-title">is <span class="cr">confused</span> too</div>
+        <div class="person p2" style="left: 500px; top: 520px; transform-origin: 60px 220px"><div class="hd" style="background: #a142f4"></div><div class="bd" style="background: #a142f4"></div></div>
+        <div class="person p2" style="left: 380px; top: 640px"><div class="hd" style="background: var(--green)"></div><div class="bd" style="background: var(--green)"></div></div>
+        <div class="person p2" style="left: 600px; top: 760px"><div class="hd" style="background: var(--red)"></div><div class="bd" style="background: var(--red)"></div></div>
+        <div class="person p2" style="left: 330px; top: 920px"><div class="hd" style="background: var(--yellow)"></div><div class="bd" style="background: var(--yellow)"></div></div>
+        <div class="qb q2" style="left: 600px; top: 460px">?</div>
+        <div class="qb q2" style="left: 270px; top: 580px">?</div>
+        <div class="qb q2" style="left: 710px; top: 700px">?</div>
+        <div class="qb q2" style="left: 220px; top: 860px">?</div>
+        <div class="person" id="you" style="left: 480px; top: 1210px"><div class="hd" style="background: var(--blue)"></div><div class="bd" style="background: var(--blue)"></div></div>
+        <div class="row" style="top: 1450px; height: 80px"><div class="pill" style="height: 72px; font-size: 34px">You</div></div>
+      </div>
+
+      <!-- ===== C. the difference (10.6 – 12.5) ===== -->
+      <div class="layer" id="C">
+        <div class="row" style="top: 1330px; height: 160px">
+          <div class="pill" id="diff" style="height: 120px; font-size: 58px; padding: 0 50px"><span>The <span class="cb">difference</span>? 👇</span></div>
+        </div>
+      </div>
+
+      <!-- ===== B-roll 3: climbing despite confusion (12.5 – 15.9) ===== -->
+      <div class="broll" id="BR3">
+        <div class="grid-dots"></div>
+        <div class="br-kick">Despite the confusion</div>
+        <div class="br-title">They take <span class="cg">action</span></div>
+        <div class="abs step" style="left: 120px; top: 1300px; width: 180px; height: 200px; border-radius: 20px 20px 0 0; background: var(--blue); transform-origin: 50% 100%"></div>
+        <div class="abs step" style="left: 300px; top: 1150px; width: 180px; height: 350px; border-radius: 20px 20px 0 0; background: var(--red); transform-origin: 50% 100%"></div>
+        <div class="abs step" style="left: 480px; top: 1000px; width: 180px; height: 500px; border-radius: 20px 20px 0 0; background: var(--yellow); transform-origin: 50% 100%"></div>
+        <div class="abs step" style="left: 660px; top: 850px; width: 180px; height: 650px; border-radius: 20px 20px 0 0; background: var(--green); transform-origin: 50% 100%"></div>
+        <svg class="abs" id="flag3" style="left: 790px; top: 660px" width="80" height="190" viewBox="0 0 80 190"><path d="M10 190 V10" stroke="#1f1f1f" stroke-width="8" stroke-linecap="round" /><path d="M14 12 L74 32 L14 54 Z" fill="#ea4335" /></svg>
+        <div class="person" id="climber" style="left: 150px; top: 1080px; width: 120px"><div class="hd" style="background: var(--ink)"></div><div class="bd" style="background: var(--ink)"></div></div>
+        <div class="qb q3" style="left: 110px; top: 820px">?</div>
+        <div class="qb q3" style="left: 420px; top: 700px">?</div>
+        <div class="qb q3" style="left: 880px; top: 560px">?</div>
+        <div class="qb q3" style="left: 300px; top: 520px">?</div>
+      </div>
+
+      <!-- ===== D. asking everything first (15.9 – 21.9), video in card ===== -->
+      <div class="layer" id="D">
+        <div class="abs card" id="ask-card" style="left: 50px; top: 980px; width: 980px; height: 520px; overflow: hidden; background: #f1f3f4">
+          <div class="abs" style="left: 0; right: 0; top: 0; height: 90px; background: #fff; display: flex; align-items: center; gap: 18px; padding: 0 34px; font-size: 36px; font-weight: 700; color: var(--ink)">
+            <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--green)"></div>
+            Successful people
+            <div style="margin-left: auto; font-size: 30px; font-weight: 500; color: var(--ink2)" id="seen">Seen</div>
+          </div>
+          <div class="msg ask" style="right: 34px; top: 120px; background: var(--blue); color: #fff">How do I start? 🤔</div>
+          <div class="msg ask" style="right: 34px; top: 220px; background: var(--blue); color: #fff">Which course first?</div>
+          <div class="msg ask" style="right: 34px; top: 320px; background: var(--blue); color: #fff">What if I fail? 😟</div>
+          <div class="msg ask" style="right: 34px; top: 420px; background: var(--blue); color: #fff">Can you guide me step by step?</div>
+        </div>
+      </div>
+
+      <!-- ===== E. hero: confusion ends with action (21.9 – 24.4) ===== -->
+      <div class="layer" id="E" style="opacity: 1; clip-path: circle(0px at 540px 960px)">
+        <div class="hero" style="background: var(--blue)">
+          <div class="kicker" style="color: rgba(255, 255, 255, 0.85)" id="e-kick">The reality</div>
+          <div class="big" style="color: #fff; margin-top: 30px; font-size: 128px">
+            <div class="e-w">Confusion</div>
+            <div class="e-w" style="font-size: 84px; font-weight: 600; opacity: 0.85; margin: 10px 0">only ends with</div>
+            <div class="e-w" style="color: var(--yellow)">ACTION</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== B-roll 4: take a small action (24.4 – 27.2) ===== -->
+      <div class="broll" id="BR4">
+        <div class="grid-dots"></div>
+        <div class="br-kick">Today</div>
+        <div class="br-title">Take a <span class="cb">small</span> action</div>
+        <div class="row" style="top: 760px; height: 240px">
+          <div id="startbtn" style="position: relative; width: 640px; height: 200px; border-radius: 100px; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; gap: 30px; font-size: 76px; font-weight: 800; box-shadow: 0 24px 50px rgba(66, 133, 244, 0.45); overflow: hidden">
+            <div id="btn-ripple" style="position: absolute; left: 270px; top: 50px; width: 100px; height: 100px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); opacity: 0"></div>
+            <span id="btn-l1" style="position: relative">▶ Start</span>
+          </div>
+        </div>
+        <div class="row" style="top: 760px; height: 240px">
+          <div id="startdone" style="width: 640px; height: 200px; border-radius: 100px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 76px; font-weight: 800; opacity: 0">Started ✓</div>
+        </div>
+        <svg class="abs" id="cursor" style="left: 760px; top: 1180px" width="110" height="140" viewBox="0 0 22 28"><path d="M2 2 L2 22 L7.5 17 L11 25 L14.5 23.5 L11 15.5 L18 15.5 Z" fill="#fff" stroke="#1f1f1f" stroke-width="1.6" stroke-linejoin="round" /></svg>
+        <div class="abs" style="left: 220px; top: 1120px; width: 640px; height: 34px; border-radius: 17px; background: #e8eaed; overflow: hidden">
+          <div id="prog" style="position: absolute; inset: 0; background: var(--green); transform-origin: left center"></div>
+        </div>
+        <div class="abs" id="prog-t" style="left: 220px; top: 1170px; width: 640px; text-align: center; font-size: 40px; font-weight: 700; color: var(--ink2); opacity: 0">Day 1 ✓</div>
+      </div>
+
+      <!-- ===== F. free community (27.2 – 36), video in pip circle ===== -->
+      <div class="layer" id="F">
+        <div class="row" style="top: 580px; height: 100px">
+          <div class="pill" id="free-pill" style="height: 90px; font-size: 40px; background: var(--green); color: #fff">🎁 Free community</div>
+        </div>
+        <div class="abs" id="phone" style="left: 190px; top: 720px; width: 700px; height: 800px; border-radius: 60px; background: #1f1f1f; padding: 18px">
+          <div style="position: relative; width: 100%; height: 100%; border-radius: 44px; background: #efeae2; overflow: hidden">
+            <div style="position: absolute; left: 0; right: 0; top: 0; height: 120px; background: #128c7e; display: flex; align-items: center; gap: 18px; padding: 0 28px; color: #fff">
+              <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); display: flex; align-items: center; justify-content: center; font-size: 40px">👥</div>
+              <div>
+                <div style="font-size: 36px; font-weight: 700">Builders Community</div>
+                <div style="font-size: 26px; opacity: 0.85">Free · open to all</div>
+              </div>
+            </div>
+            <div class="msg jn" style="left: 0; right: 0; margin: 0 auto; width: fit-content; top: 150px; background: #fff7d6; color: var(--ink2); font-size: 28px; padding: 10px 26px">Ali joined</div>
+            <div class="msg jn" style="left: 0; right: 0; margin: 0 auto; width: fit-content; top: 220px; background: #fff7d6; color: var(--ink2); font-size: 28px; padding: 10px 26px">Sara joined</div>
+            <div class="msg cm" style="left: 24px; top: 300px; background: #fff; color: var(--ink); font-size: 34px">I'm confused where to start 😕</div>
+            <div class="msg cm" style="right: 24px; top: 410px; background: #d9fdd3; color: var(--ink); font-size: 34px">Let's make a plan together ✅</div>
+            <div class="msg cm" style="left: 24px; top: 520px; background: #fff; color: var(--ink); font-size: 34px">Done! Starting today 💪</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== B-roll 5: confusion → action (36 – 39.8) ===== -->
+      <div class="broll" id="BR5">
+        <div class="grid-dots"></div>
+        <div class="br-kick">Together</div>
+        <div class="br-title"><span class="cr">Confusion</span> → <span class="cg">Action</span></div>
+        <div class="abs card" style="left: 140px; top: 480px; width: 800px; height: 860px; padding: 40px">
+          <div class="r5" style="position: relative; height: 180px; display: flex; align-items: center; gap: 36px; font-size: 56px; font-weight: 700"><div class="q5" style="width: 110px; height: 110px; border-radius: 50%; background: #fce8e6; color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 800">?</div><span class="t5" style="color: var(--ink2)">Confused</span></div>
+          <div class="r5" style="position: relative; height: 180px; display: flex; align-items: center; gap: 36px; font-size: 56px; font-weight: 700"><div class="q5" style="width: 110px; height: 110px; border-radius: 50%; background: #fce8e6; color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 800">?</div><span class="t5" style="color: var(--ink2)">Confused</span></div>
+          <div class="r5" style="position: relative; height: 180px; display: flex; align-items: center; gap: 36px; font-size: 56px; font-weight: 700"><div class="q5" style="width: 110px; height: 110px; border-radius: 50%; background: #fce8e6; color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 800">?</div><span class="t5" style="color: var(--ink2)">Confused</span></div>
+          <div class="r5" style="position: relative; height: 180px; display: flex; align-items: center; gap: 36px; font-size: 56px; font-weight: 700"><div class="q5" style="width: 110px; height: 110px; border-radius: 50%; background: #fce8e6; color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 800">?</div><span class="t5" style="color: var(--ink2)">Confused</span></div>
+        </div>
+      </div>
+
+      <!-- ===== G. comment LINK (39.8 – 42.3) ===== -->
+      <div class="layer" id="G">
+        <div class="row" style="top: 1300px; height: 200px">
+          <div class="glass" id="cbar" style="width: 900px; height: 150px; display: flex; align-items: center; gap: 24px; padding: 0 22px 0 30px; border-radius: 75px">
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 44px; font-weight: 800; display: flex; align-items: center; justify-content: center">💬</div>
+            <div style="flex: 1; font-size: 64px; font-weight: 800; color: var(--ink); white-space: nowrap"><span id="link-typed"></span><span id="caret4" style="display: inline-block; width: 6px; height: 64px; background: var(--blue); vertical-align: middle; margin-left: 6px"></span></div>
+            <div id="send4" style="width: 106px; height: 106px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center"><svg width="52" height="52" viewBox="0 0 24 24"><path d="M3 12 L21 3 L14 21 L11 13 Z" fill="#fff" /></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== outro (42.3 – end) ===== -->
+      <div class="layer" id="L" style="opacity: 1; clip-path: circle(0px at 540px 960px)">
+        <div class="hero" style="background: #fff">
+          <div style="display: flex; gap: 26px"><span class="dot b od" style="width: 46px; height: 46px"></span><span class="dot r od" style="width: 46px; height: 46px"></span><span class="dot y od" style="width: 46px; height: 46px"></span><span class="dot g od" style="width: 46px; height: 46px"></span></div>
+          <div class="big" style="margin-top: 60px; font-size: 104px; color: var(--ink); white-space: nowrap" id="out-big">Comment <span class="cg">"LINK"</span> 👇</div>
+          <div class="pill" id="out-cta" style="margin-top: 70px; background: var(--blue); color: #fff; font-size: 50px">Follow for more →</div>
+        </div>
+      </div>
+
+      <!-- captions -->
+      <div id="caps"></div>
+
+      <script src="vendor/gsap.min.js"></script>
+      <script src="captions.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s);
+          const qa = (s) => Array.from(document.querySelectorAll(s));
+          // Material-like motion
+          const EMPH = "expo.out";
+          const STD = "power3.inOut";
+          const SPRING = "back.out(1.7)";
+
+          // ---------------- video framing modes ----------------
+          const MODES = {
+            full: { clipPath: "inset(0px 0px 0px 0px round 0px)", y: 0, scale: 1 },
+            card: { clipPath: "inset(250px 70px 820px 70px round 56px)", y: -170, scale: 1 },
+            pip: { clipPath: "inset(330px 250px 1010px 250px round 290px)", y: -280, scale: 0.62 },
+          };
+          gsap.set("#video-wrap", { transformOrigin: "540px 620px" });
+          function mode(name, t, d) {
+            tl.to("#video-wrap", Object.assign({ duration: d || 0.9, ease: STD }, MODES[name]), t);
+          }
+          function chrome(sel, t0, t1) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, t0);
+            tl.to(sel, { opacity: 0, duration: 0.25, ease: "power2.in" }, t1);
+          }
+          function layer(sel, t0, t1, fade) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: fade || 0.01 }, t0);
+            tl.to(sel, { opacity: 0, duration: fade || 0.3, ease: "power2.in" }, t1);
+          }
+          function popIn(sel, t, opts) {
+            tl.fromTo(sel, { opacity: 0, scale: 0.6, y: 30 }, Object.assign({ opacity: 1, scale: 1, y: 0, duration: 0.6, ease: SPRING }, opts || {}), t);
+          }
+          function drawPath(sel, t, d) {
+            const el = q(sel);
+            const L = el.getTotalLength();
+            tl.fromTo(sel, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+          }
+          function typeText(sel, text, t, cps) {
+            const el = q(sel);
+            const o = { n: 0 };
+            tl.to(o, { n: text.length, duration: text.length / cps, ease: "none", onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } }, t);
+          }
+          function blink(sel, t0, t1) {
+            const n = Math.max(1, Math.floor((t1 - t0) / 0.5));
+            tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", repeat: n * 2 - 1, yoyo: true }, t0);
+          }
+
+          // ---------------- ambient background ----------------
+          [["#blob1", 120, 80], ["#blob2", -100, 120], ["#blob3", 140, -90], ["#blob4", -120, -110]].forEach(([s, dx, dy], i) => {
+            tl.to(s, { x: dx, y: dy, duration: 7 + i, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+          });
+
+          // ================= scenes (edited-timeline seconds) =================
+          function broll(sel, tin, tout) {
+            gsap.set(sel, { yPercent: 100 });
+            tl.fromTo(sel, { yPercent: 100 }, { yPercent: 0, duration: 0.5, ease: "power3.inOut" }, tin);
+            tl.to(sel, { yPercent: -100, duration: 0.5, ease: "power3.inOut" }, tout);
+          }
+
+          // A. hook (0 – 3.4)
+          layer("#A", 0, 3.45);
+          tl.fromTo("#hook-pill", { width: 104, opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 0.05);
+          tl.fromTo(".hd0", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: SPRING, stagger: 0.1 }, 0.1);
+          tl.to(".hd0", { y: -16, duration: 0.2, ease: "sine.out", yoyo: true, repeat: 3, stagger: 0.07 }, 0.6);
+          tl.to("#hook-pill", { width: 870, duration: 0.8, ease: EMPH }, 0.75);
+          tl.fromTo("#hook-text", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: EMPH }, 0.95);
+
+          // B-roll 1: lost in a maze (3.4 – 5.8)
+          broll("#BR1", 3.3, 5.6);
+          drawPath("#maze", 3.6, 1.0);
+          [[-290, 0], [-290, 130], [-50, 130], [-50, 250]].forEach(([x, y], i) => {
+            tl.to("#mdot", { x: x, y: y, duration: 0.32, ease: "power1.inOut" }, 4.0 + i * 0.34);
+          });
+          tl.fromTo("#mq", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: SPRING }, 5.4 - 0.05);
+
+          // B-roll 2: everyone ahead is confused (5.8 – 9.3)
+          broll("#BR2", 5.6, 9.2);
+          tl.fromTo("#lane", { strokeDashoffset: 0 }, { strokeDashoffset: 240, duration: 3.5, ease: "none" }, 5.7);
+          tl.fromTo(".p2", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: EMPH, stagger: 0.15 }, 5.9);
+          tl.to(".p2", { y: -14, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 7, stagger: 0.1 }, 6.5);
+          tl.fromTo(".q2", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.45, ease: SPRING, stagger: 0.35 }, 7.2);
+          tl.fromTo("#you", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: EMPH }, 6.2);
+
+          // C. the difference (10.6 – 12.5)
+          layer("#C", 10.6, 12.6);
+          tl.fromTo("#diff", { opacity: 0, scale: 0.6, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: SPRING }, 10.7);
+          tl.to("#diff", { y: -10, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 11.5);
+
+          // B-roll 3: climbing despite confusion (12.5 – 15.9)
+          broll("#BR3", 12.45, 15.8);
+          tl.fromTo(".step", { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: EMPH, stagger: 0.12 }, 12.75);
+          tl.fromTo("#flag3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: SPRING }, 13.3);
+          tl.fromTo("#climber", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 13.0);
+          [[180, -150], [360, -300], [520, -450]].forEach(([x, y], i) => {
+            const t = 13.5 + i * 0.6;
+            tl.to("#climber", { keyframes: [{ x: x - 90, y: y - 90, duration: 0.22, ease: "power2.out" }, { x: x, y: y, duration: 0.2, ease: "power2.in" }] }, t);
+          });
+          tl.fromTo(".q3", { opacity: 0, scale: 0.3 }, { opacity: 0.9, scale: 1, duration: 0.4, ease: SPRING, stagger: 0.15 }, 13.0);
+          tl.to(".q3", { y: -20, rotation: 10, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 3, stagger: 0.1 }, 13.5);
+
+          // D. asking everything first (15.9 – 21.9), video → card
+          mode("card", 15.75, 0.9);
+          chrome("#card-shadow", 16.5, 21.85);
+          layer("#D", 15.95, 21.95, 0.01);
+          tl.fromTo("#ask-card", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 16.0);
+          tl.fromTo(".ask", { opacity: 0, x: 60, scale: 0.9 }, { opacity: 1, x: 0, scale: 1, duration: 0.45, ease: SPRING, stagger: 0.75 }, 16.6);
+          tl.fromTo("#seen", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 19.6);
+          tl.to(".ask", { opacity: 0.35, duration: 0.5 }, 19.8);
+
+          // E. hero (21.9 – 24.4)
+          tl.to("#E", { clipPath: "circle(1150px at 540px 960px)", duration: 0.6, ease: "power3.out" }, 21.8);
+          tl.set("#video-wrap", MODES.full, 22.5);
+          tl.fromTo("#e-kick", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 22.0);
+          tl.fromTo(".e-w", { opacity: 0, y: 80, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: EMPH, stagger: 0.35 }, 22.1);
+          tl.to(".e-w:last-child", { scale: 1.12, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }, 23.4);
+          tl.set("#E", { clipPath: "circle(0px at 540px 960px)" }, 24.9);
+
+          // B-roll 4: take a small action (24.4 – 27.2)
+          broll("#BR4", 24.3, 27.0);
+          tl.set("#video-wrap", MODES.pip, 25.0);
+          tl.fromTo("#startbtn", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 24.65);
+          tl.fromTo("#cursor", { x: 0, y: 0, opacity: 0 }, { x: -170, y: -310, opacity: 1, duration: 0.6, ease: "power2.inOut" }, 25.0);
+          tl.to("#startbtn", { scale: 0.93, duration: 0.1, yoyo: true, repeat: 1, ease: "power2.out" }, 25.65);
+          tl.fromTo("#btn-ripple", { scale: 0, opacity: 0.6 }, { scale: 8, opacity: 0, duration: 0.6, ease: "power2.out" }, 25.68);
+          tl.to("#cursor", { opacity: 0, x: -120, y: -230, duration: 0.3, ease: "power2.in" }, 25.85);
+          tl.fromTo("#startdone", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: SPRING }, 25.9);
+          tl.fromTo("#prog", { scaleX: 0 }, { scaleX: 0.25, duration: 0.8, ease: EMPH }, 26.0);
+          tl.fromTo("#prog-t", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: EMPH }, 26.3);
+
+          // F. free community (27.2 – 36), video in pip circle
+          chrome("#pip-ring", 27.0, 35.85);
+          tl.to("#pip-ring", { rotation: 720, duration: 8.9, ease: "none" }, 27.0);
+          layer("#F", 27.0, 35.95, 0.01);
+          tl.fromTo("#free-pill", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 27.6);
+          tl.fromTo("#phone", { opacity: 0, y: 140 }, { opacity: 1, y: 0, duration: 0.8, ease: EMPH }, 27.4);
+          tl.fromTo(".jn", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: EMPH, stagger: 0.6 }, 28.6);
+          tl.fromTo(".cm", { opacity: 0, y: 30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: SPRING, stagger: 1.6 }, 31.6);
+
+          // B-roll 5: confusion → action (36 – 39.8)
+          broll("#BR5", 35.85, 39.7);
+          tl.set("#video-wrap", MODES.full, 36.4);
+          qa(".r5").forEach((row, i) => {
+            const ck = document.createElement("div");
+            ck.style.cssText = "position:absolute;left:0;top:35px;width:110px;height:110px;border-radius:50%;background:#34a853;color:#fff;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800;opacity:0";
+            ck.textContent = "✓";
+            const tx = document.createElement("span");
+            tx.style.cssText = "position:absolute;left:146px;top:58px;color:#1f1f1f;opacity:0";
+            tx.textContent = "Action";
+            row.appendChild(ck);
+            row.appendChild(tx);
+            const t = 37.0 + i * 0.6;
+            tl.to(row.querySelector(".q5"), { rotationY: 90, duration: 0.18, ease: "power2.in" }, t);
+            tl.fromTo(ck, { rotationY: -90, opacity: 1 }, { rotationY: 0, duration: 0.22, ease: "power2.out" }, t + 0.18);
+            tl.to(row.querySelector(".t5"), { opacity: 0, y: -20, duration: 0.2 }, t + 0.1);
+            tl.fromTo(tx, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: EMPH }, t + 0.2);
+          });
+          tl.fromTo(".r5", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4, ease: EMPH, stagger: 0.12 }, 36.2);
+
+          // G. comment LINK (39.8 – 42.3)
+          layer("#G", 39.8, 42.35);
+          tl.fromTo("#cbar", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: EMPH }, 39.9);
+          typeText("#link-typed", "LINK", 40.4, 6);
+          blink("#caret4", 41.1, 42.3);
+          tl.to("#send4", { scale: 0.85, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out" }, 41.5);
+
+          // outro (42.3 – end)
+          tl.to("#L", { clipPath: "circle(1150px at 540px 960px)", duration: 0.6, ease: "power3.out" }, 42.25);
+          tl.fromTo(".od", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.4, ease: SPRING, stagger: 0.07 }, 42.45);
+          tl.fromTo("#out-big", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: EMPH }, 42.6);
+          tl.fromTo("#out-cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 42.95);
+
+          // ================= captions =================
+          const COLS = ["cb", "cr", "cy", "cg"];
+          const host = q("#caps");
+          window.CAPS.forEach((c, i) => {
+            const [t0, t1, words] = c;
+            const wrap = document.createElement("div");
+            wrap.className = "cap";
+            const inner = document.createElement("div");
+            inner.className = "cap-in";
+            words.forEach(([w, ci]) => {
+              const sp = document.createElement("span");
+              sp.textContent = w;
+              if (ci >= 0) sp.className = COLS[ci];
+              inner.appendChild(sp);
+            });
+            wrap.appendChild(inner);
+            host.appendChild(wrap);
+            tl.fromTo(wrap, { opacity: 0, y: 26, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "power3.out" }, t0);
+            tl.fromTo(inner.children, { y: 10 }, { y: 0, duration: 0.25, ease: "power2.out", stagger: 0.05 }, t0);
+            tl.to(wrap, { opacity: 0, duration: 0.1, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.08));
+          });
+
+          window.__timelines["reel3"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>
