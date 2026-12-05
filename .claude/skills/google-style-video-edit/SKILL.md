@@ -94,6 +94,8 @@ start button + cursor, ? → ✓ rows):
   tell Hassan, so he can correct it.
 - When waiting on a render, don't `pgrep -f render.sh` / `pkill -f` from a shell whose own command line
   contains that pattern — it matches itself. Check for the output file or use the background task notification.
+- Start the render with the Bash tool's background mode, never `cmd &` inside a normal call — the render is
+  cancelled (`render_cancelled_parent_exited`) when that shell exits.
 - Render speed on 4 CPUs: ~13 s of wall time per second of video.
 
 ## Hard rules
