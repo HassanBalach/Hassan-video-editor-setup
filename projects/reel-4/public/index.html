@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Outfit";
+        src: url("fonts/Outfit.ttf") format("truetype");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Noto Nastaliq Urdu";
+        src: url("fonts/NotoNastaliqUrdu.ttf") format("truetype");
+        font-weight: 400 700;
+        font-display: block;
+      }
+      :root {
+        --blue: #4285f4;
+        --red: #ea4335;
+        --yellow: #fbbc05;
+        --green: #34a853;
+        --ink: #1f1f1f;
+        --ink2: #5f6368;
+        --paper: #f8fafd;
+        --card: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Outfit", "Noto Nastaliq Urdu", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      .abs {
+        position: absolute;
+      }
+      .row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* ---------- soft canvas behind the video ---------- */
+      #bg {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      .blob {
+        position: absolute;
+        width: 640px;
+        height: 640px;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.42;
+      }
+      .grid-dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(60, 64, 67, 0.13) 2px, transparent 2px);
+        background-size: 44px 44px;
+      }
+
+      /* ---------- video + its chrome ---------- */
+      #video-wrap {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        clip-path: inset(0px 0px 0px 0px round 0px);
+      }
+      #video-wrap video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      #card-shadow {
+        left: 70px;
+        top: 80px;
+        width: 940px;
+        height: 850px;
+        border-radius: 56px;
+        box-shadow:
+          0 30px 70px rgba(60, 64, 67, 0.28),
+          0 0 0 6px #fff;
+        opacity: 0;
+      }
+      #pip-ring {
+        left: 344px;
+        top: 144px;
+        width: 392px;
+        height: 392px;
+        border-radius: 50%;
+        background: conic-gradient(var(--blue), var(--red), var(--yellow), var(--green), var(--blue));
+        opacity: 0;
+      }
+      #pip-ring-inner {
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      /* ---------- common UI atoms ---------- */
+      .pill {
+        background: #fff;
+        border-radius: 999px;
+        box-shadow: 0 10px 30px rgba(60, 64, 67, 0.18);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 0 42px;
+        height: 104px;
+        font-weight: 700;
+        font-size: 46px;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .card {
+        background: #fff;
+        border-radius: 44px;
+        box-shadow: 0 24px 60px rgba(60, 64, 67, 0.22);
+      }
+      .glass {
+        background: rgba(255, 255, 255, 0.86);
+        border-radius: 40px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      }
+      .dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .b {
+        background: var(--blue);
+      }
+      .r {
+        background: var(--red);
+      }
+      .y {
+        background: var(--yellow);
+      }
+      .g {
+        background: var(--green);
+      }
+      .cb {
+        color: var(--blue);
+      }
+      .cr {
+        color: var(--red);
+      }
+      .cy {
+        color: #e3a600;
+      }
+      .cg {
+        color: var(--green);
+      }
+      .ch {
+        display: inline-block;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+
+      /* ---------- captions ---------- */
+      #caps {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1580px;
+        height: 130px;
+      }
+      .cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        display: flex;
+        justify-content: center;
+        opacity: 0;
+      }
+      .cap-in {
+        background: #fff;
+        border-radius: 34px;
+        padding: 14px 34px 18px;
+        font-weight: 800;
+        font-size: 62px;
+        letter-spacing: -0.5px;
+        color: var(--ink);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+        white-space: nowrap;
+      }
+      .cap-in span {
+        display: inline-block;
+        margin: 0 8px;
+      }
+
+      /* ---------- search UI ---------- */
+      #search-bar {
+        left: 50px;
+        top: 980px;
+        width: 980px;
+        height: 120px;
+        border-radius: 60px;
+        background: #fff;
+        box-shadow: 0 12px 34px rgba(60, 64, 67, 0.22);
+        display: flex;
+        align-items: center;
+        padding: 0 40px;
+        gap: 26px;
+        font-size: 44px;
+        color: var(--ink);
+        font-weight: 500;
+      }
+      #search-text {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      #caret {
+        display: inline-block;
+        width: 4px;
+        height: 52px;
+        background: var(--blue);
+        vertical-align: middle;
+        margin-left: 4px;
+      }
+      #sugg {
+        left: 50px;
+        top: 1118px;
+        width: 980px;
+        height: 344px;
+        border-radius: 40px;
+        background: #fff;
+        box-shadow: 0 16px 40px rgba(60, 64, 67, 0.2);
+        overflow: hidden;
+        padding: 14px 0;
+      }
+      .sg {
+        position: relative;
+        height: 79px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 0 40px;
+        font-size: 40px;
+        color: var(--ink);
+        font-weight: 500;
+        opacity: 0;
+      }
+      .sg-hl {
+        position: absolute;
+        inset: 0;
+        background: #e8f0fe;
+        transform-origin: left center;
+      }
+      .sg > * {
+        position: relative;
+      }
+
+      /* ---------- hero overlays ---------- */
+      .hero {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .big {
+        font-weight: 800;
+        font-size: 150px;
+        line-height: 1;
+        letter-spacing: -3px;
+        text-align: center;
+      }
+      .kicker {
+        font-weight: 600;
+        font-size: 44px;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+      }
+
+      /* chips */
+      .chip {
+        background: #fff;
+        border-radius: 999px;
+        height: 96px;
+        padding: 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 42px;
+        font-weight: 700;
+        color: var(--ink);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+        white-space: nowrap;
+      }
+
+      /* chat */
+      .bubble {
+        position: absolute;
+        height: 108px;
+        border-radius: 54px;
+        display: flex;
+        align-items: center;
+        padding: 0 44px;
+        font-size: 48px;
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .urdu {
+        font-family: "Noto Nastaliq Urdu", "Outfit", sans-serif;
+        font-size: 40px;
+        line-height: 1.1;
+      }
+      .tile {
+        position: absolute;
+        border-radius: 22px;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="reel4" data-start="0" data-duration="66.77" data-fps="30" data-width="1080" data-height="1920">
+      <!-- soft canvas -->
+      <div id="bg">
+        <div class="grid-dots"></div>
+        <div class="blob b" id="blob1" style="left: -180px; top: 120px"></div>
+        <div class="blob r" id="blob2" style="left: 620px; top: 420px"></div>
+        <div class="blob y" id="blob3" style="left: -120px; top: 1180px"></div>
+        <div class="blob g" id="blob4" style="left: 600px; top: 1360px"></div>
+      </div>
+
+      <!-- chrome that sits behind the cropped video -->
+      <div class="abs" id="card-shadow"></div>
+      <div class="abs" id="pip-ring"><div id="pip-ring-inner"></div></div>
+
+      <!-- the footage -->
+      <div id="video-wrap">
+        <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="66.77" data-track-index="1"></video>
+      </div>
+
+      <style>
+        .broll {
+          position: absolute;
+          inset: 0;
+          background: var(--paper);
+          overflow: hidden;
+        }
+        .broll .grid-dots {
+          opacity: 0.8;
+        }
+        .br-title {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 230px;
+          text-align: center;
+          font-size: 74px;
+          font-weight: 800;
+          color: var(--ink);
+          letter-spacing: -1px;
+        }
+        .br-kick {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 160px;
+          text-align: center;
+          font-size: 36px;
+          font-weight: 600;
+          letter-spacing: 6px;
+          text-transform: uppercase;
+          color: var(--ink2);
+        }
+        .person {
+          position: absolute;
+          width: 120px;
+          height: 220px;
+        }
+        .person .hd {
+          position: absolute;
+          left: 30px;
+          top: 0;
+          width: 60px;
+          height: 60px;
+          border-radius: 50%;
+        }
+        .person .bd {
+          position: absolute;
+          left: 10px;
+          top: 70px;
+          width: 100px;
+          height: 150px;
+          border-radius: 50px 50px 20px 20px;
+        }
+        .qb {
+          position: absolute;
+          width: 76px;
+          height: 76px;
+          border-radius: 50%;
+          background: #fff;
+          box-shadow: 0 8px 20px rgba(60, 64, 67, 0.25);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 48px;
+          font-weight: 800;
+          color: var(--red);
+        }
+        .msg {
+          position: absolute;
+          max-width: 760px;
+          padding: 22px 34px;
+          border-radius: 36px;
+          font-size: 40px;
+          font-weight: 600;
+          white-space: nowrap;
+        }
+      </style>
+      <style>
+        .gchip {
+          position: absolute;
+          opacity: 0;
+        }
+        .row4 {
+          position: absolute;
+          left: 40px;
+          right: 40px;
+          height: 120px;
+          display: flex;
+          align-items: center;
+          gap: 30px;
+          font-size: 50px;
+          font-weight: 700;
+          color: var(--ink);
+          opacity: 0;
+        }
+        .ic {
+          width: 104px;
+          height: 104px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 56px;
+          flex: none;
+        }
+        .tag {
+          margin-left: auto;
+          font-size: 32px;
+          font-weight: 600;
+          color: var(--ink2);
+          background: #f1f3f4;
+          border-radius: 999px;
+          padding: 10px 24px;
+        }
+        .domino {
+          position: absolute;
+          width: 70px;
+          border-radius: 14px;
+        }
+        .day {
+          width: 104px;
+          height: 104px;
+          border-radius: 50%;
+          background: #f1f3f4;
+          color: var(--ink2);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 40px;
+          font-weight: 800;
+          position: relative;
+        }
+        .day-ck {
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          background: var(--green);
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 52px;
+          opacity: 0;
+        }
+        .av {
+          width: 110px;
+          height: 110px;
+          border-radius: 50%;
+          border: 6px solid #fff;
+          margin-left: -22px;
+          box-shadow: 0 6px 16px rgba(60, 64, 67, 0.25);
+          opacity: 0;
+        }
+        .sk {
+          height: 84px;
+          border-radius: 42px;
+          padding: 0 22px;
+          display: flex;
+          align-items: center;
+          font-size: 30px;
+          font-weight: 700;
+          white-space: nowrap;
+          opacity: 0;
+        }
+      </style>
+
+      <!-- ===== A. hook: many goals, one habit (0 – 4.7) ===== -->
+      <div class="layer" id="A">
+        <div class="row" style="top: 170px; height: 120px">
+          <div class="pill" id="hook-pill">
+            <span class="dot b hd0"></span><span class="dot r hd0"></span><span class="dot y hd0"></span><span class="dot g hd0"></span>
+            <span id="hook-text" style="margin-left: 8px">Many goals. <span class="cb">One habit.</span></span>
+          </div>
+        </div>
+        <div class="gchip chip" id="g1" style="left: 70px; top: 1040px">🎓 Degree</div>
+        <div class="gchip chip" id="g2" style="left: 640px; top: 1010px">💼 Job</div>
+        <div class="gchip chip" id="g3" style="left: 110px; top: 1200px">💪 Fitness</div>
+        <div class="gchip chip" id="g4" style="left: 620px; top: 1180px">🚀 Startup</div>
+        <div class="row" style="top: 1350px; height: 140px">
+          <div class="chip" id="g5" style="height: 120px; font-size: 52px; background: var(--blue); color: #fff; box-shadow: 0 0 0 12px rgba(66, 133, 244, 0.25), 0 16px 40px rgba(66, 133, 244, 0.4); opacity: 0">⭐ This one</div>
+        </div>
+      </div>
+
+      <!-- ===== H. hero: ahead of 99% (4.7 – 7.6) ===== -->
+      <div class="layer" id="H" style="opacity: 1; clip-path: circle(0px at 540px 960px)">
+        <div class="hero" style="background: var(--blue)">
+          <div class="kicker" style="color: rgba(255, 255, 255, 0.85)" id="h-kick">Keeps you ahead of</div>
+          <div class="big" style="color: #fff; font-size: 230px; margin-top: 20px" id="h-num">0%</div>
+          <div class="kicker" style="color: #fff; margin-top: 10px; font-weight: 800" id="h-sub">of people</div>
+          <div id="h-grid" style="position: relative; width: 560px; height: 560px; margin-top: 70px"></div>
+        </div>
+      </div>
+
+      <!-- ===== B. the deal (7.6 – 16.4), video in card ===== -->
+      <div class="layer" id="B">
+        <div class="abs card" id="deal" style="left: 50px; top: 990px; width: 980px; height: 540px">
+          <div class="abs" style="left: 40px; top: 30px; font-size: 40px; font-weight: 700; color: var(--ink2); letter-spacing: 3px; text-transform: uppercase">🤝 My deal with myself</div>
+          <svg class="abs" style="left: 0; top: 0" width="980" height="540" viewBox="0 0 980 540"><path id="deal-line" d="M92 182 V452" stroke="#dadce0" stroke-width="8" stroke-linecap="round" fill="none" style="opacity: 0" /></svg>
+          <div class="row4 r4" style="top: 120px"><div class="ic" style="background: #fef7e0">☀️</div>After <span class="cy">Asr</span> prayer<span class="tag">When</span></div>
+          <div class="row4 r4" style="top: 255px"><div class="ic" style="background: #e8f0fe">🚶</div>Go for a <span class="cb">walk</span><span class="tag">Task</span></div>
+          <div class="row4 r4" style="top: 390px"><div class="ic" style="background: #e6f4ea">🧃</div><span class="cg">Juice</span> as reward<span class="tag">Reward</span></div>
+        </div>
+      </div>
+
+      <!-- ===== B-roll 1: walk first, juice after (16.4 – 22.5) ===== -->
+      <div class="broll" id="BR1">
+        <div class="grid-dots"></div>
+        <div class="br-kick">The deal</div>
+        <div class="br-title">Walk first. <span class="cg">Juice</span> after.</div>
+        <svg class="abs" style="left: 0; top: 0" width="1080" height="1920" viewBox="0 0 1080 1920">
+          <path d="M60 1210 H780" stroke="#dadce0" stroke-width="40" stroke-linecap="round" fill="none" />
+          <path id="trail" d="M100 1210 H700" stroke="#4285f4" stroke-width="12" stroke-dasharray="2 34" stroke-linecap="round" fill="none" />
+        </svg>
+        <div class="person" id="walker" style="left: 60px; top: 960px"><div class="hd" style="background: var(--blue)"></div><div class="bd" style="background: var(--blue)"></div></div>
+        <div class="abs" id="glass" style="left: 790px; top: 880px; width: 190px; height: 300px; border: 10px solid #1f1f1f; border-top: none; border-radius: 0 0 40px 40px; overflow: hidden; background: #fff">
+          <div id="juice" style="position: absolute; left: 0; right: 0; bottom: 0; height: 250px; background: linear-gradient(#fbbc05, #f29900); transform-origin: 50% 100%"></div>
+        </div>
+        <div class="abs" style="left: 900px; top: 780px; width: 14px; height: 190px; border-radius: 7px; background: var(--red)"></div>
+        <div class="row" style="top: 1300px; height: 140px"><div class="pill" id="reward" style="background: var(--green); color: #fff; opacity: 0">🎉 Reward unlocked</div></div>
+      </div>
+
+      <!-- ===== C. "not today" (22.6 – 27.1) ===== -->
+      <div class="layer" id="C">
+        <div class="row" style="top: 170px; height: 120px"><div class="pill" id="low-pill" style="opacity: 0">📉 Some days…</div></div>
+        <div class="abs" id="heart" style="left: 90px; top: 1260px; width: 150px; height: 150px; border-radius: 50%; background: #fff; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center; font-size: 84px; opacity: 0">❤️</div>
+        <div class="bubble" id="nt" style="left: 270px; top: 1200px; height: 130px; font-size: 60px; background: var(--red); border-radius: 65px 65px 65px 12px">Not today… 😴</div>
+      </div>
+
+      <!-- ===== D. only goal: reach the ground (27.1 – 35), video in pip ===== -->
+      <div class="layer" id="D">
+        <div class="row" style="top: 580px; height: 100px"><div class="pill" id="goal-pill" style="height: 90px; font-size: 40px; opacity: 0">🎯 The <span class="cb" style="margin: 0 -6px">only</span> goal today</div></div>
+        <div class="abs card" id="map" style="left: 90px; top: 720px; width: 900px; height: 780px; overflow: hidden; background: #f1f8e9">
+          <div class="grid-dots" style="opacity: 0.6"></div>
+          <div class="abs" id="field" style="left: 470px; top: 90px; width: 360px; height: 240px; border-radius: 30px; background: var(--green); border: 8px solid #fff; box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.5)">
+            <div class="abs" style="left: 172px; top: 0; width: 8px; height: 100%; background: rgba(255, 255, 255, 0.7)"></div>
+            <div class="abs" style="left: 126px; top: 70px; width: 100px; height: 100px; border-radius: 50%; border: 8px solid rgba(255, 255, 255, 0.7)"></div>
+          </div>
+          <div class="abs" style="left: 530px; top: 345px; font-size: 38px; font-weight: 800; color: var(--green)">The ground</div>
+          <div class="abs" style="left: 80px; top: 520px; font-size: 130px; line-height: 1">🏠</div>
+          <svg class="abs" style="left: 0; top: 0" width="900" height="780" viewBox="0 0 900 780"><path id="route" d="M150 520 V420 H400 V220 H470" stroke="#4285f4" stroke-width="14" stroke-dasharray="1 30" stroke-linecap="round" fill="none" style="opacity: 0" /></svg>
+          <div class="abs" id="me" style="left: 122px; top: 492px; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); border: 8px solid #fff; box-shadow: 0 0 0 10px rgba(66, 133, 244, 0.25); opacity: 0"></div>
+          <div class="abs" id="reached" style="left: 470px; top: 600px; height: 96px; border-radius: 48px; background: var(--green); color: #fff; font-size: 44px; font-weight: 800; padding: 0 36px; display: flex; align-items: center; white-space: nowrap; opacity: 0">✓ That's it</div>
+        </div>
+      </div>
+
+      <!-- ===== B-roll 2: dominoes — everything else follows (35 – 39.8) ===== -->
+      <div class="broll" id="BR2">
+        <div class="grid-dots"></div>
+        <div class="br-kick">Once you start</div>
+        <div class="br-title">Everything is <span class="cb">automatic</span></div>
+        <div class="abs" style="left: 60px; top: 1300px; width: 960px; height: 16px; border-radius: 8px; background: #dadce0"></div>
+        <div class="domino dm" style="left: 60px; top: 1100px; height: 200px; background: var(--blue)"></div>
+        <div class="domino dm" style="left: 200px; top: 1100px; height: 200px; background: var(--red)"></div>
+        <div class="domino dm" style="left: 340px; top: 1100px; height: 200px; background: var(--yellow)"></div>
+        <div class="domino dm" style="left: 480px; top: 1100px; height: 200px; background: var(--green)"></div>
+        <div class="domino dm" style="left: 620px; top: 1100px; height: 200px; background: var(--blue)"></div>
+        <div class="domino dm" style="left: 760px; top: 1100px; height: 200px; background: var(--red)"></div>
+        <div class="row" style="top: 640px; height: 160px"><div class="pill" id="auto-done" style="height: 130px; font-size: 60px; background: var(--green); color: #fff; opacity: 0">✓ Walk done</div></div>
+        <svg class="abs" id="flick" style="left: 20px; top: 1080px" width="80" height="80" viewBox="0 0 22 28"><path d="M2 2 L2 22 L7.5 17 L11 25 L14.5 23.5 L11 15.5 L18 15.5 Z" fill="#fff" stroke="#1f1f1f" stroke-width="1.6" stroke-linejoin="round" /></svg>
+      </div>
+
+      <!-- ===== E. small habit → self-grooming → confidence (39.8 – 50.6), video in card ===== -->
+      <div class="layer" id="E">
+        <div class="abs card" id="grow" style="left: 50px; top: 990px; width: 980px; height: 540px">
+          <svg class="abs" style="left: 40px; top: 30px" width="360" height="480" viewBox="0 0 360 480">
+            <path id="stem" d="M180 380 C180 300 170 230 185 120" stroke="#34a853" stroke-width="16" stroke-linecap="round" fill="none" style="opacity: 0" />
+            <ellipse class="leaf" cx="130" cy="250" rx="62" ry="30" fill="#34a853" transform="rotate(-30 130 250)" />
+            <ellipse class="leaf" cx="236" cy="190" rx="66" ry="32" fill="#7cc47f" transform="rotate(25 236 190)" />
+            <ellipse class="leaf" cx="150" cy="130" rx="50" ry="26" fill="#34a853" transform="rotate(-35 150 130)" />
+            <path d="M90 370 H270 L248 470 H112 Z" fill="#ea4335" />
+            <rect x="76" y="352" width="208" height="36" rx="12" fill="#c5221f" />
+          </svg>
+          <div class="abs" id="gt1" style="left: 420px; top: 120px; font-size: 44px; font-weight: 600; color: var(--ink2)">One <span class="cy">small</span> habit</div>
+          <div class="abs" id="gt2" style="left: 420px; top: 190px; font-size: 76px; font-weight: 800; color: var(--ink); line-height: 1.05">grows into<br /><span class="cg">self-grooming</span></div>
+        </div>
+        <div class="abs card" id="week" style="left: 50px; top: 990px; width: 980px; height: 540px; opacity: 0">
+          <div class="abs" style="left: 40px; top: 34px; font-size: 40px; font-weight: 700; color: var(--ink2); letter-spacing: 3px; text-transform: uppercase">✋ Promises kept</div>
+          <div class="abs" style="left: 40px; right: 40px; top: 120px; display: flex; justify-content: space-between">
+            <div class="day">M<div class="day-ck">✓</div></div>
+            <div class="day">T<div class="day-ck">✓</div></div>
+            <div class="day">W<div class="day-ck">✓</div></div>
+            <div class="day">T<div class="day-ck">✓</div></div>
+            <div class="day">F<div class="day-ck">✓</div></div>
+            <div class="day">S<div class="day-ck">✓</div></div>
+            <div class="day">S<div class="day-ck">✓</div></div>
+          </div>
+          <div class="abs" style="left: 40px; top: 300px; font-size: 48px; font-weight: 800; color: var(--ink)">Confidence</div>
+          <div class="abs" id="conf-n" style="right: 40px; top: 300px; font-size: 48px; font-weight: 800; color: var(--blue)">0%</div>
+          <div class="abs" style="left: 40px; right: 40px; top: 390px; height: 56px; border-radius: 28px; background: #e8eaed; overflow: hidden">
+            <div id="conf" style="position: absolute; inset: 0; background: linear-gradient(90deg, #4285f4, #34a853); transform-origin: 0 50%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== B-roll 3: can't do it alone? (50.6 – 53.9) ===== -->
+      <div class="broll" id="BR3">
+        <div class="grid-dots"></div>
+        <div class="br-kick">Can't build it</div>
+        <div class="br-title"><span class="cr">alone</span>?</div>
+        <div class="abs" id="lone-ring" style="left: 340px; top: 760px; width: 400px; height: 400px; border-radius: 50%; border: 6px dashed #bdc1c6"></div>
+        <div class="person" id="lone" style="left: 480px; top: 850px"><div class="hd" style="background: #9aa0a6"></div><div class="bd" style="background: #9aa0a6"></div></div>
+        <div class="person fr" style="left: 230px; top: 700px"><div class="hd" style="background: var(--red)"></div><div class="bd" style="background: var(--red)"></div></div>
+        <div class="person fr" style="left: 730px; top: 700px"><div class="hd" style="background: var(--yellow)"></div><div class="bd" style="background: var(--yellow)"></div></div>
+        <div class="person fr" style="left: 200px; top: 1060px"><div class="hd" style="background: var(--green)"></div><div class="bd" style="background: var(--green)"></div></div>
+        <div class="person fr" style="left: 760px; top: 1060px"><div class="hd" style="background: #a142f4"></div><div class="bd" style="background: #a142f4"></div></div>
+        <div class="row" style="top: 1340px; height: 120px"><div class="pill" id="together" style="opacity: 0">👇 You don't have to</div></div>
+      </div>
+
+      <!-- ===== F. Student Builder Community (53.9 – 64.9), video in pip ===== -->
+      <div class="layer" id="F">
+        <div class="row" style="top: 580px; height: 100px"><div class="pill" id="made-pill" style="height: 90px; font-size: 40px; background: var(--blue); color: #fff; opacity: 0">I made it for you 💙</div></div>
+        <div class="abs card" id="comm" style="left: 90px; top: 720px; width: 900px; height: 780px; overflow: hidden">
+          <div class="abs" style="left: 0; right: 0; top: 0; height: 190px; background: linear-gradient(120deg, #4285f4, #34a853)"></div>
+          <div class="abs" style="left: 44px; top: 130px; width: 130px; height: 130px; border-radius: 34px; background: #fff; box-shadow: 0 10px 24px rgba(60, 64, 67, 0.25); display: flex; flex-wrap: wrap; gap: 12px; padding: 28px">
+            <span class="dot b" style="width: 31px; height: 31px"></span><span class="dot r" style="width: 31px; height: 31px"></span><span class="dot y" style="width: 31px; height: 31px"></span><span class="dot g" style="width: 31px; height: 31px"></span>
+          </div>
+          <div class="abs" id="comm-name" style="left: 44px; top: 285px; font-size: 56px; font-weight: 800; color: var(--ink); white-space: nowrap">Student Builder Community</div>
+          <div class="abs" style="left: 44px; top: 365px; font-size: 34px; font-weight: 500; color: var(--ink2)">Grow together · every day</div>
+          <div class="abs" style="left: 66px; top: 440px; display: flex; align-items: center">
+            <div class="av" style="background: var(--blue)"></div>
+            <div class="av" style="background: var(--red)"></div>
+            <div class="av" style="background: var(--yellow)"></div>
+            <div class="av" style="background: var(--green)"></div>
+            <div class="av" style="background: #a142f4"></div>
+            <div class="av" id="you-av" style="background: #fff; border: 6px dashed var(--blue); color: var(--blue); font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center">You</div>
+          </div>
+          <div class="abs" id="host" style="left: 560px; top: 205px; height: 70px; border-radius: 35px; background: #fef7e0; color: var(--ink); font-size: 32px; font-weight: 700; padding: 0 26px; display: flex; align-items: center; white-space: nowrap; opacity: 0">👋 Hassan is here</div>
+          <div class="abs" style="left: 44px; top: 590px; font-size: 32px; font-weight: 700; color: var(--ink2); letter-spacing: 2px; text-transform: uppercase" id="sk-l">Soft skills</div>
+          <div class="abs" style="left: 44px; top: 650px; display: flex; gap: 16px">
+            <div class="sk" style="background: #e8f0fe; color: var(--blue)">🗣 Communication</div>
+            <div class="sk" style="background: #e6f4ea; color: #188038">💪 Confidence</div>
+            <div class="sk" style="background: #fce8e6; color: #c5221f">⏱ Discipline</div>
+          </div>
+        </div>
+        <div class="row" style="top: 580px; height: 100px"><div class="pill" id="bio-pill" style="height: 90px; font-size: 40px; background: var(--green); color: #fff; opacity: 0">🔗 Link in bio 👆</div></div>
+      </div>
+
+      <!-- ===== outro (64.9 – end) ===== -->
+      <div class="layer" id="L" style="opacity: 1; clip-path: circle(0px at 540px 960px)">
+        <div class="hero" style="background: #fff">
+          <div style="display: flex; gap: 26px"><span class="dot b od" style="width: 46px; height: 46px"></span><span class="dot r od" style="width: 46px; height: 46px"></span><span class="dot y od" style="width: 46px; height: 46px"></span><span class="dot g od" style="width: 46px; height: 46px"></span></div>
+          <div class="big" style="margin-top: 60px; font-size: 96px; color: var(--ink); line-height: 1.1" id="out-big">Keep <span class="cb">one</span> promise<br />to yourself. <span class="cg">Daily.</span></div>
+          <div class="pill" id="out-cta" style="margin-top: 70px; background: var(--blue); color: #fff; font-size: 50px">Link in bio · Join now 👆</div>
+        </div>
+      </div>
+
+      <!-- captions -->
+      <div id="caps"></div>
+
+      <script src="vendor/gsap.min.js"></script>
+      <script src="captions.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s);
+          const qa = (s) => Array.from(document.querySelectorAll(s));
+          const EMPH = "expo.out";
+          const STD = "power3.inOut";
+          const SPRING = "back.out(1.7)";
+
+          const MODES = {
+            full: { clipPath: "inset(0px 0px 0px 0px round 0px)", y: 0, scale: 1 },
+            card: { clipPath: "inset(250px 70px 820px 70px round 56px)", y: -170, scale: 1 },
+            pip: { clipPath: "inset(330px 250px 1010px 250px round 290px)", y: -280, scale: 0.62 },
+          };
+          gsap.set("#video-wrap", { transformOrigin: "540px 620px" });
+          function mode(name, t, d) {
+            tl.to("#video-wrap", Object.assign({ duration: d || 0.9, ease: STD }, MODES[name]), t);
+          }
+          function chrome(sel, t0, t1) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, t0);
+            tl.to(sel, { opacity: 0, duration: 0.25, ease: "power2.in" }, t1);
+          }
+          function layer(sel, t0, t1, fade) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: fade || 0.01 }, t0);
+            tl.to(sel, { opacity: 0, duration: fade || 0.3, ease: "power2.in" }, t1);
+          }
+          function popIn(sel, t, opts) {
+            tl.fromTo(sel, { opacity: 0, scale: 0.6, y: 30 }, Object.assign({ opacity: 1, scale: 1, y: 0, duration: 0.6, ease: SPRING }, opts || {}), t);
+          }
+          function drawPath(sel, t, d) {
+            const el = q(sel);
+            const L = el.getTotalLength();
+            tl.set(sel, { opacity: 1 }, t);
+            tl.fromTo(sel, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+          }
+          function countUp(sel, to, t, d, suffix) {
+            const el = q(sel);
+            const o = { n: 0 };
+            tl.fromTo(o, { n: 0 }, { n: to, duration: d, ease: "power2.out", onUpdate: () => { el.textContent = Math.round(o.n) + (suffix || ""); } }, t);
+          }
+          function broll(sel, tin, tout) {
+            gsap.set(sel, { yPercent: 100 });
+            tl.fromTo(sel, { yPercent: 100 }, { yPercent: 0, duration: 0.5, ease: "power3.inOut" }, tin);
+            tl.to(sel, { yPercent: -100, duration: 0.5, ease: "power3.inOut" }, tout);
+          }
+
+          // ambient background
+          [["#blob1", 120, 80], ["#blob2", -100, 120], ["#blob3", 140, -90], ["#blob4", -120, -110]].forEach(([s, dx, dy], i) => {
+            tl.to(s, { x: dx, y: dy, duration: 7 + i, ease: "sine.inOut", repeat: 9, yoyo: true }, 0);
+          });
+
+          // ================= scenes (edited-timeline seconds) =================
+
+          // A. hook (0 – 4.7)
+          layer("#A", 0, 4.6);
+          tl.fromTo("#hook-pill", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 0.05);
+          tl.fromTo(".hd0", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: SPRING, stagger: 0.1 }, 0.1);
+          tl.to(".hd0", { y: -16, duration: 0.2, ease: "sine.out", yoyo: true, repeat: 3, stagger: 0.07 }, 0.6);
+          tl.fromTo("#hook-text", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: EMPH }, 0.5);
+          ["#g1", "#g2", "#g3", "#g4"].forEach((s, i) => popIn(s, 1.0 + i * 0.4));
+          ["#g1", "#g2", "#g3", "#g4"].forEach((s, i) => tl.to(s, { y: -12, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.6 + i * 0.4));
+          tl.to(["#g1", "#g2", "#g3", "#g4"], { opacity: 0.25, scale: 0.9, duration: 0.4, ease: "power2.out" }, 3.15);
+          popIn("#g5", 3.25, { duration: 0.55 });
+          tl.to("#g5", { scale: 1.08, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }, 3.9);
+
+          // H. hero 99% (4.7 – 7.6)
+          const grid = q("#h-grid");
+          for (let i = 0; i < 100; i++) {
+            const d = document.createElement("div");
+            const x = (i % 10) * 56 + 8, y = Math.floor(i / 10) * 56 + 8;
+            d.className = i === 4 ? "hd-dot hd-you" : "hd-dot";
+            d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:40px;height:40px;border-radius:50%;background:${i === 4 ? "#fbbc05" : "rgba(255,255,255,0.35)"}`;
+            grid.appendChild(d);
+          }
+          tl.to("#H", { clipPath: "circle(1150px at 540px 960px)", duration: 0.6, ease: "power3.out" }, 4.65);
+          tl.fromTo("#h-kick", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 4.8);
+          tl.fromTo("#h-num", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 4.85);
+          countUp("#h-num", 99, 5.0, 1.0, "%");
+          tl.fromTo("#h-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 5.3);
+          tl.fromTo(".hd-dot", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: SPRING, stagger: { each: 0.008, from: "start" } }, 5.1);
+          tl.to(".hd-you", { scale: 1.7, boxShadow: "0 0 0 10px rgba(251,188,5,0.35)", duration: 0.6, ease: SPRING }, 6.4);
+          tl.to(".hd-dot:not(.hd-you)", { opacity: 0.18, duration: 0.4 }, 6.4);
+          // video goes to card underneath, then hero closes
+          mode("card", 7.0, 0.01);
+          tl.set("#card-shadow", { opacity: 1 }, 7.05);
+          tl.to("#H", { clipPath: "circle(0px at 540px 960px)", duration: 0.55, ease: "power3.in" }, 7.25);
+
+          // B. the deal (7.6 – 16.4), video in card
+          chrome("#card-shadow", 7.05, 16.6);
+          layer("#B", 7.5, 16.9, 0.01);
+          tl.fromTo("#deal", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 7.55);
+          const r4 = qa(".r4");
+          [7.8, 12.35, 14.85].forEach((t, i) => tl.fromTo(r4[i], { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.5, ease: EMPH }, t));
+          [7.8, 12.35, 14.85].forEach((t, i) => tl.fromTo(r4[i].querySelector(".ic"), { scale: 0.4 }, { scale: 1, duration: 0.5, ease: SPRING }, t));
+          drawPath("#deal-line", 8.2, 6.6);
+
+          // B-roll 1: walk first, juice after (16.4 – 22.5)
+          broll("#BR1", 16.35, 22.45);
+          tl.set("#card-shadow", { opacity: 0 }, 16.9);
+          tl.set("#video-wrap", MODES.full, 16.9);
+          drawPath("#trail", 17.0, 3.4);
+          tl.fromTo("#walker", { x: 0 }, { x: 560, duration: 3.4, ease: "none" }, 17.0);
+          tl.fromTo("#walker", { y: 0 }, { y: -18, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 13 }, 17.0);
+          tl.fromTo("#juice", { scaleY: 0 }, { scaleY: 1, duration: 1.0, ease: EMPH }, 20.5);
+          tl.to("#glass", { scale: 1.08, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.out" }, 21.4);
+          popIn("#reward", 21.5, { duration: 0.5 });
+
+          // C. not today (22.6 – 27.1), face full
+          layer("#C", 22.5, 27.05);
+          popIn("#low-pill", 22.7, { duration: 0.5 });
+          popIn("#heart", 23.6, { duration: 0.5 });
+          tl.to("#heart", { scale: 1.15, duration: 0.18, yoyo: true, repeat: 5, ease: "sine.inOut" }, 24.2);
+          tl.fromTo("#nt", { opacity: 0, scale: 0.4, x: -60 }, { opacity: 1, scale: 1, x: 0, duration: 0.5, ease: SPRING }, 24.9);
+          tl.to("#nt", { keyframes: [{ x: -16, duration: 0.06 }, { x: 16, duration: 0.08 }, { x: -10, duration: 0.07 }, { x: 0, duration: 0.06 }] }, 25.9);
+
+          // D. only goal: reach the ground (27.1 – 35), video in pip
+          mode("pip", 27.0, 0.9);
+          chrome("#pip-ring", 27.4, 34.95);
+          tl.to("#pip-ring", { rotation: 720, duration: 8.0, ease: "none" }, 27.0);
+          layer("#D", 27.1, 35.4, 0.01);
+          popIn("#goal-pill", 27.6, { duration: 0.5 });
+          tl.fromTo("#map", { opacity: 0, y: 140 }, { opacity: 1, y: 0, duration: 0.8, ease: EMPH }, 27.4);
+          popIn("#me", 28.6, { duration: 0.45 });
+          drawPath("#route", 29.6, 2.6);
+          [[0, -100], [250, -100], [250, -300], [330, -300]].forEach(([x, y], i) => {
+            tl.to("#me", { x: x, y: y, duration: 0.6, ease: "power1.inOut" }, 29.7 + i * 0.65);
+          });
+          tl.to("#field", { scale: 1.06, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }, 32.4);
+          popIn("#reached", 32.6, { duration: 0.5 });
+
+          // B-roll 2: dominoes (35 – 39.8)
+          broll("#BR2", 34.95, 39.75);
+          tl.set("#video-wrap", MODES.card, 35.5);
+          tl.fromTo(".dm", { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.4, ease: EMPH, stagger: 0.08 }, 35.3);
+          qa(".dm").forEach((el) => gsap.set(el, { transformOrigin: "100% 100%" }));
+          tl.fromTo("#flick", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 35.8);
+          tl.to("#flick", { x: 30, duration: 0.12, ease: "power2.in" }, 36.3);
+          tl.to("#flick", { opacity: 0, duration: 0.2 }, 36.6);
+          qa(".dm").forEach((el, i, all) => tl.to(el, { rotation: i === all.length - 1 ? 80 : 24, duration: 0.32, ease: "power2.in" }, 36.4 + i * 0.3));
+          popIn("#auto-done", 38.5, { duration: 0.5 });
+
+          // E. small habit → self-grooming → confidence (39.8 – 50.6), video in card
+          chrome("#card-shadow", 39.6, 50.6);
+          layer("#E", 39.75, 50.9, 0.01);
+          tl.fromTo("#grow", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 39.85);
+          drawPath("#stem", 40.6, 1.2);
+          tl.fromTo(".leaf", { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING, stagger: 0.35 }, 41.4);
+          tl.fromTo("#gt1", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.5, ease: EMPH }, 40.0);
+          tl.fromTo("#gt2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: EMPH }, 43.3);
+          tl.to("#grow", { opacity: 0, y: -40, duration: 0.35, ease: "power2.in" }, 44.7);
+          tl.fromTo("#week", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.6, ease: EMPH }, 44.95);
+          tl.fromTo("#conf", { scaleX: 0 }, { scaleX: 0.92, duration: 3.8, ease: "power1.inOut" }, 46.0);
+          countUp("#conf-n", 92, 46.0, 3.8, "%");
+          qa(".day-ck").forEach((el, i) => tl.fromTo(el, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: SPRING }, 47.0 + i * 0.42));
+
+          // B-roll 3: alone? (50.6 – 53.9)
+          broll("#BR3", 50.55, 53.85);
+          tl.set("#video-wrap", MODES.pip, 51.1);
+          tl.fromTo("#lone", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: EMPH }, 50.9);
+          tl.fromTo("#lone-ring", { rotation: 0 }, { rotation: 90, duration: 3.2, ease: "none" }, 50.7);
+          tl.to("#lone", { scale: 0.92, duration: 0.6, yoyo: true, repeat: 1, ease: "sine.inOut" }, 51.6);
+          tl.fromTo(".fr", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.45, ease: SPRING, stagger: 0.12 }, 52.6);
+          tl.to("#lone .hd, #lone .bd", { backgroundColor: "#4285f4", duration: 0.4 }, 52.9);
+          popIn("#together", 53.0, { duration: 0.45 });
+
+          // F. community (53.9 – 64.9), video in pip
+          chrome("#pip-ring", 53.7, 64.75);
+          tl.to("#pip-ring", { rotation: 1440, duration: 11.0, ease: "none" }, 53.7);
+          layer("#F", 53.85, 64.9, 0.01);
+          tl.fromTo("#comm", { opacity: 0, y: 140 }, { opacity: 1, y: 0, duration: 0.8, ease: EMPH }, 53.95);
+          popIn("#made-pill", 54.2, { duration: 0.5 });
+          tl.fromTo("#comm-name", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: EMPH }, 55.0);
+          tl.fromTo(".av", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: SPRING, stagger: 0.3 }, 56.0);
+          tl.to("#you-av", { scale: 1.12, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 58.0);
+          tl.fromTo("#host", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.45, ease: SPRING }, 59.2);
+          tl.fromTo("#sk-l", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 60.3);
+          tl.fromTo(".sk", { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: SPRING, stagger: 0.3 }, 60.5);
+          tl.to("#made-pill", { opacity: 0, scale: 0.8, duration: 0.2 }, 63.7);
+          popIn("#bio-pill", 63.85, { duration: 0.5 });
+          tl.to("#bio-pill", { y: -14, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.out" }, 64.35);
+
+          // outro (64.9 – end)
+          tl.to("#L", { clipPath: "circle(1150px at 540px 960px)", duration: 0.6, ease: "power3.out" }, 64.85);
+          tl.fromTo(".od", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.4, ease: SPRING, stagger: 0.07 }, 65.0);
+          tl.fromTo("#out-big", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: EMPH }, 65.1);
+          tl.fromTo("#out-cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 65.5);
+
+          // ================= captions =================
+          const COLS = ["cb", "cr", "cy", "cg"];
+          const host = q("#caps");
+          window.CAPS.forEach((c) => {
+            const [t0, t1, words] = c;
+            const wrap = document.createElement("div");
+            wrap.className = "cap";
+            const inner = document.createElement("div");
+            inner.className = "cap-in";
+            words.forEach(([w, ci]) => {
+              const sp = document.createElement("span");
+              sp.textContent = w;
+              if (ci >= 0) sp.className = COLS[ci];
+              inner.appendChild(sp);
+            });
+            wrap.appendChild(inner);
+            host.appendChild(wrap);
+            tl.fromTo(wrap, { opacity: 0, y: 26, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "power3.out" }, t0);
+            tl.fromTo(inner.children, { y: 10 }, { y: 0, duration: 0.25, ease: "power2.out", stagger: 0.05 }, t0);
+            tl.to(wrap, { opacity: 0, duration: 0.1, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.08));
+          });
+
+          window.__timelines["reel4"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>

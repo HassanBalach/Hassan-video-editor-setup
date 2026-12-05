@@ -80,7 +80,11 @@ start button + cursor, ? → ✓ rows):
 - Flex pills put a `gap` between every text node and span; wrap mixed text in one `<span>`.
 - Don't put a CSS `transform` (translateX(-50%), scaleX(0)) on anything GSAP animates — centre with
   `left:0; right:0; margin:0 auto; width:fit-content` and set start states in `fromTo`.
-- ASR mishears "action" as "section" / "elections" in Hassan's accent — check context.
+- ASR mishears "action" as "section" / "elections" and "walk" as "work", "habit" as "airbit" in Hassan's accent — check context.
+- When Hassan talks without pauses, transcribe.py gives one long chunk (20+ s) and captions drift. Split it at short
+  pauses (`silencedetect=n=-30dB:d=0.15` on that range) into ~3–6 s chunks in chunks.json before cut.py.
+- Dominoes / falling objects: rotate around the bottom corner only until they touch the next one (~24°), last one ~80°.
+- Pills over the pip circle: put them at y 580 (under the circle), never at the top (y 160) in pip mode.
 
 - **Short reels (< 60 s):** one section per sentence or two, one hero only, outro may overlap the last spoken
   line (its text should repeat that line, e.g. "Let me know in the comments").
