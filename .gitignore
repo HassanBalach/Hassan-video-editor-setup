@@ -10,3 +10,6 @@ __pycache__/
 projects/test-clip/
 projects/*/public/fonts/
 projects/*/public/vendor/
+projects/*/.render_hf.*/
+projects/*/work-*/
+projects/*/.hyperframes/
