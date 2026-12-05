@@ -13,3 +13,4 @@ projects/*/public/vendor/
 projects/*/.render_hf.*/
 projects/*/work-*/
 projects/*/.hyperframes/
+/*.mp4
