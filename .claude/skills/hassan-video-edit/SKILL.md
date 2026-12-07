@@ -1,0 +1,88 @@
+---
+name: hassan-video-edit
+description: Hassan's video editing workflow with two named styles — "Google Soft" (light Material motion graphics, white cards, video morphs into card / circle) and "Bold Cinema" (big stacked bold text, dynamic camera zooms and shakes, frosted-glass B-roll, cinematic SFX). Turns a raw talking-head phone video (Urdu / Hindi / English) into a cut, HD, captioned short with a natural pro voice and music, rendered with HyperFrames. Use whenever Hassan sends a video to edit, names one of the styles, or asks for a short / reel / new video project in this repo.
+---
+
+# Hassan's video edit — two styles
+
+| name | look | reference | template |
+| --- | --- | --- | --- |
+| **Google Soft** | light canvas, Google colours, white pills/cards, video morphs (card / circle), soft pops | `projects/reel-3`, `reel-4` | `template/` |
+| **Bold Cinema** | face full-screen, huge stacked bold text, punch-in zooms / shakes / flashes, dark glass B-roll, boom/riser SFX | `projects/reel-5` | `template-bold-cinema/` |
+
+**Always ask Hassan which style before editing** (unless he already named it in his message), e.g.
+"Which style for this one — Google Soft or Bold Cinema?". Then read that style's reference file:
+`references/style-google-soft.md` or `references/style-bold-cinema.md`. Both styles share everything else
+below (cutting, captions rules, natural pro voice, music, delivery).
+
+Talk to Hassan in plain English (he may write in Hindi / Urdu / Roman Urdu — answer in English unless he asks
+otherwise). He is a creator, not a video engineer: explain choices in one line each, never dump tool output.
+
+## The edit, step by step
+
+0. **Setup (once per container):** `./setup.sh` — Whisper (sherpa-onnx, from GitHub releases because
+   HuggingFace is blocked in cloud sessions), RNNoise, HyperFrames CLI, headless Chrome.
+1. **Ask the style** (Google Soft or Bold Cinema) — you can start step 2 while waiting for the answer.
+2. **Start the project:** `scripts/new.sh <raw.mp4> <name>` → creates `work/<name>/` and runs
+   `transcribe.py` (silence-split chunks + English transcript, loudness per chunk).
+3. **Pick what to drop** from `work/<name>/chunks.json`:
+   - chunks below about -28 dB (mumbling, not talking to camera), `[static]` / `[Noise]`, anything under 0.4 s with no words
+   - **repeated takes:** when a sentence is said twice, keep the complete/cleaner one and drop the false start
+   - never drop real content just to shorten; the short version is a separate cut.
+4. **Cut:** `python3 scripts/cut.py <raw.mp4> work/<name> --drop 0,1,15` → every pause trimmed to ~0.12 s each
+   side, 1080×1920 30 fps → `work/<name>/edited_HD.mp4`. Verify a few windows by re-transcribing.
+5. **Stage:** `scripts/stage.sh work/<name> projects/<name> google-soft|bold-cinema` (template of that style +
+   footage with dense keyframes; writes `projects/<name>/STYLE`).
+6. **Captions:** write `projects/<name>/captions.json` (chunk id → clean English caption, `[keywords]` in
+   brackets get the accent colours) and `hide.json` for windows where a hero / stack / B-roll title says the
+   same line, then `python3 scripts/captions.py work/<name> projects/<name>`. It prints each chunk's time on
+   the **edited** timeline — every animation time comes from that table.
+   - Only caption what was actually said. If a phrase is unclear, leave it uncaptioned rather than guess.
+   - Numbers on screen must match the audio exactly; if ambiguous, re-run ASR in several modes, then ask.
+7. **Scenes** in `projects/<name>/public/index.html`, following the chosen style's reference file.
+8. **SFX cues** in `projects/<name>/sfx_events.json` — one cue per visual event (`scripts/sfx.py` lists the sounds).
+9. **QA before the long render:** `npx hyperframes lint projects/<name>/public` (0 errors) and
+   `npx hyperframes snapshot projects/<name>/public --no-end --at <one time per scene>`; read the contact sheets
+   and fix anything on the face, overlapping, clipped or unreadable.
+10. **Natural pro voice (both styles):** `python3 scripts/voice.py work/<name>/raw.mp4 work/<name>` (preset
+    `natural`: NO noise reduction, only EQ + harmonic exciter + gentle compression → `voice_pro.wav`). Hassan
+    rejected denoised voices — RNNoise / FFT denoise made his voice cut out and sound garbled; his room is quiet.
+11. **Render + mix:** `scripts/render.sh work/<name> projects/<name>` (run with the Bash tool's background mode;
+    ~13 s per second of video) → `final_with_music.mp4` + `final_no_music.mp4`. To change only audio later:
+    `scripts/mix.sh work/<name> projects/<name>` (no re-render).
+12. **Deliver:** send both files, list what's in each section with timestamps and the choices you made, and
+    commit the project's source (not mp4/wav) back to the repo.
+
+## Shared rules
+
+- B-roll: stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked from cloud sessions, so
+  B-roll is animated in HyperFrames (style-specific look), or clips Hassan records / downloads himself, or
+  Pexels via an allowed host + API key through the secure credential form.
+- Short reels (< 60 s): one beat per sentence or two; the outro may overlap the last spoken line.
+
+## Lessons from past edits
+
+- Fresh container: run `./setup.sh` first (~5 min, 2 GB model) — check `models/` and `node_modules/` exist.
+- Don't put a CSS `transform` (translateX(-50%), scaleX(0)) on anything GSAP animates — centre with
+  `left:0; right:0; margin:0 auto; width:fit-content` and set start states in `fromTo`.
+- ASR mishears "action" as "section" / "elections" and "walk" as "work", "habit" as "airbit" in Hassan's accent — check context.
+- When Hassan talks without pauses, transcribe.py gives one long chunk (20+ s) and captions drift. Split it at short
+  pauses (`silencedetect=n=-30dB:d=0.15` on that range) into ~3–6 s chunks in chunks.json before cut.py.
+- **Short reels (< 60 s):** one section per sentence or two, one hero only, outro may overlap the last spoken
+  line (its text should repeat that line, e.g. "Let me know in the comments").
+- Ambiguous phrase (e.g. "if not then, when?"): caption what ASR consistently hears across modes and
+  tell Hassan, so he can correct it.
+- When waiting on a render, don't `pgrep -f render.sh` / `pkill -f` from a shell whose own command line
+  contains that pattern — it matches itself. Check for the output file or use the background task notification.
+- Start the render with the Bash tool's background mode, never `cmd &` inside a normal call — the render is
+  cancelled (`render_cancelled_parent_exited`) when that shell exits.
+- Render speed on 4 CPUs: ~13 s of wall time per second of video.
+
+## Hard rules
+
+- HyperFrames contract: one paused GSAP timeline at `window.__timelines["<composition-id>"]`; no
+  `Math.random` / `Date.now` (seeded PRNG only); local fonts only; transforms/opacity over layout props;
+  never tween visibility on `.clip` elements; `fromTo` with explicit start states.
+- Music: no YouTube Audio Library or other external tracks are reachable from cloud sessions. Use
+  `scripts/music.py` (original, no credit needed) and always also deliver the no-music version.
+- Don't claim you listened to audio — you can only measure it (loudness, spectrum, re-transcription).

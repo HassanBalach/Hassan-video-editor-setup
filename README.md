@@ -6,8 +6,26 @@ silences and false starts cut, voice denoised, captions, Google-style motion gra
 
 First video made with it: `examples/fsc-after-what-next` ("After FSC, what next?").
 
-**Claude skill:** `.claude/skills/google-style-video-edit/` holds the full editing style (workflow, style guide,
-scene patterns). Any Claude Code session opened on this repo picks it up — just send the raw video and say
+## Two edit styles
+
+| | **Google Soft** | **Bold Cinema** |
+| --- | --- | --- |
+| used for | reels 1–4 | reel 5 onwards |
+| background | light paper canvas, soft colour blobs | your video, full-screen, all the time |
+| text | Outfit font, Google colours, white pills and cards | huge stacked UPPERCASE League Spartan, white / yellow / orange / sky, no boxes |
+| captions | dark text in a white pill | bold white uppercase, coloured keyword, shadow only |
+| video | morphs into a rounded card or a circle with a colour ring | stays full-screen; punch-in zooms, slow pushes, shakes, flashes |
+| B-roll | light paper scenes that slide up | dark frosted glass with zoom-through in / zoom-out reveal, live video blurred behind |
+| sound effects | soft pops, dings, swooshes | boom, riser, heartbeat, fail buzz, glitch, coin, shutter, zoom whoosh |
+| feel | calm, clean, explainer | high-energy, cinematic, attention-grabbing |
+| template | `template/` | `template-bold-cinema/` |
+| reference | `projects/reel-3`, `projects/reel-4` | `projects/reel-5` |
+
+Both use the same cutting, captions rules, natural pro voice (`scripts/voice.py`, no noise reduction) and music.
+Say the style's name when you send a video ("edit this in Bold Cinema").
+
+**Claude skill:** `.claude/skills/hassan-video-edit/` holds the workflow and both styles (`references/style-google-soft.md`,
+`references/style-bold-cinema.md`, style guide, scene patterns). Any Claude Code session opened on this repo picks it up — just send the raw video and say
 "edit this in my style".
 
 **New video:** `scripts/new.sh raw.mp4 my-video` creates `work/my-video/` + `projects/my-video/` and transcribes.
@@ -19,7 +37,7 @@ scene patterns). Any Claude Code session opened on this repo picks it up — jus
 | 0 | `./setup.sh` | installs sherpa-onnx + offline Whisper medium, RNNoise model, HyperFrames CLI + headless Chrome |
 | 1 | `scripts/new.sh raw.mp4 myvid` (runs `transcribe.py`) | splits at silences, transcribes each chunk → `work/myvid/chunks.json` (id, start, end, loudness, text) |
 | 2 | `python3 scripts/cut.py raw.mp4 work/myvid --drop 0,1,15` | drops the chunk ids you list (noise, mumbles, false starts, repeated takes), denoises, cuts every pause, upscales to 1080×1920 → `edited_HD.mp4` |
-| 3 | `scripts/stage.sh work/myvid projects/myvid` | new project from `template/`, footage staged with dense keyframes |
+| 3 | `scripts/stage.sh work/myvid projects/myvid bold-cinema` | new project from the chosen style's template (`google-soft` or `bold-cinema`), footage staged with dense keyframes |
 | 4 | write `projects/myvid/captions.json` (+ optional `hide.json`), then `python3 scripts/captions.py work/myvid projects/myvid` | timed caption groups → `public/captions.js`; also prints every chunk's time on the edited timeline |
 | 5 | design scenes in `projects/myvid/public/index.html` and cues in `sfx_events.json` | the creative part — see below |
 | 6 | `npx hyperframes snapshot projects/myvid/public --at 5,20,40` | check frames before the long render |

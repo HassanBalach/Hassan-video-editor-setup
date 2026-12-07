@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Spartan";
+        src: url("fonts/LeagueSpartan-800.woff2") format("woff2");
+        font-weight: 800;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Spartan";
+        src: url("fonts/LeagueSpartan-900.woff2") format("woff2");
+        font-weight: 900;
+        font-display: block;
+      }
+      :root {
+        --yellow: #ffe11a;
+        --orange: #ff9f1c;
+        --sky: #5bc8f5;
+        --hot: #ff5a36;
+        --white: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Spartan", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+      }
+      #video-wrap {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #video-wrap video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      /* readability: soft dark fade over the lower half */
+      #shade {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1100px;
+        background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.28) 45%, rgba(0, 0, 0, 0.55));
+        opacity: 0;
+      }
+      .stack {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 900px;
+        height: 640px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+      }
+      .ln {
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 0.88;
+        letter-spacing: -2px;
+        white-space: nowrap;
+        text-shadow:
+          0 6px 0 rgba(0, 0, 0, 0.18),
+          0 10px 30px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        padding-top: 0.08em;
+      }
+      .w {
+        color: var(--white);
+      }
+      .y {
+        color: var(--yellow);
+      }
+      .o {
+        color: var(--orange);
+      }
+      .s {
+        color: var(--sky);
+      }
+      .h {
+        color: var(--hot);
+      }
+      /* captions: bold, uppercase, no box */
+      #caps {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1590px;
+        height: 120px;
+      }
+      .cap {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 0;
+        text-align: center;
+        opacity: 0;
+      }
+      .cap-in {
+        display: inline-block;
+        font-weight: 800;
+        font-size: 66px;
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: -0.5px;
+        color: #fff;
+        white-space: nowrap;
+        text-shadow:
+          0 4px 0 rgba(0, 0, 0, 0.25),
+          0 6px 22px rgba(0, 0, 0, 0.7);
+      }
+      .cap-in span {
+        display: inline-block;
+        margin: 0 9px;
+      }
+      #badge {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 170px;
+        text-align: center;
+        font-weight: 900;
+        font-size: 54px;
+        letter-spacing: 2px;
+        color: #fff;
+        text-shadow: 0 6px 22px rgba(0, 0, 0, 0.6);
+        opacity: 0;
+      }
+      #badge-bar {
+        position: absolute;
+        left: 340px;
+        width: 400px;
+        top: 250px;
+        height: 12px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.3);
+        overflow: hidden;
+        opacity: 0;
+      }
+      #badge-fill {
+        position: absolute;
+        inset: 0;
+        background: var(--yellow);
+        transform-origin: 0 50%;
+      }
+      /* ---------- camera + cinematic overlays ---------- */
+      #cam {
+        position: absolute;
+        inset: 0;
+      }
+      #vig {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 70% 55% at 50% 38%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.85));
+        opacity: 0;
+      }
+      #tint {
+        position: absolute;
+        inset: 0;
+        background: #ff2a12;
+        mix-blend-mode: multiply;
+        opacity: 0;
+      }
+      #flash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+      }
+      /* ---------- dark cinematic B-roll ---------- */
+      .br {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 38%, rgba(30, 30, 38, 0.55), rgba(8, 8, 11, 0.86) 75%);
+        backdrop-filter: blur(26px) saturate(0.85);
+        opacity: 0;
+      }
+      .br .grid {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.05) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 2px, transparent 2px);
+        background-size: 90px 90px;
+      }
+      .bt {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 0.9;
+        letter-spacing: -1px;
+        white-space: nowrap;
+        text-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      }
+      .bld {
+        position: absolute;
+        bottom: 520px;
+        width: 220px;
+        border-radius: 16px 16px 0 0;
+        background-image: repeating-linear-gradient(90deg, transparent 0 34px, rgba(0, 0, 0, 0.22) 34px 64px), repeating-linear-gradient(transparent 0 40px, rgba(0, 0, 0, 0.22) 40px 70px);
+        background-position: 22px 30px;
+      }
+      .bnum {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -120px;
+        text-align: center;
+        font-weight: 900;
+        font-size: 90px;
+        color: #fff;
+      }
+      .fc {
+        position: absolute;
+        left: 140px;
+        width: 800px;
+        height: 170px;
+        border-radius: 34px;
+        background: #2a2a33;
+        border: 3px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 62px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .cell {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        border-radius: 22px;
+        background: #24242c;
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.35);
+        font-weight: 800;
+        font-size: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="CID" data-start="0" data-duration="DURATION" data-fps="30" data-width="1080" data-height="1920">
+      <div id="cam">
+        <div id="video-wrap">
+          <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="DURATION" data-track-index="1"></video>
+        </div>
+      </div>
+      <div id="vig"></div>
+      <div id="tint"></div>
+      <div id="shade"></div>
+
+      <!-- ===== stacks + B-rolls go here (see projects/reel-5 for a full example) =====
+      <div class="stack" id="S1">
+        <div class="ln w" style="font-size: 120px">Not one,</div>
+        <div class="ln y" style="font-size: 270px">Three</div>
+      </div>
+      <div class="br" id="BR1"><div class="grid"></div><div class="bt y" style="top: 230px; font-size: 120px">Title</div></div>
+      -->
+
+      <div id="flash"></div>
+      <div id="caps"></div>
+
+      <script src="vendor/gsap.min.js"></script>
+      <script src="captions.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s);
+          const qa = (s) => Array.from(document.querySelectorAll(s));
+          gsap.set("#video-wrap", { transformOrigin: "540px 620px" });
+
+          // ---------- camera ----------
+          // snap = punch-in cut feel, move = smooth, drift = slow push over a whole line
+          function snap(t, s, x) {
+            tl.to("#video-wrap", { scale: s, x: x || 0, duration: 0.14, ease: "power4.out" }, t);
+          }
+          function move(t, s, d, x) {
+            tl.to("#video-wrap", { scale: s, x: x || 0, duration: d || 0.5, ease: "expo.out" }, t);
+          }
+          function drift(t0, t1, s) {
+            tl.to("#video-wrap", { scale: s, duration: t1 - t0, ease: "none" }, t0);
+          }
+          function setCam(t, s) {
+            tl.set("#video-wrap", { scale: s, x: 0 }, t);
+          }
+          function shake(t, amp) {
+            const a = amp || 18;
+            tl.to("#cam", { keyframes: [{ x: -a, y: a * 0.5, duration: 0.04 }, { x: a, y: -a * 0.6, duration: 0.05 }, { x: -a * 0.7, y: a * 0.3, duration: 0.05 }, { x: a * 0.5, y: -a * 0.2, duration: 0.05 }, { x: -a * 0.3, y: 0, duration: 0.05 }, { x: 0, y: 0, duration: 0.05 }] }, t);
+          }
+          function flash(t, o) {
+            tl.fromTo("#flash", { opacity: o || 0.85 }, { opacity: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, t);
+          }
+          function tint(t0, t1) {
+            tl.fromTo("#tint", { opacity: 0 }, { opacity: 0.28, duration: 0.1 }, t0);
+            tl.to("#tint", { opacity: 0, duration: 0.3 }, t1);
+          }
+
+          // ---------- stacks ----------
+          function stack(id, times, tout) {
+            const lines = qa(id + " .ln");
+            lines.forEach((el, i) => {
+              tl.fromTo(el, { opacity: 0, y: 70, scale: 1.3, filter: "blur(12px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.32, ease: "expo.out" }, times[i]);
+            });
+            tl.to(lines, { opacity: 0, y: -40, duration: 0.2, ease: "power2.in", stagger: 0.03 }, tout);
+            tl.to("#shade", { opacity: 1, duration: 0.3 }, times[0] - 0.05);
+            tl.to("#shade", { opacity: 0, duration: 0.3 }, tout + 0.05);
+          }
+          // ---------- B-roll whip in / out ----------
+          // B-roll as part of the shot: camera zooms through the face into frosted glass, the live video keeps
+          // moving (blurred) behind the graphics, then the glass shrinks away and the camera pulls back out.
+          function broll(sel, tin, tout) {
+            gsap.set(sel, { opacity: 0, scale: 1.3 });
+            // zoom-through in
+            tl.to("#cam", { scale: 1.35, filter: "blur(10px)", duration: 0.28, ease: "power2.in" }, tin - 0.28);
+            tl.fromTo(sel, { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out", immediateRender: false }, tin - 0.06);
+            tl.to("#cam", { scale: 1.12, filter: "blur(4px)", duration: 0.5, ease: "expo.out" }, tin);
+            tl.to("#cam", { scale: 1.2, duration: tout - tin - 0.5, ease: "none" }, tin + 0.5);
+            // zoom-out reveal
+            tl.to(sel, { opacity: 0, scale: 0.82, duration: 0.32, ease: "power2.in" }, tout);
+            tl.fromTo("#cam", { scale: 1.2, filter: "blur(4px)" }, { scale: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out", immediateRender: false }, tout + 0.12);
+          }
+
+          // ================= scenes (edited-timeline seconds) =================
+          // e.g. setCam(0, 1.32); move(0, 1.0, 0.7); drift(0.7, 3.0, 1.06);
+          //      stack("#S1", [3.05, 4.2], 6.0); snap(3.05, 1.12); snap(4.2, 1.2); shake(4.2, 10);
+          //      broll("#BR1", 6.0, 7.2);
+
+          // ================= captions =================
+          const COLS = ["y", "s", "o", "y"];
+          const host = q("#caps");
+          window.CAPS.forEach((c) => {
+            const [t0, t1, words] = c;
+            const wrap = document.createElement("div");
+            wrap.className = "cap";
+            const inner = document.createElement("div");
+            inner.className = "cap-in";
+            words.forEach(([w, ci]) => {
+              const sp = document.createElement("span");
+              sp.textContent = w;
+              if (ci >= 0) sp.className = COLS[ci];
+              inner.appendChild(sp);
+            });
+            wrap.appendChild(inner);
+            host.appendChild(wrap);
+            tl.fromTo(wrap, { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.18, ease: "power3.out" }, t0);
+            tl.to(wrap, { opacity: 0, duration: 0.08, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.06));
+          });
+
+          window.__timelines["CID"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>
