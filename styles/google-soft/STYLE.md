@@ -1,5 +1,7 @@
 # Style 1 — "Google Soft"
 
+**Voice:** always the natural pro voice (`scripts/voice.py`, applied automatically by `mix.sh`) — same as the other style.
+
 Used for reels 1–4 (`projects/google-soft/`: fsc-after-what-next, reel-2, reel-3, reel-4). Template:
 `styles/google-soft/template/index.html`.
 Read `style-guide.md` (palette, safe zones, motion, SFX) and `scene-patterns.md` before building scenes.

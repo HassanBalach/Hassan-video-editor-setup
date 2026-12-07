@@ -1,5 +1,7 @@
 # Style 2 — "Bold Cinema"
 
+**Voice:** always the natural pro voice (`scripts/voice.py`, applied automatically by `mix.sh`) — same as the other style.
+
 First used for reel-5 (`projects/bold-cinema/reel-5` is the full reference). Template:
 `styles/bold-cinema/template/index.html` (`scripts/stage.sh <work> bold-cinema <name>`). Hassan's words: the text "put life into the video", the face must
 "never stand still", and B-rolls must feel "part of the video".

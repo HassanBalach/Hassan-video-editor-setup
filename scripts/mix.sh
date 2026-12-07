@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Mix voice + ducked music + SFX onto the rendered video (no re-render needed).
 # usage: scripts/mix.sh <work_dir> <project_dir>
-# voice source: <work>/voice_pro.wav (scripts/voice.py) if it exists, else the edited_HD.mp4 audio.
+# voice: ALWAYS the pro voice (<work>/voice_pro.wav from scripts/voice.py, preset natural) — both styles.
+# If it isn't there yet it is made here, so a video can never go out with the old denoised voice.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 W="$(cd "$1" && pwd)"; P="$(cd "$2" && pwd)"
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$P/render_hf.mp4")
-V="$W/edited_HD.mp4"; [ -f "$W/voice_pro.wav" ] && V="$W/voice_pro.wav"
+V="$W/voice_pro.wav"
+if [ ! -f "$V" ]; then
+  echo "pro voice missing -> making it (natural preset)"
+  python3 "$ROOT/scripts/voice.py" "$W/raw.mp4" "$W"
+fi
 echo "voice: $V"
 [ -f "$W/music.wav" ] || python3 -I "$ROOT/scripts/music.py" "$W/music.wav" "$D"
 python3 -I "$ROOT/scripts/sfx.py" "$P/sfx_events.json" "$W/sfx.wav" "$D"

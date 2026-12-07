@@ -47,9 +47,10 @@ otherwise). He is a creator, not a video engineer: explain choices in one line e
 9. **QA before the long render:** `npx hyperframes lint P/public` (0 errors) and
    `npx hyperframes snapshot P/public --no-end --at <one time per scene>`; read the contact sheets
    and fix anything on the face, overlapping, clipped or unreadable.
-10. **Natural pro voice (both styles):** `python3 scripts/voice.py work/<name>/raw.mp4 work/<name>` (preset
+10. **Natural pro voice — mandatory, both styles, every video (Hassan's rule):** `python3 scripts/voice.py work/<name>/raw.mp4 work/<name>` (preset
     `natural`: NO noise reduction, only EQ + harmonic exciter + gentle compression → `voice_pro.wav`). Hassan
     rejected denoised voices — RNNoise / FFT denoise made his voice cut out and sound garbled; his room is quiet.
+    `mix.sh` creates it automatically if it's missing and never falls back to the `edited_HD.mp4` audio.
 11. **Render + mix:** `scripts/render.sh work/<name> P` (run with the Bash tool's background mode;
     ~13 s per second of video) → `final_with_music.mp4` + `final_no_music.mp4`. To change only audio later:
     `scripts/mix.sh work/<name> P` (no re-render).

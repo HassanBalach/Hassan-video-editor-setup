@@ -10,4 +10,6 @@ This repo turns Hassan's raw talking-head videos into edited, animated shorts in
 - Start every new video with `scripts/new.sh <raw.mp4> <name>`, then `scripts/stage.sh work/<name> <style> <name>`.
 - Commit project sources (captions.json, sfx_events.json, public/index.html, captions.js). Never commit video,
   audio, models or node_modules (see `.gitignore`).
+- **Pro voice on every video, both styles** (Hassan's rule): `scripts/voice.py` natural preset — no noise
+  reduction. `scripts/mix.sh` makes it automatically if missing and never uses the old denoised audio.
 - Reply to Hassan in English, short and plain.

@@ -33,7 +33,8 @@ work/                    per-video scratch files (not committed)
 | rules + template | `styles/google-soft/` | `styles/bold-cinema/` |
 | videos | `projects/google-soft/` | `projects/bold-cinema/` |
 
-Both use the same cutting, captions rules, natural pro voice (`scripts/voice.py`, no noise reduction) and music.
+Both use the same cutting, captions rules and music, and **both always get the pro voice** (`scripts/voice.py`,
+natural preset: EQ + exciter + gentle compression, no noise reduction — `mix.sh` applies it automatically).
 Say the style's name when you send a video ("edit this in Bold Cinema").
 
 **Claude skill:** `.claude/skills/hassan-video-edit/` holds the workflow; each style's rules live in `styles/<style>/STYLE.md`. Any Claude Code session opened on this repo picks it up — just send the raw video and say
