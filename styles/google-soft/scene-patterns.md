@@ -1,6 +1,6 @@
 # Scene patterns
 
-Every pattern below exists, working, in `examples/fsc-after-what-next/public/index.html` — the comment
+Every pattern below exists, working, in `projects/google-soft/fsc-after-what-next/public/index.html` — the comment
 headers (`<!-- ===== X. … ===== -->` in the HTML and `// ===== X. …` in the script) mark each one. Copy the
 markup + timeline block, change the text and the times (edited-timeline seconds from `scripts/captions.py`).
 

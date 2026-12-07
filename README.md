@@ -1,10 +1,22 @@
-# Sun Video Editor Setup
+# Hassan Video Editor Setup
 
 Turn a raw talking-head phone video (Urdu / Hindi / English) into a clean, HD, animated short:
 silences and false starts cut, voice denoised, captions, Google-style motion graphics made with
 [HyperFrames](https://github.com/heygen-com/hyperframes), sound effects and an original music bed.
 
-First video made with it: `examples/fsc-after-what-next` ("After FSC, what next?").
+## Folder layout
+
+```
+scripts/                 shared pipeline (transcribe, cut, voice, captions, sfx, music, stage, render, mix)
+shared/                  fonts + GSAP used by both styles
+styles/
+  google-soft/           STYLE.md, style-guide.md, scene-patterns.md, template/index.html
+  bold-cinema/           STYLE.md, template/index.html
+projects/
+  google-soft/           fsc-after-what-next, reel-2, reel-3, reel-4
+  bold-cinema/           reel-5
+work/                    per-video scratch files (not committed)
+```
 
 ## Two edit styles
 
@@ -18,14 +30,13 @@ First video made with it: `examples/fsc-after-what-next` ("After FSC, what next?
 | B-roll | light paper scenes that slide up | dark frosted glass with zoom-through in / zoom-out reveal, live video blurred behind |
 | sound effects | soft pops, dings, swooshes | boom, riser, heartbeat, fail buzz, glitch, coin, shutter, zoom whoosh |
 | feel | calm, clean, explainer | high-energy, cinematic, attention-grabbing |
-| template | `template/` | `template-bold-cinema/` |
-| reference | `projects/reel-3`, `projects/reel-4` | `projects/reel-5` |
+| rules + template | `styles/google-soft/` | `styles/bold-cinema/` |
+| videos | `projects/google-soft/` | `projects/bold-cinema/` |
 
 Both use the same cutting, captions rules, natural pro voice (`scripts/voice.py`, no noise reduction) and music.
 Say the style's name when you send a video ("edit this in Bold Cinema").
 
-**Claude skill:** `.claude/skills/hassan-video-edit/` holds the workflow and both styles (`references/style-google-soft.md`,
-`references/style-bold-cinema.md`, style guide, scene patterns). Any Claude Code session opened on this repo picks it up — just send the raw video and say
+**Claude skill:** `.claude/skills/hassan-video-edit/` holds the workflow; each style's rules live in `styles/<style>/STYLE.md`. Any Claude Code session opened on this repo picks it up — just send the raw video and say
 "edit this in my style".
 
 **New video:** `scripts/new.sh raw.mp4 my-video` creates `work/my-video/` + `projects/my-video/` and transcribes.
@@ -37,11 +48,12 @@ Say the style's name when you send a video ("edit this in Bold Cinema").
 | 0 | `./setup.sh` | installs sherpa-onnx + offline Whisper medium, RNNoise model, HyperFrames CLI + headless Chrome |
 | 1 | `scripts/new.sh raw.mp4 myvid` (runs `transcribe.py`) | splits at silences, transcribes each chunk → `work/myvid/chunks.json` (id, start, end, loudness, text) |
 | 2 | `python3 scripts/cut.py raw.mp4 work/myvid --drop 0,1,15` | drops the chunk ids you list (noise, mumbles, false starts, repeated takes), denoises, cuts every pause, upscales to 1080×1920 → `edited_HD.mp4` |
-| 3 | `scripts/stage.sh work/myvid projects/myvid bold-cinema` | new project from the chosen style's template (`google-soft` or `bold-cinema`), footage staged with dense keyframes |
-| 4 | write `projects/myvid/captions.json` (+ optional `hide.json`), then `python3 scripts/captions.py work/myvid projects/myvid` | timed caption groups → `public/captions.js`; also prints every chunk's time on the edited timeline |
-| 5 | design scenes in `projects/myvid/public/index.html` and cues in `sfx_events.json` | the creative part — see below |
-| 6 | `npx hyperframes snapshot projects/myvid/public --at 5,20,40` | check frames before the long render |
-| 7 | `scripts/render.sh work/myvid projects/myvid` | lint, render (~25 min for 2.5 min of video on 4 CPUs), mix voice + ducked music + SFX → `final_with_music.mp4`, `final_no_music.mp4` |
+| 3 | `scripts/stage.sh work/myvid bold-cinema myvid` | creates `projects/<style>/myvid/` from that style's template (`google-soft` or `bold-cinema`), footage staged with dense keyframes |
+| 4 | write `projects/<style>/myvid/captions.json` (+ optional `hide.json`), then `python3 scripts/captions.py work/myvid projects/<style>/myvid` | timed caption groups → `public/captions.js`; also prints every chunk's time on the edited timeline |
+| 4b | `python3 scripts/voice.py work/myvid/raw.mp4 work/myvid` | natural pro voice (EQ + exciter + gentle compression, no noise reduction) → `voice_pro.wav`, used by the mix |
+| 5 | design scenes in `projects/<style>/myvid/public/index.html` and cues in `sfx_events.json` | the creative part — see below |
+| 6 | `npx hyperframes snapshot projects/<style>/myvid/public --at 5,20,40` | check frames before the long render |
+| 7 | `scripts/render.sh work/myvid projects/<style>/myvid` | lint, render (~25 min for 2.5 min of video on 4 CPUs), mix voice + ducked music + SFX → `final_with_music.mp4`, `final_no_music.mp4` |
 
 ### Choosing chunks to drop (step 2)
 
@@ -59,7 +71,7 @@ Keys are chunk ids, values are the caption text for that chunk; wrap keywords in
 
 `hide.json` lists `[start, end]` windows (edited timeline) where a full-screen title card owns the screen and captions should hide.
 
-### Scene building blocks (template/public/index.html)
+### Scene building blocks (styles/google-soft/template/index.html)
 
 - **Video modes:** `mode("full" | "card" | "pip", t, duration)` morphs the footage between full screen, a rounded top card, and a circle; `chrome("#card-shadow" | "#pip-ring", t0, t1)` fades the frame/ring in and out.
 - **Helpers:** `layer`, `popIn`, `drawPath`, `typeText`, `blink`.

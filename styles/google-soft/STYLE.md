@@ -1,6 +1,7 @@
 # Style 1 — "Google Soft"
 
-Used for reels 1–4 (`examples/fsc-after-what-next`, `projects/reel-2`, `reel-3`, `reel-4`). Template: `template/`.
+Used for reels 1–4 (`projects/google-soft/`: fsc-after-what-next, reel-2, reel-3, reel-4). Template:
+`styles/google-soft/template/index.html`.
 Read `style-guide.md` (palette, safe zones, motion, SFX) and `scene-patterns.md` before building scenes.
 
 Look: light paper canvas with soft colour blobs, Google palette (#4285f4 / #ea4335 / #fbbc05 / #34a853),
@@ -28,7 +29,7 @@ Hassan wants B-roll in his edits. Stock sites (Pexels, Pixabay, YouTube, Wikimed
 from cloud sessions, so offer: **A** animated B-roll built in HyperFrames (default), **B** clips he records or
 downloads himself, **C** allow Pexels for the environment + a Pexels API key via the secure credential form.
 
-Animated B-roll rules (see `projects/reel-3` for five working examples: maze, road of people, stairs climb,
+Animated B-roll rules (see `projects/google-soft/reel-3` for five working examples: maze, road of people, stairs climb,
 start button + cursor, ? → ✓ rows):
 - a full-screen `.broll` layer (paper background + dot grid) that slides up over the video
   (`broll(sel, tin, tout)`: `yPercent 100 → 0 → -100`, 0.5 s `power3.inOut`); voice and captions keep going

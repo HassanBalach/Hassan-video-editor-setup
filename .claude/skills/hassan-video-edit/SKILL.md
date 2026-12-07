@@ -5,14 +5,17 @@ description: Hassan's video editing workflow with two named styles — "Google S
 
 # Hassan's video edit — two styles
 
+Repo layout: `scripts/` (shared pipeline), `shared/` (fonts, GSAP), `styles/<style>/` (STYLE.md rules +
+`template/index.html`), `projects/<style>/<name>/` (every edited video, sorted by style), `work/<name>/` (ignored).
+
 | name | look | reference | template |
 | --- | --- | --- | --- |
-| **Google Soft** | light canvas, Google colours, white pills/cards, video morphs (card / circle), soft pops | `projects/reel-3`, `reel-4` | `template/` |
-| **Bold Cinema** | face full-screen, huge stacked bold text, punch-in zooms / shakes / flashes, dark glass B-roll, boom/riser SFX | `projects/reel-5` | `template-bold-cinema/` |
+| **Google Soft** | light canvas, Google colours, white pills/cards, video morphs (card / circle), soft pops | `projects/google-soft/` | `styles/google-soft/` |
+| **Bold Cinema** | face full-screen, huge stacked bold text, punch-in zooms / shakes / flashes, dark glass B-roll, boom/riser SFX | `projects/bold-cinema/` | `styles/bold-cinema/` |
 
 **Always ask Hassan which style before editing** (unless he already named it in his message), e.g.
 "Which style for this one — Google Soft or Bold Cinema?". Then read that style's reference file:
-`references/style-google-soft.md` or `references/style-bold-cinema.md`. Both styles share everything else
+`styles/google-soft/STYLE.md` (+ `style-guide.md`, `scene-patterns.md` there) or `styles/bold-cinema/STYLE.md`. Both styles share everything else
 below (cutting, captions rules, natural pro voice, music, delivery).
 
 Talk to Hassan in plain English (he may write in Hindi / Urdu / Roman Urdu — answer in English unless he asks
@@ -31,25 +34,25 @@ otherwise). He is a creator, not a video engineer: explain choices in one line e
    - never drop real content just to shorten; the short version is a separate cut.
 4. **Cut:** `python3 scripts/cut.py <raw.mp4> work/<name> --drop 0,1,15` → every pause trimmed to ~0.12 s each
    side, 1080×1920 30 fps → `work/<name>/edited_HD.mp4`. Verify a few windows by re-transcribing.
-5. **Stage:** `scripts/stage.sh work/<name> projects/<name> google-soft|bold-cinema` (template of that style +
-   footage with dense keyframes; writes `projects/<name>/STYLE`).
-6. **Captions:** write `projects/<name>/captions.json` (chunk id → clean English caption, `[keywords]` in
+5. **Stage:** `scripts/stage.sh work/<name> <style> <name>` → `projects/<style>/<name>/` (that style's template,
+   shared fonts + GSAP, footage with dense keyframes). Below, `P` = `projects/<style>/<name>`.
+6. **Captions:** write `P/captions.json` (chunk id → clean English caption, `[keywords]` in
    brackets get the accent colours) and `hide.json` for windows where a hero / stack / B-roll title says the
-   same line, then `python3 scripts/captions.py work/<name> projects/<name>`. It prints each chunk's time on
+   same line, then `python3 scripts/captions.py work/<name> P`. It prints each chunk's time on
    the **edited** timeline — every animation time comes from that table.
    - Only caption what was actually said. If a phrase is unclear, leave it uncaptioned rather than guess.
    - Numbers on screen must match the audio exactly; if ambiguous, re-run ASR in several modes, then ask.
-7. **Scenes** in `projects/<name>/public/index.html`, following the chosen style's reference file.
-8. **SFX cues** in `projects/<name>/sfx_events.json` — one cue per visual event (`scripts/sfx.py` lists the sounds).
-9. **QA before the long render:** `npx hyperframes lint projects/<name>/public` (0 errors) and
-   `npx hyperframes snapshot projects/<name>/public --no-end --at <one time per scene>`; read the contact sheets
+7. **Scenes** in `P/public/index.html`, following the chosen style's reference file.
+8. **SFX cues** in `P/sfx_events.json` — one cue per visual event (`scripts/sfx.py` lists the sounds).
+9. **QA before the long render:** `npx hyperframes lint P/public` (0 errors) and
+   `npx hyperframes snapshot P/public --no-end --at <one time per scene>`; read the contact sheets
    and fix anything on the face, overlapping, clipped or unreadable.
 10. **Natural pro voice (both styles):** `python3 scripts/voice.py work/<name>/raw.mp4 work/<name>` (preset
     `natural`: NO noise reduction, only EQ + harmonic exciter + gentle compression → `voice_pro.wav`). Hassan
     rejected denoised voices — RNNoise / FFT denoise made his voice cut out and sound garbled; his room is quiet.
-11. **Render + mix:** `scripts/render.sh work/<name> projects/<name>` (run with the Bash tool's background mode;
+11. **Render + mix:** `scripts/render.sh work/<name> P` (run with the Bash tool's background mode;
     ~13 s per second of video) → `final_with_music.mp4` + `final_no_music.mp4`. To change only audio later:
-    `scripts/mix.sh work/<name> projects/<name>` (no re-render).
+    `scripts/mix.sh work/<name> P` (no re-render).
 12. **Deliver:** send both files, list what's in each section with timestamps and the choices you made, and
     commit the project's source (not mp4/wav) back to the repo.
 

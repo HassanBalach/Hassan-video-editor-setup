@@ -1,7 +1,7 @@
 # Style 2 — "Bold Cinema"
 
-First used for reel-5 (`projects/reel-5` is the full reference). Template: `template-bold-cinema/`
-(`scripts/stage.sh ... bold-cinema`). Hassan's words: the text "put life into the video", the face must
+First used for reel-5 (`projects/bold-cinema/reel-5` is the full reference). Template:
+`styles/bold-cinema/template/index.html` (`scripts/stage.sh <work> bold-cinema <name>`). Hassan's words: the text "put life into the video", the face must
 "never stand still", and B-rolls must feel "part of the video".
 
 Look: face full-screen the whole time, big stacked uppercase League Spartan text in white / yellow / orange /
@@ -12,7 +12,7 @@ B-rolls with zoom-through transitions, cinematic SFX (boom, riser, heartbeat, bu
 
 Unlike Google Soft there are no Google colours, four-dot rows or small white boxes/pills (Hassan found them
 "awkward" for this look). The text design is **Bold Stack**:
-- Font: League Spartan 900/800 (`template/public/fonts/LeagueSpartan-*.woff2`), UPPERCASE, line-height 0.88.
+- Font: League Spartan 900/800 (`shared/fonts/LeagueSpartan-*.woff2`), UPPERCASE, line-height 0.88.
 - **Stacks** at the key lines: 2–4 lines of different sizes (100–300 px) centred over the chest (top ~900,
   never over the face), colours white / yellow #ffe11a / orange #ff9f1c / sky #5bc8f5 / hot red #ff5a36 for
   fear/fail words. Each line slams in (y 70, scale 1.3, blur 12 → 0, 0.32 s expo.out) on the spoken word;
@@ -24,7 +24,7 @@ Unlike Google Soft there are no Google colours, four-dot rows or small white box
 
 ## Dynamic camera + blended B-roll
 
-The face must never sit still. Reference: `projects/reel-5/public/index.html` (helpers `snap`, `move`, `drift`,
+The face must never sit still. Reference: `projects/bold-cinema/reel-5/public/index.html` (helpers `snap`, `move`, `drift`,
 `setCam`, `shake`, `flash`, `tint`, `broll`). Structure: `#cam` (shake only) > `#video-wrap` (zoom/x only),
 transformOrigin on the face (~540px 620px).
 - Hook starts tight (1.3) and pulls back in 0.7 s; every line has a slow `drift` push (+4–8 %).
