@@ -164,21 +164,121 @@
         background: var(--yellow);
         transform-origin: 0 50%;
       }
+      /* ---------- camera + cinematic overlays ---------- */
+      #cam {
+        position: absolute;
+        inset: 0;
+      }
+      #vig {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 70% 55% at 50% 38%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.85));
+        opacity: 0;
+      }
+      #tint {
+        position: absolute;
+        inset: 0;
+        background: #ff2a12;
+        mix-blend-mode: multiply;
+        opacity: 0;
+      }
+      #flash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+      }
+      /* ---------- dark cinematic B-roll ---------- */
+      .br {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 38%, #23232b, #0b0b0e 75%);
+      }
+      .br .grid {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.05) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 2px, transparent 2px);
+        background-size: 90px 90px;
+      }
+      .bt {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 0.9;
+        letter-spacing: -1px;
+        white-space: nowrap;
+        text-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      }
+      .bld {
+        position: absolute;
+        bottom: 520px;
+        width: 220px;
+        border-radius: 16px 16px 0 0;
+        background-image: repeating-linear-gradient(90deg, transparent 0 34px, rgba(0, 0, 0, 0.22) 34px 64px), repeating-linear-gradient(transparent 0 40px, rgba(0, 0, 0, 0.22) 40px 70px);
+        background-position: 22px 30px;
+      }
+      .bnum {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -120px;
+        text-align: center;
+        font-weight: 900;
+        font-size: 90px;
+        color: #fff;
+      }
+      .fc {
+        position: absolute;
+        left: 140px;
+        width: 800px;
+        height: 170px;
+        border-radius: 34px;
+        background: #2a2a33;
+        border: 3px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 62px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .cell {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        border-radius: 22px;
+        background: #24242c;
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.35);
+        font-weight: 800;
+        font-size: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="reel5" data-start="0" data-duration="44.48" data-fps="30" data-width="1080" data-height="1920">
-      <div id="video-wrap">
-        <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="44.48" data-track-index="1"></video>
+      <div id="cam">
+        <div id="video-wrap">
+          <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="44.48" data-track-index="1"></video>
+        </div>
       </div>
+      <div id="vig"></div>
+      <div id="tint"></div>
       <div id="shade"></div>
 
       <!-- typographic stacks -->
       <div class="stack" id="S1">
-        <div class="ln w" style="font-size: 104px">Not one,</div>
-        <div class="ln w" style="font-size: 104px">not two,</div>
-        <div class="ln y" style="font-size: 250px">Three</div>
-        <div class="ln s" style="font-size: 124px">Businesses</div>
+        <div class="ln w" style="font-size: 120px">Not one,</div>
+        <div class="ln w" style="font-size: 120px">not two,</div>
+        <div class="ln y" style="font-size: 270px">Three</div>
       </div>
       <div class="stack" id="S2">
         <div class="ln w" style="font-size: 100px">To the</div>
@@ -207,11 +307,6 @@
         <div class="ln y" style="font-size: 150px">Ever</div>
         <div class="ln s" style="font-size: 250px">Client</div>
       </div>
-      <div class="stack" id="S7">
-        <div class="ln w" style="font-size: 110px">This whole</div>
-        <div class="ln o" style="font-size: 160px">Journey</div>
-        <div class="ln w" style="font-size: 96px">documented</div>
-      </div>
       <div class="stack" id="S8">
         <div class="ln w" style="font-size: 120px">Follow the</div>
         <div class="ln y" style="font-size: 210px">Journey</div>
@@ -221,6 +316,54 @@
       <div id="badge">DAY <span class="y" id="day-n">01</span> / 30</div>
       <div id="badge-bar"><div id="badge-fill"></div></div>
 
+      <!-- B-roll 1: three businesses (6.0 – 7.3) -->
+      <div class="br" id="BR1">
+        <div class="grid"></div>
+        <div class="bt y" style="top: 230px; font-size: 120px">Three</div>
+        <div class="bt w" style="top: 350px; font-size: 130px">Businesses</div>
+        <div class="bld b1" style="left: 110px; height: 420px; background-color: #ffe11a; transform-origin: 50% 100%"><div class="bnum">1</div></div>
+        <div class="bld b1" style="left: 430px; height: 620px; background-color: #ff9f1c; transform-origin: 50% 100%"><div class="bnum">2</div></div>
+        <div class="bld b1" style="left: 750px; height: 520px; background-color: #5bc8f5; transform-origin: 50% 100%"><div class="bnum">3</div></div>
+        <div class="abs" style="position: absolute; left: 60px; right: 60px; bottom: 500px; height: 20px; border-radius: 10px; background: rgba(255, 255, 255, 0.25)"></div>
+      </div>
+
+      <!-- B-roll 2: growth chart crashes (12.3 – 15.0) -->
+      <div class="br" id="BR2">
+        <div class="grid"></div>
+        <div class="bt w" style="top: 230px; font-size: 100px">And still</div>
+        <div class="bt h" style="top: 340px; font-size: 100px">He couldn't do it</div>
+        <svg style="position: absolute; left: 90px; top: 600px" width="900" height="760" viewBox="0 0 900 760">
+          <path d="M40 20 V720 H880" stroke="rgba(255,255,255,0.35)" stroke-width="8" fill="none" stroke-linecap="round" />
+          <path id="chart-up" d="M60 640 L220 560 L360 590 L500 420 L620 330" stroke="#34d27b" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0" />
+          <path id="chart-down" d="M620 330 L700 520 L760 470 L860 700" stroke="#ff5a36" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0" />
+        </svg>
+        <div class="bt h" id="xmark" style="top: 1000px; font-size: 300px; opacity: 0">✕</div>
+      </div>
+
+      <!-- B-roll 3: fears swiped aside (26.0 – 27.65) -->
+      <div class="br" id="BR3">
+        <div class="grid"></div>
+        <div class="bt w" style="top: 230px; font-size: 110px">Putting it</div>
+        <div class="bt y" style="top: 340px; font-size: 140px">all aside</div>
+        <div class="fc fcard" style="top: 680px; color: #ffe11a">What will people say?</div>
+        <div class="fc fcard" style="top: 900px; color: #ff5a36">What if I fail?</div>
+        <div class="fc fcard" style="top: 1120px; color: #fff">Fear</div>
+      </div>
+
+      <!-- B-roll 4: the journey, documented (34.6 – 37.8) -->
+      <div class="br" id="BR4">
+        <div class="grid"></div>
+        <div style="position: absolute; left: 70px; top: 150px; display: flex; align-items: center; gap: 18px; font-weight: 900; font-size: 46px; color: #fff">
+          <div id="rec-dot" style="width: 34px; height: 34px; border-radius: 50%; background: #ff2a12"></div>
+          REC
+        </div>
+        <div class="bt w" style="top: 260px; font-size: 110px">This whole</div>
+        <div class="bt o" style="top: 370px; font-size: 150px">Journey</div>
+        <div class="bt s" style="top: 520px; font-size: 90px">Documented</div>
+        <div id="cal" style="position: absolute; left: 75px; top: 700px; width: 930px; display: flex; flex-wrap: wrap; gap: 42px 42px; justify-content: center"></div>
+      </div>
+
+      <div id="flash"></div>
       <div id="caps"></div>
 
       <script src="vendor/gsap.min.js"></script>
@@ -230,40 +373,164 @@
           const tl = gsap.timeline({ paused: true });
           const q = (s) => document.querySelector(s);
           const qa = (s) => Array.from(document.querySelectorAll(s));
-          gsap.set("#video-wrap", { transformOrigin: "540px 700px" });
+          gsap.set("#video-wrap", { transformOrigin: "540px 620px" });
 
-          // a stack: lines slam in one by one at the given times, then all leave together
+          // ---------- camera ----------
+          // snap = punch-in cut feel, move = smooth, drift = slow push over a whole line
+          function snap(t, s, x) {
+            tl.to("#video-wrap", { scale: s, x: x || 0, duration: 0.14, ease: "power4.out" }, t);
+          }
+          function move(t, s, d, x) {
+            tl.to("#video-wrap", { scale: s, x: x || 0, duration: d || 0.5, ease: "expo.out" }, t);
+          }
+          function drift(t0, t1, s) {
+            tl.to("#video-wrap", { scale: s, duration: t1 - t0, ease: "none" }, t0);
+          }
+          function setCam(t, s) {
+            tl.set("#video-wrap", { scale: s, x: 0 }, t);
+          }
+          function shake(t, amp) {
+            const a = amp || 18;
+            tl.to("#cam", { keyframes: [{ x: -a, y: a * 0.5, duration: 0.04 }, { x: a, y: -a * 0.6, duration: 0.05 }, { x: -a * 0.7, y: a * 0.3, duration: 0.05 }, { x: a * 0.5, y: -a * 0.2, duration: 0.05 }, { x: -a * 0.3, y: 0, duration: 0.05 }, { x: 0, y: 0, duration: 0.05 }] }, t);
+          }
+          function flash(t, o) {
+            tl.fromTo("#flash", { opacity: o || 0.85 }, { opacity: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, t);
+          }
+          function tint(t0, t1) {
+            tl.fromTo("#tint", { opacity: 0 }, { opacity: 0.28, duration: 0.1 }, t0);
+            tl.to("#tint", { opacity: 0, duration: 0.3 }, t1);
+          }
+
+          // ---------- stacks ----------
           function stack(id, times, tout) {
             const lines = qa(id + " .ln");
             lines.forEach((el, i) => {
               tl.fromTo(el, { opacity: 0, y: 70, scale: 1.3, filter: "blur(12px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.32, ease: "expo.out" }, times[i]);
             });
             tl.to(lines, { opacity: 0, y: -40, duration: 0.2, ease: "power2.in", stagger: 0.03 }, tout);
-            // camera punch-in while the stack is up
-            tl.to("#video-wrap", { scale: 1.07, duration: 0.45, ease: "power3.out" }, times[0]);
-            tl.to("#video-wrap", { scale: 1, duration: 0.45, ease: "power3.inOut" }, tout);
             tl.to("#shade", { opacity: 1, duration: 0.3 }, times[0] - 0.05);
             tl.to("#shade", { opacity: 0, duration: 0.3 }, tout + 0.05);
           }
+          // ---------- B-roll whip in / out ----------
+          function broll(sel, tin, tout) {
+            gsap.set(sel, { xPercent: 100, opacity: 0 });
+            tl.set(sel, { opacity: 1 }, tin);
+            tl.fromTo(sel, { xPercent: 100, filter: "blur(30px)" }, { xPercent: 0, filter: "blur(0px)", duration: 0.3, ease: "power3.out", immediateRender: false }, tin);
+            tl.to(sel, { xPercent: -100, filter: "blur(30px)", duration: 0.28, ease: "power3.in" }, tout);
+            tl.set(sel, { opacity: 0 }, tout + 0.3);
+          }
 
-          stack("#S1", [3.05, 3.85, 4.75, 5.55], 7.05);
-          stack("#S2", [9.0, 9.35, 9.8], 12.0);
-          tl.fromTo("#S2 .ln:last-child", { x: 0 }, { x: 0, y: -14, duration: 0.3, yoyo: true, repeat: 3, ease: "sine.inOut" }, 10.3);
-          stack("#S3", [19.9, 20.4], 21.8);
-          tl.to("#S3 .ln:last-child", { keyframes: [{ x: -14, duration: 0.05 }, { x: 14, duration: 0.07 }, { x: -9, duration: 0.06 }, { x: 0, duration: 0.05 }] }, 20.8);
-          stack("#S4a", [22.05, 22.5, 22.95], 23.6);
-          stack("#S4b", [23.8, 24.6], 25.95);
-          tl.to("#S4b .ln:last-child", { keyframes: [{ x: -14, duration: 0.05 }, { x: 14, duration: 0.07 }, { x: -9, duration: 0.06 }, { x: 0, duration: 0.05 }] }, 25.0);
-          stack("#S5", [27.7, 28.15], 29.55);
-          tl.fromTo("#S5 .ln:first-child", { scale: 1 }, { scale: 1.06, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }, 28.6);
-          stack("#S6", [31.75, 32.4, 32.95], 34.55);
-          stack("#S7", [34.65, 35.4, 36.4], 37.8);
-          stack("#S8", [41.45, 41.85, 42.5], 44.9);
+          // ===== 0 – 3: hook — start tight, pull back, slow push =====
+          setCam(0, 1.32);
+          move(0.0, 1.0, 0.7);
+          drift(0.7, 3.0, 1.06);
 
-          // progress badge: from the challenge onwards
+          // ===== 3 – 7.3: not one, not two, THREE → buildings =====
+          stack("#S1", [3.05, 4.2, 5.2], 6.0);
+          snap(3.05, 1.12);
+          snap(4.2, 1.18, -30);
+          snap(5.2, 1.26, 0);
+          shake(5.2, 10);
+          broll("#BR1", 5.95, 7.22);
+          setCam(6.4, 1.0);
+          tl.fromTo(".b1", { scaleY: 0 }, { scaleY: 1, duration: 0.45, ease: "back.out(1.4)", stagger: 0.18 }, 6.15);
+          tl.fromTo(".bnum", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "expo.out", stagger: 0.18 }, 6.4);
+
+          // ===== 7.3 – 12.3: next level =====
+          drift(7.5, 9.4, 1.07);
+          stack("#S2", [9.15, 9.5, 9.85], 11.9);
+          snap(9.5, 1.16);
+          drift(9.7, 11.85, 1.22);
+          move(11.9, 1.0, 0.35);
+
+          // ===== 12.3 – 15: chart crashes =====
+          broll("#BR2", 12.25, 14.95);
+          setCam(12.7, 1.0);
+          tl.set("#chart-up", { opacity: 1 }, 12.6);
+          (function () {
+            const up = q("#chart-up"), dn = q("#chart-down");
+            const L1 = up.getTotalLength(), L2 = dn.getTotalLength();
+            tl.fromTo(up, { strokeDasharray: L1, strokeDashoffset: L1 }, { strokeDashoffset: 0, duration: 1.0, ease: "power1.inOut" }, 12.6);
+            tl.set(dn, { opacity: 1 }, 13.6);
+            tl.fromTo(dn, { strokeDasharray: L2, strokeDashoffset: L2 }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.in" }, 13.6);
+          })();
+          tl.fromTo("#xmark", { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 14.05);
+          tl.fromTo("#BR2", { x: 0 }, { keyframes: [{ x: -16, duration: 0.05 }, { x: 16, duration: 0.05 }, { x: -8, duration: 0.05 }, { x: 0, duration: 0.05 }] }, 14.05);
+
+          // ===== 15 – 18.6: tension — slow push-in, vignette, heartbeat =====
+          drift(15.0, 18.6, 1.24);
+          tl.fromTo("#vig", { opacity: 0 }, { opacity: 0.9, duration: 2.5, ease: "sine.inOut" }, 15.2);
+          tl.to("#vig", { opacity: 0, duration: 0.25 }, 18.65);
+
+          // ===== 18.7 – 22: all the FEAR =====
+          snap(18.7, 1.04);
+          drift(18.9, 21.1, 1.1);
+          stack("#S3", [20.4, 21.15], 22.0);
+          snap(21.15, 1.28);
+          shake(21.15, 22);
+          tint(21.15, 21.9);
+          snap(22.0, 1.0);
+
+          // ===== 22 – 26: people / fail =====
+          stack("#S4a", [22.05, 22.6, 23.1], 23.7);
+          snap(22.6, 1.14, -40);
+          stack("#S4b", [23.78, 25.2], 25.98);
+          snap(23.78, 1.08, 40);
+          snap(25.2, 1.26, 0);
+          shake(25.2, 20);
+          tint(25.2, 25.9);
+
+          // ===== 26 – 27.65: put it all aside =====
+          broll("#BR3", 25.98, 27.6);
+          setCam(26.4, 1.3);
+          tl.fromTo(".fcard", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.25, ease: "expo.out", stagger: 0.08 }, 26.2);
+          qa(".fcard").forEach((el, i) => tl.to(el, { x: i % 2 ? 1300 : -1300, rotation: i % 2 ? 12 : -12, duration: 0.3, ease: "power3.in" }, 26.65 + i * 0.28));
+
+          // ===== 27.65 – 29.6: 30 DAY CHALLENGE reveal =====
+          flash(27.62, 0.9);
+          move(27.65, 1.0, 0.6);
+          stack("#S5", [27.75, 28.6], 29.55);
+          tl.fromTo("#S5 .ln:first-child", { scale: 1 }, { scale: 1.06, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }, 28.9);
+          drift(28.3, 29.55, 1.08);
+
+          // ===== 29.6 – 31.7: where I will + badge =====
           tl.fromTo(["#badge", "#badge-bar"], { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 29.7);
           tl.fromTo("#badge-fill", { scaleX: 0 }, { scaleX: 1 / 30, duration: 0.6, ease: "expo.out" }, 30.1);
+          drift(29.6, 31.6, 1.14);
+
+          // ===== 31.7 – 34.6: my first EVER CLIENT =====
+          stack("#S6", [31.72, 32.75, 33.4], 34.5);
+          snap(31.72, 1.08);
+          snap(32.75, 1.16);
+          snap(33.4, 1.26);
+
+          // ===== 34.6 – 37.8: journey documented =====
+          broll("#BR4", 34.55, 37.78);
+          setCam(35.0, 1.22);
+          (function () {
+            const cal = q("#cal");
+            for (let i = 1; i <= 30; i++) {
+              const c = document.createElement("div");
+              c.className = "cell";
+              c.textContent = i;
+              cal.appendChild(c);
+            }
+          })();
+          tl.fromTo(".cell", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(1.6)", stagger: { each: 0.025 } }, 34.9);
+          tl.to(".cell:first-child", { backgroundColor: "#ffe11a", color: "#111", scale: 1.15, duration: 0.25, ease: "back.out(2)" }, 36.35);
+          tl.fromTo("#rec-dot", { opacity: 1 }, { opacity: 0.15, duration: 0.35, repeat: 7, yoyo: true, ease: "steps(1)" }, 34.7);
+
+          // ===== 37.8 – 41.4: platforms, follow me =====
+          drift(37.8, 39.8, 1.04);
+          snap(39.85, 1.14);
+          drift(40.0, 41.3, 1.18);
           tl.to(["#badge", "#badge-bar"], { opacity: 0, duration: 0.25 }, 41.3);
+
+          // ===== 41.4 – end: outro =====
+          flash(41.38, 0.6);
+          move(41.4, 1.0, 0.3);
+          stack("#S8", [41.45, 42.4, 43.3], 45.0);
+          drift(41.8, 44.45, 1.2);
 
           // ================= captions =================
           const COLS = ["y", "s", "o", "y"];

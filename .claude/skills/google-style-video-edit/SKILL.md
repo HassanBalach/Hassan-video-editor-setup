@@ -77,6 +77,25 @@ professional"). Since reel-5 the default text design is **Bold Stack** (referenc
   progress badge (e.g. "DAY 01 / 30") is fine.
 - Ask before mixing in older Google-style scenes or B-roll.
 
+## Dynamic camera + cinematic B-roll (Hassan's request from reel-5 — default from now on)
+
+The face must never sit still. Reference: `projects/reel-5/public/index.html` (helpers `snap`, `move`, `drift`,
+`setCam`, `shake`, `flash`, `tint`, `broll`). Structure: `#cam` (shake only) > `#video-wrap` (zoom/x only),
+transformOrigin on the face (~540px 620px).
+- Hook starts tight (1.3) and pulls back in 0.7 s; every line has a slow `drift` push (+4–8 %).
+- `snap` punch-ins (0.14 s) on each stack line / strong word, steps 1.08 → 1.16 → 1.26 (max ~1.28, the
+  478 px source gets soft beyond that); alternate x ±30–40 px on back-and-forth lines.
+- `shake` + red `tint` on fear / fail words; `flash` (white) on big reveals; vignette + slow push + heartbeat
+  on tense lines. Reset the camera (`setCam`) while a B-roll covers the screen.
+- B-roll: dark cinematic layers (`.br`, radial #23232b → #0b0b0e, faint grid), whip in/out with 30 px blur,
+  1.3–3 s each, one per ~10 s; bold Spartan titles; simple shapes (buildings, charts, cards swiped away,
+  calendars). Hide captions while a B-roll title says the same line.
+- SFX matched to meaning (sfx.py): `whip` on every B-roll in/out, `boom` on the biggest reveals, `riser` /
+  `suck` before them, `heartbeat` for tension, `buzz` for fail, `glitch` for "people say", `coin` for
+  money/client, `shutter` for documenting / REC, `zoom_in` on punch-ins, `pop`/`hit` on stack lines.
+- GSAP gotcha: `fromTo` renders its start state at time 0 — use `immediateRender: false` for overlays that
+  start visible (flash) and hide off-screen blurred layers with opacity 0 (blur bleeds onto the frame edge).
+
 ## B-roll (cutaways)
 
 Hassan wants B-roll in his edits. Stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked
