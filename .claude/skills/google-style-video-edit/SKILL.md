@@ -58,6 +58,21 @@ otherwise). He is a creator, not a video engineer: explain choices in one line e
 - Keep the face visible except during hero cards. Overlays live in safe zones (see style guide).
 - End with the outro card: four dots → the main mantra → one-line takeaway → "Follow for more".
 
+## Text style: "Bold Stack" (Hassan's current choice — use it by default)
+
+Hassan rejected the Google-colour text, the four-dot rows and the small white boxes/pills ("awkward, not
+professional"). Since reel-5 the default text design is **Bold Stack** (reference: `projects/reel-5`):
+- Font: League Spartan 900/800 (`template/public/fonts/LeagueSpartan-*.woff2`), UPPERCASE, line-height 0.88.
+- **Stacks** at the key lines: 2–4 lines of different sizes (100–300 px) centred over the chest (top ~900,
+  never over the face), colours white / yellow #ffe11a / orange #ff9f1c / sky #5bc8f5 / hot red #ff5a36 for
+  fear/fail words. Each line slams in (y 70, scale 1.3, blur 12 → 0, 0.32 s expo.out) on the spoken word;
+  the camera punches in to 1.07 while a stack is up, and a soft dark gradient fades in over the lower half.
+- **Captions**: 66 px League Spartan 800 uppercase white, keyword in yellow/sky/orange, text shadow only —
+  **no box behind**. Hide captions (hide.json) while a stack shows the same line.
+- No pills, no cards with white backgrounds, no Google dots/rings. Face stays full-screen; one small
+  progress badge (e.g. "DAY 01 / 30") is fine.
+- Ask before mixing in older Google-style scenes or B-roll.
+
 ## B-roll (cutaways)
 
 Hassan wants B-roll in his edits. Stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked
