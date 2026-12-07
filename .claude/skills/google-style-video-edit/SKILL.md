@@ -87,10 +87,13 @@ transformOrigin on the face (~540px 620px).
   478 px source gets soft beyond that); alternate x ±30–40 px on back-and-forth lines.
 - `shake` + red `tint` on fear / fail words; `flash` (white) on big reveals; vignette + slow push + heartbeat
   on tense lines. Reset the camera (`setCam`) while a B-roll covers the screen.
-- B-roll: dark cinematic layers (`.br`, radial #23232b → #0b0b0e, faint grid), whip in/out with 30 px blur,
+- B-roll must feel like part of the shot (Hassan: plain slide-ins look like a separate video). `.br` is frosted
+  glass (semi-transparent dark radial + `backdrop-filter: blur(26px)`) so the live video keeps moving behind;
+  enter with a zoom-through (`#cam` scale 1.35 + blur, B-roll scales 1.3 → 1), exit by shrinking the glass
+  (1 → 0.82, fade) while `#cam` pulls back to 1 and sharpens. Sounds: `zoom_in` + soft `hit` in, `whoosh` out.
   1.3–3 s each, one per ~10 s; bold Spartan titles; simple shapes (buildings, charts, cards swiped away,
   calendars). Hide captions while a B-roll title says the same line.
-- SFX matched to meaning (sfx.py): `whip` on every B-roll in/out, `boom` on the biggest reveals, `riser` /
+- SFX matched to meaning (sfx.py): `boom` on the biggest reveals, `riser` /
   `suck` before them, `heartbeat` for tension, `buzz` for fail, `glitch` for "people say", `coin` for
   money/client, `shutter` for documenting / REC, `zoom_in` on punch-ins, `pop`/`hit` on stack lines.
 - GSAP gotcha: `fromTo` renders its start state at time 0 — use `immediateRender: false` for overlays that
