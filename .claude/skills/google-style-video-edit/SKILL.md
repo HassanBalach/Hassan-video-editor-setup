@@ -39,6 +39,9 @@ otherwise). He is a creator, not a video engineer: explain choices in one line e
 8. **QA before the long render:** `npx hyperframes lint projects/<name>/public` (0 errors) and
    `npx hyperframes snapshot projects/<name>/public --no-end --at <one time per scene>`; read the contact sheets
    and fix anything on the face, overlapping, clipped or unreadable. Zoom (`--zoom x,y,w,h`) on any Urdu/Arabic text.
+8b. **Pro voice:** `python3 scripts/voice.py work/<name>/raw.mp4 work/<name>` (default `--preset warm`;
+    `bright` for more crispness) → `voice_pro.wav`. Hassan wants this on every video. `scripts/mix.sh` uses it
+    automatically; to change only the audio of a finished video, rerun `scripts/mix.sh` (no re-render).
 9. **Render + mix:** `scripts/render.sh work/<name> projects/<name>` (~25 min per 2.5 min of video on 4 CPUs;
    run in the background, tell Hassan the estimate) → `final_with_music.mp4` + `final_no_music.mp4`.
 10. **Deliver:** send both files, list what's in each section with timestamps, list the choices you made,
