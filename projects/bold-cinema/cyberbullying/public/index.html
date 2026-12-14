@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Spartan";
+        src: url("fonts/LeagueSpartan-800.woff2") format("woff2");
+        font-weight: 800;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Spartan";
+        src: url("fonts/LeagueSpartan-900.woff2") format("woff2");
+        font-weight: 900;
+        font-display: block;
+      }
+      :root {
+        --yellow: #ffe11a;
+        --orange: #ff9f1c;
+        --sky: #5bc8f5;
+        --hot: #ff4433;
+        --green: #34d27b;
+        --card: #1b1b22;
+        --line: rgba(255, 255, 255, 0.12);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Spartan", sans-serif;
+        color: #fff;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #09090c;
+      }
+      #bg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 80% 70% at 50% 45%, #17171f, #07070a 80%);
+      }
+      #grid {
+        position: absolute;
+        inset: -90px;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.045) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 255, 255, 0.045) 2px, transparent 2px);
+        background-size: 90px 90px;
+      }
+      #glow {
+        position: absolute;
+        left: 560px;
+        top: 140px;
+        width: 800px;
+        height: 800px;
+        border-radius: 50%;
+        background: #4285f4;
+        filter: blur(160px);
+        opacity: 0.28;
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      .sc {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+      .abs {
+        position: absolute;
+      }
+      .ln {
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 0.9;
+        letter-spacing: -1px;
+        white-space: nowrap;
+        text-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      }
+      .y {
+        color: var(--yellow);
+      }
+      .o {
+        color: var(--orange);
+      }
+      .s {
+        color: var(--sky);
+      }
+      .h {
+        color: var(--hot);
+      }
+      .g {
+        color: var(--green);
+      }
+      .w {
+        color: #fff;
+      }
+      .dim {
+        color: rgba(255, 255, 255, 0.55);
+      }
+      .center {
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+      .card {
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: 34px;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+      }
+      .kick {
+        font-weight: 800;
+        font-size: 34px;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.6);
+      }
+      /* people */
+      .pp {
+        position: absolute;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: #23232c;
+        border: 4px solid var(--sky);
+        overflow: hidden;
+      }
+      .pp::before {
+        content: "";
+        position: absolute;
+        left: 30px;
+        top: 16px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .pp::after {
+        content: "";
+        position: absolute;
+        left: 16px;
+        top: 58px;
+        width: 64px;
+        height: 60px;
+        border-radius: 32px 32px 0 0;
+        background: #fff;
+      }
+      /* phone */
+      .phone {
+        position: absolute;
+        width: 430px;
+        height: 830px;
+        border-radius: 56px;
+        background: #000;
+        border: 12px solid #2c2c36;
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+        overflow: hidden;
+      }
+      .scr {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(#15151c, #0e0e13);
+        overflow: hidden;
+      }
+      .msg {
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        padding: 18px 22px;
+        border-radius: 24px;
+        background: #26262f;
+        font-weight: 800;
+        font-size: 27px;
+        line-height: 1.15;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        opacity: 0;
+      }
+      .av {
+        width: 54px;
+        height: 54px;
+        flex: none;
+        border-radius: 50%;
+        background: #3a3a46;
+      }
+      .msg small {
+        display: block;
+        font-size: 20px;
+        color: rgba(255, 255, 255, 0.5);
+        font-weight: 800;
+      }
+      .tile {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        text-align: center;
+        font-weight: 900;
+        text-transform: uppercase;
+        opacity: 0;
+      }
+      .tile .ic {
+        font-size: 84px;
+        line-height: 1;
+      }
+      .tile .lb {
+        font-size: 34px;
+        line-height: 1.05;
+      }
+      .chk {
+        position: absolute;
+        left: 0;
+        height: 84px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        font-weight: 900;
+        font-size: 40px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .chk .bx {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+        border: 4px solid rgba(255, 255, 255, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        color: #0b0b0e;
+        position: relative;
+        flex: none;
+      }
+      .chk .fill {
+        position: absolute;
+        inset: -4px;
+        border-radius: 18px;
+        background: var(--green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+      }
+      .pnl {
+        position: absolute;
+        left: 1010px;
+        top: 130px;
+        width: 820px;
+        height: 760px;
+        opacity: 0;
+      }
+      .tog {
+        position: relative;
+        width: 130px;
+        height: 70px;
+        border-radius: 35px;
+        background: #3a3a46;
+        flex: none;
+      }
+      .tog .k {
+        position: absolute;
+        left: 7px;
+        top: 7px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .tog .on {
+        position: absolute;
+        inset: 0;
+        border-radius: 35px;
+        background: var(--green);
+        opacity: 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-weight: 900;
+        font-size: 40px;
+        text-transform: uppercase;
+      }
+      .step {
+        position: absolute;
+        width: 300px;
+        text-align: center;
+        opacity: 0;
+      }
+      .step .c {
+        width: 170px;
+        height: 170px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: var(--card);
+        border: 5px solid var(--orange);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 80px;
+      }
+      .step .n {
+        font-weight: 900;
+        font-size: 30px;
+        color: var(--orange);
+        margin-top: 22px;
+        letter-spacing: 3px;
+      }
+      .step .t {
+        font-weight: 900;
+        font-size: 38px;
+        text-transform: uppercase;
+        margin-top: 6px;
+        line-height: 1.05;
+      }
+      .pill {
+        position: absolute;
+        height: 84px;
+        padding: 0 36px;
+        border-radius: 42px;
+        background: var(--card);
+        border: 3px solid var(--sky);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-weight: 900;
+        font-size: 36px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .heart {
+        position: absolute;
+        font-size: 60px;
+        line-height: 1;
+        opacity: 0;
+      }
+      #vig {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 60% 55% at 50% 45%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.85));
+        opacity: 0;
+      }
+      #flash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+      }
+      #black {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        opacity: 0;
+      }
+      /* captions */
+      #caps {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 968px;
+        height: 80px;
+      }
+      .cap {
+        position: absolute;
+        left: 60px;
+        right: 60px;
+        top: 0;
+        text-align: center;
+        opacity: 0;
+      }
+      .cap-in {
+        display: inline-block;
+        font-weight: 800;
+        font-size: 50px;
+        line-height: 1;
+        text-transform: uppercase;
+        color: #fff;
+        white-space: nowrap;
+        text-shadow:
+          0 4px 0 rgba(0, 0, 0, 0.35),
+          0 6px 22px rgba(0, 0, 0, 0.8);
+      }
+      .cap-in span {
+        display: inline-block;
+        margin: 0 7px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="cyberbullying" data-start="0" data-duration="147.50" data-fps="30" data-width="1920" data-height="1080">
+      <div id="bg"></div>
+      <div id="grid"></div>
+      <div id="glow"></div>
+
+      <div id="stage">
+        <!-- ===== 1. connected (0 – 5.3, again 9.7 – 14.6) ===== -->
+        <div class="sc" id="C1">
+          <svg class="abs" style="left: 0; top: 0" width="1920" height="1080" viewBox="0 0 1920 1080" id="net"></svg>
+          <div id="nodes"></div>
+          <div class="abs center" style="top: 90px" id="c1-words">
+            <span class="ln s c1w" style="font-size: 96px; display: inline-block; margin: 0 26px">Connect</span>
+            <span class="ln y c1w" style="font-size: 96px; display: inline-block; margin: 0 26px">Learn</span>
+            <span class="ln o c1w" style="font-size: 96px; display: inline-block; margin: 0 26px">Together</span>
+          </div>
+          <div class="abs center ln h" style="top: 90px; font-size: 110px; opacity: 0" id="c1-fear">A place of fear</div>
+        </div>
+
+        <!-- ===== 2. behind the screen (5.4 – 9.6) ===== -->
+        <div class="sc" id="C2">
+          <div class="abs" style="left: 150px; top: 300px">
+            <div class="ln w c2l" style="font-size: 150px">Behind</div>
+            <div class="ln s c2l" style="font-size: 150px">the screen…</div>
+            <div class="ln dim c2l" style="font-size: 54px; margin-top: 30px">not every experience is positive</div>
+          </div>
+          <div class="phone" style="left: 1240px; top: 110px" id="c2-phone">
+            <div class="scr" id="c2-scr">
+              <div class="abs center" style="top: 330px; font-size: 140px" id="c2-ok">🙂</div>
+            </div>
+            <div class="abs" style="inset: 0; background: linear-gradient(#5a0f0f, #2a0606); opacity: 0" id="c2-bad">
+              <div class="abs center" style="top: 300px; font-size: 170px">⚠️</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== hero: this is cyberbullying (14.6 – 16.9) ===== -->
+        <div class="sc" id="H1">
+          <div class="abs center" style="top: 330px">
+            <div class="ln w h1l" style="font-size: 120px">This is</div>
+            <div class="ln h h1l" style="font-size: 220px">Cyberbullying</div>
+          </div>
+        </div>
+
+        <!-- ===== 4. imagine: hurtful messages + shared post (16.9 – 28.2) ===== -->
+        <div class="sc" id="C4">
+          <div class="abs" style="left: 140px; top: 250px" id="c4-a">
+            <div class="kick c4a">Imagine…</div>
+            <div class="ln w c4a" style="font-size: 120px; margin-top: 26px">Hurtful</div>
+            <div class="ln h c4a" style="font-size: 120px">messages</div>
+            <div class="ln dim c4a" style="font-size: 60px; margin-top: 18px">& cruel comments</div>
+          </div>
+          <div class="abs" style="left: 140px; top: 250px; opacity: 0" id="c4-b">
+            <div class="kick">Imagine…</div>
+            <div class="ln w" style="font-size: 110px; margin-top: 26px">An embarrassing</div>
+            <div class="ln o" style="font-size: 110px">post, shared</div>
+          </div>
+          <div class="abs ln" id="stamp" style="left: 160px; top: 650px; font-size: 64px; color: var(--hot); border: 8px solid var(--hot); border-radius: 20px; padding: 14px 26px 6px; opacity: 0">Without permission</div>
+          <div class="phone" style="left: 1260px; top: 70px" id="c4-phone">
+            <div class="scr">
+              <div class="abs" style="left: 0; right: 0; top: 0; height: 110px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 30px; color: rgba(255, 255, 255, 0.7)">Notifications</div>
+              <div id="c4-msgs"></div>
+            </div>
+            <div class="scr" id="c4-post" style="opacity: 0">
+              <div class="abs" style="left: 24px; top: 40px; display: flex; gap: 16px; align-items: center; font-weight: 900; font-size: 28px"><div class="av"></div>anonymous_123</div>
+              <div class="abs" style="left: 24px; right: 24px; top: 130px; height: 420px; border-radius: 22px; background: linear-gradient(135deg, #6b4f8a, #c06a5a, #e0b060); filter: blur(14px)"></div>
+              <div class="abs center" style="top: 290px; font-size: 90px">🙈</div>
+              <div class="abs" style="left: 24px; top: 590px; font-weight: 900; font-size: 34px">😂 <span id="shares">0</span> shares</div>
+              <div class="abs" style="left: 24px; top: 650px; font-weight: 800; font-size: 26px; color: rgba(255, 255, 255, 0.55)">lol everyone look at this 😂😂</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 5. this is real, everyday platforms (28.2 – 35.6) ===== -->
+        <div class="sc" id="C5">
+          <div class="abs center" style="top: 120px">
+            <div class="kick c5l">For many people</div>
+            <div class="ln y c5l" style="font-size: 200px; margin-top: 20px">This is real</div>
+          </div>
+          <div class="tile c5t" style="left: 300px; top: 560px; width: 300px; height: 300px"><div class="ic">💬</div><div class="lb">Chats</div></div>
+          <div class="tile c5t" style="left: 640px; top: 560px; width: 300px; height: 300px"><div class="ic">📷</div><div class="lb">Photos</div></div>
+          <div class="tile c5t" style="left: 980px; top: 560px; width: 300px; height: 300px"><div class="ic">🎮</div><div class="lb">Games</div></div>
+          <div class="tile c5t" style="left: 1320px; top: 560px; width: 300px; height: 300px"><div class="ic">▶️</div><div class="lb">Videos</div></div>
+        </div>
+
+        <!-- ===== 6. definition (35.7 – 42.3) ===== -->
+        <div class="sc" id="C6">
+          <div class="abs center" style="top: 110px">
+            <div class="kick c6k">Cyberbullying means</div>
+            <div class="ln w c6k" style="font-size: 72px; margin-top: 22px">Using digital technology to</div>
+          </div>
+          <div class="abs ln y c6w" style="left: 160px; top: 430px; font-size: 140px">Bully</div>
+          <div class="abs ln o c6w" style="left: 1000px; top: 430px; font-size: 140px">Harass</div>
+          <div class="abs ln s c6w" style="left: 160px; top: 640px; font-size: 140px">Threaten</div>
+          <div class="abs ln h c6w" style="left: 1000px; top: 640px; font-size: 140px">Humiliate</div>
+        </div>
+
+        <!-- ===== 7. it can include (42.3 – 51.3) ===== -->
+        <div class="sc" id="C7">
+          <div class="abs center" style="top: 110px">
+            <div class="ln w c7k" style="font-size: 110px">It can include</div>
+          </div>
+          <div class="tile card c7t" style="left: 80px; top: 340px; width: 330px; height: 420px"><div class="ic">💬</div><div class="lb">Insulting<br />messages</div></div>
+          <div class="tile card c7t" style="left: 440px; top: 340px; width: 330px; height: 420px"><div class="ic">🗣️</div><div class="lb">Spreading<br />rumours</div></div>
+          <div class="tile card c7t" style="left: 800px; top: 340px; width: 330px; height: 420px"><div class="ic">🎭</div><div class="lb">Fake<br />accounts</div></div>
+          <div class="tile card c7t" style="left: 1160px; top: 340px; width: 330px; height: 420px"><div class="ic">😡</div><div class="lb">Hurtful<br />comments</div></div>
+          <div class="tile card c7t" style="left: 1520px; top: 340px; width: 330px; height: 420px"><div class="ic">🔓</div><div class="lb">Private info<br />shared</div></div>
+        </div>
+
+        <!-- ===== 8. where it happens (51.4 – 57.9) ===== -->
+        <div class="sc" id="C8">
+          <svg class="abs" style="left: 0; top: 0" width="1920" height="1080" viewBox="0 0 1920 1080">
+            <path class="c8line" d="M960 500 L520 260" stroke="rgba(91,200,245,0.6)" stroke-width="6" fill="none" style="opacity: 0" />
+            <path class="c8line" d="M960 500 L1400 260" stroke="rgba(91,200,245,0.6)" stroke-width="6" fill="none" style="opacity: 0" />
+            <path class="c8line" d="M960 500 L520 760" stroke="rgba(91,200,245,0.6)" stroke-width="6" fill="none" style="opacity: 0" />
+            <path class="c8line" d="M960 500 L1400 760" stroke="rgba(91,200,245,0.6)" stroke-width="6" fill="none" style="opacity: 0" />
+          </svg>
+          <div class="abs" id="c8-hub" style="left: 830px; top: 370px; width: 260px; height: 260px; border-radius: 50%; background: var(--card); border: 6px solid var(--sky); display: flex; align-items: center; justify-content: center; font-size: 120px">📱</div>
+          <div class="pill c8p" style="left: 250px; top: 218px">📲 Social media</div>
+          <div class="pill c8p" style="left: 1230px; top: 218px">💬 Messaging apps</div>
+          <div class="pill c8p" style="left: 270px; top: 718px">🎮 Online games</div>
+          <div class="pill c8p" style="left: 1230px; top: 718px">🌐 Other platforms</div>
+        </div>
+
+        <!-- ===== 9. effects (58 – 72.2) ===== -->
+        <div class="sc" id="C9">
+          <div class="abs" id="c9-person" style="left: 860px; top: 260px; width: 200px; height: 420px">
+            <div class="abs" style="left: 50px; top: 0; width: 100px; height: 100px; border-radius: 50%; background: #fff" id="c9-h"></div>
+            <div class="abs" style="left: 0; top: 120px; width: 200px; height: 300px; border-radius: 100px 100px 30px 30px; background: #fff" id="c9-b"></div>
+          </div>
+          <div class="abs ln w c9a" style="left: 260px; top: 260px; font-size: 64px">Confidence</div>
+          <div class="abs ln w c9a" style="left: 1180px; top: 260px; font-size: 64px">Well-being</div>
+          <div class="abs ln w c9a" style="left: 240px; top: 560px; font-size: 64px">Friendships</div>
+          <div class="abs ln w c9a" style="left: 1240px; top: 560px; font-size: 64px">Studies</div>
+          <svg class="abs" style="left: 0; top: 0" width="1920" height="1080" viewBox="0 0 1920 1080">
+            <path class="c9x" d="M250 300 L700 270" stroke="#ff4433" stroke-width="12" stroke-linecap="round" fill="none" style="opacity: 0" />
+            <path class="c9x" d="M1170 300 L1610 270" stroke="#ff4433" stroke-width="12" stroke-linecap="round" fill="none" style="opacity: 0" />
+            <path class="c9x" d="M230 600 L690 570" stroke="#ff4433" stroke-width="12" stroke-linecap="round" fill="none" style="opacity: 0" />
+            <path class="c9x" d="M1230 600 L1530 570" stroke="#ff4433" stroke-width="12" stroke-linecap="round" fill="none" style="opacity: 0" />
+          </svg>
+          <div class="abs ln h c9b" style="left: 300px; top: 200px; font-size: 80px">Anxious</div>
+          <div class="abs ln o c9b" style="left: 1150px; top: 240px; font-size: 80px">Embarrassed</div>
+          <div class="abs ln dim c9b" style="left: 260px; top: 600px; font-size: 80px">Isolated</div>
+          <div class="abs ln s c9b" style="left: 1190px; top: 620px; font-size: 80px">Can't focus</div>
+        </div>
+
+        <!-- ===== 10. just a joke? (72.3 – 76.6) ===== -->
+        <div class="sc" id="C10">
+          <div class="abs center" style="top: 330px">
+            <div class="ln w" style="font-size: 170px; display: inline-block; position: relative" id="joke">😂 Just a joke?</div>
+          </div>
+          <svg class="abs" style="left: 0; top: 0" width="1920" height="1080" viewBox="0 0 1920 1080"><path id="joke-x" d="M330 440 L1590 400" stroke="#ff4433" stroke-width="22" stroke-linecap="round" fill="none" style="opacity: 0" /></svg>
+          <div class="abs center ln o" style="top: 640px; font-size: 120px; opacity: 0" id="notjoke">It's not.</div>
+        </div>
+
+        <!-- ===== hero: behind every screen (76.6 – 79.8) ===== -->
+        <div class="sc" id="H2">
+          <div class="abs center" style="top: 310px">
+            <div class="ln w h2l" style="font-size: 120px">Behind every screen</div>
+            <div class="ln y h2l" style="font-size: 170px; margin-top: 16px">is a real person</div>
+          </div>
+        </div>
+
+        <!-- ===== 11. protect yourself (79.8 – 101.3) ===== -->
+        <div class="sc" id="C11">
+          <div class="abs" style="left: 90px; top: 90px">
+            <div class="ln g c11t" style="font-size: 110px">Protect</div>
+            <div class="ln w c11t" style="font-size: 110px">yourself</div>
+          </div>
+          <div class="abs" style="left: 90px; top: 360px; width: 880px; height: 560px">
+            <div class="chk" style="top: 0"><div class="bx"><div class="fill">✓</div></div>Private accounts</div>
+            <div class="chk" style="top: 96px"><div class="bx"><div class="fill">✓</div></div>Strong, unique passwords</div>
+            <div class="chk" style="top: 192px"><div class="bx"><div class="fill">✓</div></div>Two-factor authentication</div>
+            <div class="chk" style="top: 288px"><div class="bx"><div class="fill">✓</div></div>Think before you share</div>
+            <div class="chk" style="top: 384px"><div class="bx"><div class="fill">✓</div></div>Choose who you accept</div>
+            <div class="chk" style="top: 480px"><div class="bx"><div class="fill">✓</div></div>Review privacy settings</div>
+          </div>
+          <!-- right panels -->
+          <div class="pnl card" id="p1" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 50px">
+            <div style="font-size: 200px; line-height: 1; position: relative; width: 220px; height: 220px">
+              <div class="abs" style="left: 0; top: 0" id="lock-open">🔓</div>
+              <div class="abs" style="left: 0; top: 0; opacity: 0" id="lock-closed">🔒</div>
+            </div>
+            <div class="row">Private account <div class="tog" id="tg0"><div class="on"></div><div class="k"></div></div></div>
+          </div>
+          <div class="pnl card" id="p2" style="padding: 90px 70px">
+            <div class="kick">Password</div>
+            <div class="abs" style="left: 70px; right: 70px; top: 180px; height: 120px; border-radius: 24px; background: #101015; border: 3px solid var(--line); display: flex; align-items: center; padding: 0 30px; font-size: 56px; letter-spacing: 8px; color: #fff" id="pw"></div>
+            <div class="abs" style="left: 70px; right: 70px; top: 360px; height: 26px; border-radius: 13px; background: #2c2c36; overflow: hidden">
+              <div id="pw-bar" style="position: absolute; inset: 0; background: linear-gradient(90deg, #ff4433, #ff9f1c, #34d27b); transform-origin: 0 50%"></div>
+            </div>
+            <div class="abs ln g" style="left: 70px; top: 430px; font-size: 70px; opacity: 0" id="pw-strong">Strong ✓</div>
+            <div class="abs" style="left: 70px; top: 560px; font-weight: 800; font-size: 32px; color: rgba(255, 255, 255, 0.55)">A different one for every account</div>
+          </div>
+          <div class="pnl card" id="p3" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px">
+            <div style="font-size: 150px; line-height: 1">🛡️</div>
+            <div class="kick">Verification code</div>
+            <div style="display: flex; gap: 18px" id="code"></div>
+          </div>
+          <div class="pnl card" id="p4" style="padding: 80px 70px">
+            <div class="kick">Before you share…</div>
+            <div class="row c4row" style="position: absolute; left: 70px; top: 200px">📍 Location <span class="lk" style="opacity: 0">🔒</span></div>
+            <div class="row c4row" style="position: absolute; left: 70px; top: 340px">🖼️ Photos <span class="lk" style="opacity: 0">🔒</span></div>
+            <div class="row c4row" style="position: absolute; left: 70px; top: 480px">🏠 Personal details <span class="lk" style="opacity: 0">🔒</span></div>
+            <div class="abs ln y" style="right: 70px; top: 90px; font-size: 160px; opacity: 0" id="think">?</div>
+          </div>
+          <div class="pnl card" id="p5" style="padding: 80px 60px">
+            <div class="kick">Friend requests</div>
+            <div class="abs fr" style="left: 60px; right: 60px; top: 190px; height: 130px; border-radius: 24px; background: #101015; display: flex; align-items: center; gap: 24px; padding: 0 26px; font-weight: 900; font-size: 36px"><div class="av" style="width: 80px; height: 80px"></div>Unknown_user<span style="margin-left: auto; font-size: 54px" class="fv">✕</span></div>
+            <div class="abs fr" style="left: 60px; right: 60px; top: 350px; height: 130px; border-radius: 24px; background: #101015; display: flex; align-items: center; gap: 24px; padding: 0 26px; font-weight: 900; font-size: 36px"><div class="av" style="width: 80px; height: 80px; background: #5bc8f5"></div>Your classmate<span style="margin-left: auto; font-size: 54px" class="fv">✓</span></div>
+            <div class="abs fr" style="left: 60px; right: 60px; top: 510px; height: 130px; border-radius: 24px; background: #101015; display: flex; align-items: center; gap: 24px; padding: 0 26px; font-weight: 900; font-size: 36px"><div class="av" style="width: 80px; height: 80px"></div>fake.account.99<span style="margin-left: auto; font-size: 54px" class="fv">✕</span></div>
+          </div>
+          <div class="pnl card" id="p6" style="padding: 80px 70px">
+            <div class="kick">Privacy settings</div>
+            <div class="row" style="position: absolute; left: 70px; right: 70px; top: 200px; justify-content: space-between">Private profile <div class="tog ts"><div class="on"></div><div class="k"></div></div></div>
+            <div class="row" style="position: absolute; left: 70px; right: 70px; top: 340px; justify-content: space-between">Hide location <div class="tog ts"><div class="on"></div><div class="k"></div></div></div>
+            <div class="row" style="position: absolute; left: 70px; right: 70px; top: 480px; justify-content: space-between">Filter comments <div class="tog ts"><div class="on"></div><div class="k"></div></div></div>
+          </div>
+        </div>
+
+        <!-- ===== 12. if it happens (101.3 – 121.6) ===== -->
+        <div class="sc" id="C12">
+          <div class="abs center" style="top: 80px">
+            <div class="ln o c12t" style="font-size: 110px">If it happens</div>
+          </div>
+          <svg class="abs" style="left: 0; top: 0" width="1920" height="1080" viewBox="0 0 1920 1080"><path id="c12-line" d="M260 405 H1660" stroke="rgba(255,159,28,0.5)" stroke-width="8" fill="none" style="opacity: 0" /></svg>
+          <div class="step" style="left: 110px; top: 320px"><div class="c">🙊</div><div class="n">STEP 1</div><div class="t">Don't reply<br />with insults</div></div>
+          <div class="step" style="left: 460px; top: 320px"><div class="c">📸</div><div class="n">STEP 2</div><div class="t">Save the<br />evidence</div></div>
+          <div class="step" style="left: 810px; top: 320px"><div class="c">⛔</div><div class="n">STEP 3</div><div class="t">Block the<br />account</div></div>
+          <div class="step" style="left: 1160px; top: 320px"><div class="c">🚩</div><div class="n">STEP 4</div><div class="t">Report it</div></div>
+          <div class="step" style="left: 1510px; top: 320px"><div class="c">🗣️</div><div class="n">STEP 5</div><div class="t">Tell someone<br />you trust</div></div>
+          <div class="pill c12p" style="left: 300px; top: 790px">👪 Parent</div>
+          <div class="pill c12p" style="left: 640px; top: 790px">👩‍🏫 Teacher</div>
+          <div class="pill c12p" style="left: 990px; top: 790px">🧑‍⚕️ Counsellor</div>
+          <div class="pill c12p" style="left: 1370px; top: 790px">🎓 University</div>
+          <div class="abs" id="c12-shot" style="left: 460px; top: 320px; width: 300px; height: 300px; background: #fff; opacity: 0; border-radius: 50%"></div>
+        </div>
+        <div class="sc" id="C12b">
+          <div id="ring"></div>
+          <div class="abs center" style="top: 340px">
+            <div class="ln w c12b" style="font-size: 100px">You don't have to</div>
+            <div class="ln s c12b" style="font-size: 170px; margin-top: 10px">handle it alone</div>
+          </div>
+        </div>
+
+        <!-- ===== 13. our role (121.7 – 141) ===== -->
+        <div class="sc" id="C13">
+          <div class="abs center" style="top: 80px">
+            <div class="ln w c13t" style="font-size: 110px">We all have a <span class="s">role</span></div>
+          </div>
+          <div class="tile card c13a" style="left: 120px; top: 290px; width: 520px; height: 300px"><div class="ic">🚫</div><div class="lb">Don't share<br />humiliating posts</div></div>
+          <div class="tile card c13a" style="left: 700px; top: 290px; width: 520px; height: 300px"><div class="ic">🙅</div><div class="lb">Don't join<br />hurtful comments</div></div>
+          <div class="tile card c13a" style="left: 1280px; top: 290px; width: 520px; height: 300px"><div class="ic">💛</div><div class="lb">Support people<br />who are targeted</div></div>
+          <div class="tile card c13a" style="left: 410px; top: 620px; width: 520px; height: 300px"><div class="ic">🚩</div><div class="lb">Report harmful<br />behaviour</div></div>
+          <div class="tile card c13a" style="left: 990px; top: 620px; width: 520px; height: 300px"><div class="ic">🤝</div><div class="lb">Treat others<br />with respect</div></div>
+        </div>
+        <div class="sc" id="C13b">
+          <div id="hearts"></div>
+          <div class="abs" id="bigheart" style="left: 860px; top: 200px; font-size: 200px; line-height: 1; opacity: 0">💛</div>
+          <div class="abs center" style="top: 470px">
+            <div class="ln w c13k" style="font-size: 100px">A small act of</div>
+            <div class="ln y c13k" style="font-size: 190px">kindness</div>
+            <div class="ln s c13k" style="font-size: 80px; margin-top: 10px">makes a difference</div>
+          </div>
+        </div>
+
+        <!-- ===== hero: close (141 – end) ===== -->
+        <div class="sc" id="H3">
+          <div class="abs center" style="top: 250px">
+            <div class="ln w h3l" style="font-size: 120px">Think before you type<span id="cursor" style="display: inline-block; width: 14px; height: 100px; background: #fff; margin-left: 16px; vertical-align: -6px"></span></div>
+            <div class="ln y h3l" style="font-size: 150px; margin-top: 30px">Choose kindness</div>
+            <div class="ln h h3l" style="font-size: 170px; margin-top: 30px">Stop cyberbullying</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="vig"></div>
+      <div id="flash"></div>
+      <div id="caps"></div>
+      <div id="black"></div>
+
+      <script src="vendor/gsap.min.js"></script>
+      <script src="captions.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s);
+          const qa = (s) => Array.from(document.querySelectorAll(s));
+          // seeded PRNG (deterministic render)
+          let seed = 7;
+          const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+          // ---------- helpers ----------
+          function sceneIn(sel, t) {
+            tl.set(sel, { opacity: 1 }, t);
+            tl.fromTo(sel, { scale: 1.25, filter: "blur(14px)" }, { scale: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out", immediateRender: false }, t);
+          }
+          function sceneOut(sel, t) {
+            tl.to(sel, { opacity: 0, scale: 0.86, filter: "blur(10px)", duration: 0.35, ease: "power2.in" }, t);
+          }
+          function slam(sel, t, stagger) {
+            tl.fromTo(sel, { opacity: 0, y: 60, scale: 1.3, filter: "blur(12px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.35, ease: "expo.out", stagger: stagger || 0 }, t);
+          }
+          function pop(sel, t, stagger) {
+            tl.fromTo(sel, { opacity: 0, scale: 0.5, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.7)", stagger: stagger || 0 }, t);
+          }
+          function draw(el, t, d) {
+            const L = el.getTotalLength();
+            tl.set(el, { opacity: 1 }, t);
+            tl.fromTo(el, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut", immediateRender: false }, t);
+          }
+          function shake(t, a) {
+            a = a || 16;
+            tl.to("#stage", { keyframes: [{ x: -a, y: a * 0.5, duration: 0.04 }, { x: a, y: -a * 0.6, duration: 0.05 }, { x: -a * 0.7, y: a * 0.3, duration: 0.05 }, { x: a * 0.4, y: 0, duration: 0.05 }, { x: 0, y: 0, duration: 0.05 }] }, t);
+          }
+          function flash(t, o) {
+            tl.fromTo("#flash", { opacity: o || 0.8 }, { opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, t);
+          }
+          function glow(color, t, o) {
+            tl.to("#glow", { backgroundColor: color, opacity: o || 0.28, duration: 1.2, ease: "sine.inOut" }, t);
+          }
+          function drift(t0, t1, s) {
+            tl.fromTo("#stage", { scale: 1 }, { scale: s || 1.04, duration: t1 - t0, ease: "none", immediateRender: false }, t0);
+          }
+          gsap.set("#stage", { transformOrigin: "960px 500px" });
+          tl.to("#grid", { x: 90, y: 90, duration: 147.5, ease: "none" }, 0);
+          tl.to("#glow", { x: 120, y: -40, duration: 12, ease: "sine.inOut", repeat: 11, yoyo: true }, 0);
+
+          // ===== 1. connected network (0 – 5.3) =====
+          const P = [[300, 330], [620, 560], [520, 820], [960, 420], [1300, 600], [1620, 330], [1460, 840], [900, 760], [1140, 230], [700, 260]];
+          const E = [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [4, 6], [3, 7], [7, 2], [3, 8], [8, 5], [9, 3], [9, 0], [7, 6]];
+          const net = q("#net"), nodes = q("#nodes"), lines = [];
+          E.forEach(([a, b]) => {
+            const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("d", `M${P[a][0]} ${P[a][1]} L${P[b][0]} ${P[b][1]}`);
+            p.setAttribute("stroke", "#5bc8f5");
+            p.setAttribute("stroke-width", "5");
+            p.setAttribute("fill", "none");
+            p.setAttribute("class", "nl");
+            p.style.opacity = 0;
+            net.appendChild(p);
+            lines.push(p);
+          });
+          P.forEach(([x, y]) => {
+            const d = document.createElement("div");
+            d.className = "pp";
+            d.style.left = x - 48 + "px";
+            d.style.top = y - 48 + "px";
+            nodes.appendChild(d);
+          });
+          // signal dots travelling along edges
+          E.slice(0, 8).forEach(([a, b], i) => {
+            const s = document.createElement("div");
+            s.className = "sig";
+            s.style.cssText = `position:absolute;left:${P[a][0] - 9}px;top:${P[a][1] - 9}px;width:18px;height:18px;border-radius:50%;background:#ffe11a;box-shadow:0 0 18px #ffe11a;opacity:0`;
+            nodes.appendChild(s);
+            tl.fromTo(s, { x: 0, y: 0, opacity: 1 }, { x: P[b][0] - P[a][0], y: P[b][1] - P[a][1], duration: 1.1, ease: "power1.inOut", repeat: 2, immediateRender: false }, 1.5 + i * 0.15);
+            tl.set(s, { opacity: 0 }, 5.3);
+          });
+          sceneIn("#C1", 0);
+          pop(".pp", 0.15, 0.08);
+          lines.forEach((l, i) => draw(l, 0.4 + i * 0.08, 0.6));
+          slam(".c1w:nth-child(1)", 0.2);
+          slam(".c1w:nth-child(2)", 2.3);
+          slam(".c1w:nth-child(3)", 3.8);
+          drift(0, 5.3, 1.05);
+          sceneOut("#C1", 5.25);
+          glow("#4285f4", 0, 0.3);
+
+          // ===== 2. behind the screen (5.4 – 9.6) =====
+          sceneIn("#C2", 5.4);
+          slam(".c2l:nth-child(1)", 5.5);
+          slam(".c2l:nth-child(2)", 5.9);
+          slam(".c2l:nth-child(3)", 7.2);
+          tl.fromTo("#c2-phone", { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 5.6);
+          tl.to("#c2-bad", { keyframes: [{ opacity: 1, duration: 0.05 }, { opacity: 0, duration: 0.06 }, { opacity: 1, duration: 0.05 }, { opacity: 0.2, duration: 0.06 }, { opacity: 1, duration: 0.08 }] }, 7.3);
+          tl.to("#c2-phone", { keyframes: [{ x: -14, duration: 0.05 }, { x: 14, duration: 0.05 }, { x: -8, duration: 0.05 }, { x: 0, duration: 0.05 }] }, 7.35);
+          glow("#ff4433", 7.2, 0.3);
+          drift(5.4, 9.6, 1.04);
+          sceneOut("#C2", 9.55);
+
+          // ===== 3. network turns to fear (9.7 – 14.6) =====
+          sceneIn("#C1", 9.7);
+          tl.to(".c1w", { opacity: 0, y: -30, duration: 0.3 }, 9.7);
+          tl.to(".nl", { stroke: "#ff4433", duration: 1.2, stagger: 0.08 }, 10.2);
+          tl.to(".pp", { borderColor: "#ff4433", duration: 0.8, stagger: 0.1 }, 10.6);
+          qa(".pp").forEach((el, i) => tl.to(el, { keyframes: [{ x: -6, duration: 0.05 }, { x: 6, duration: 0.05 }, { x: 0, duration: 0.05 }] , repeat: 3 }, 11.4 + i * 0.12));
+          slam("#c1-fear", 12.5);
+          drift(9.7, 14.6, 1.08);
+          sceneOut("#C1", 14.55);
+
+          // ===== hero 1 (14.6 – 16.9) =====
+          sceneIn("#H1", 14.6);
+          slam(".h1l:nth-child(1)", 14.65);
+          slam(".h1l:nth-child(2)", 14.95);
+          flash(14.95, 0.7);
+          shake(14.95, 22);
+          glow("#ff2a12", 14.6, 0.45);
+          tl.fromTo("#H1", { scale: 1 }, { scale: 1.06, duration: 1.8, ease: "none", immediateRender: false }, 15.0);
+          sceneOut("#H1", 16.8);
+
+          // ===== 4. imagine (16.9 – 28.2) =====
+          sceneIn("#C4", 16.9);
+          glow("#ff4433", 16.9, 0.22);
+          slam(".c4a", 16.95, 0.35);
+          tl.fromTo("#c4-phone", { y: 200, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, 17.1);
+          const MSG = [["nobody likes you", "anonymous"], ["lol look at this 😂", "user_4821"], ["you're so annoying", "anonymous"], ["everyone is laughing at you", "fake.acc"], ["just leave already", "anonymous"], ["🤡🤡🤡", "user_77"]];
+          const box = q("#c4-msgs");
+          MSG.forEach(([m, u], i) => {
+            const d = document.createElement("div");
+            d.className = "msg";
+            d.style.top = 120 + i * 112 + "px";
+            d.innerHTML = `<div class="av"></div><div><small>${u}</small>${m}</div>`;
+            box.appendChild(d);
+            const t = 18.0 + i * 0.7;
+            tl.fromTo(d, { opacity: 0, x: 80, scale: 0.9 }, { opacity: 1, x: 0, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, t);
+            tl.to("#c4-phone", { keyframes: [{ x: -8, duration: 0.04 }, { x: 8, duration: 0.04 }, { x: 0, duration: 0.04 }] }, t);
+          });
+          tl.to("#c4-a", { opacity: 0, x: -40, duration: 0.3 }, 22.9);
+          tl.fromTo("#c4-b", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, 23.1);
+          tl.to("#c4-msgs", { opacity: 0, duration: 0.25 }, 23.0);
+          tl.to("#c4-post", { opacity: 1, duration: 0.3 }, 23.15);
+          (function () {
+            const o = { n: 0 }, el = q("#shares");
+            tl.fromTo(o, { n: 0 }, { n: 1240, duration: 4.2, ease: "power2.in", onUpdate: () => { el.textContent = o.n >= 1000 ? (o.n / 1000).toFixed(1) + "K" : Math.round(o.n); } }, 23.5);
+          })();
+          tl.fromTo("#stamp", { opacity: 0, scale: 2.2, rotation: -8 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.3, ease: "power4.in" }, 26.5);
+          shake(26.8, 12);
+          drift(16.9, 28.2, 1.05);
+          sceneOut("#C4", 28.1);
+
+          // ===== 5. this is real (28.2 – 35.6) =====
+          sceneIn("#C5", 28.25);
+          glow("#8a5cf6", 28.2, 0.25);
+          slam(".c5l", 28.3, 0.5);
+          pop(".c5t", 31.8, 0.45);
+          drift(28.25, 35.6, 1.04);
+          sceneOut("#C5", 35.5);
+
+          // ===== 6. definition (35.7 – 42.3) =====
+          sceneIn("#C6", 35.7);
+          slam(".c6k", 35.8, 0.7);
+          const W6 = qa(".c6w");
+          [38.2, 39.35, 40.3, 41.2].forEach((t, i) => { slam(W6[i], t); shake(t + 0.05, 6); });
+          glow("#ff9f1c", 35.7, 0.22);
+          drift(35.7, 42.3, 1.04);
+          sceneOut("#C6", 42.25);
+
+          // ===== 7. it can include (42.3 – 51.3) =====
+          sceneIn("#C7", 42.35);
+          slam(".c7k", 42.4);
+          const T7 = qa(".c7t");
+          [42.9, 44.1, 45.6, 47.0, 48.6].forEach((t, i) => pop(T7[i], t));
+          glow("#ff4433", 42.3, 0.2);
+          drift(42.35, 51.3, 1.03);
+          sceneOut("#C7", 51.25);
+
+          // ===== 8. where (51.4 – 57.9) =====
+          sceneIn("#C8", 51.4);
+          pop("#c8-hub", 51.45);
+          const L8 = qa(".c8line"), P8 = qa(".c8p");
+          [51.7, 53.5, 54.8, 56.2].forEach((t, i) => { draw(L8[i], t - 0.15, 0.35); pop(P8[i], t); });
+          tl.to("#c8-hub", { scale: 1.08, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 5 }, 52.0);
+          glow("#5bc8f5", 51.4, 0.22);
+          drift(51.4, 57.9, 1.04);
+          sceneOut("#C8", 57.85);
+
+          // ===== 9. effects (58 – 72.2) =====
+          sceneIn("#C9", 58.0);
+          glow("#ff4433", 58.0, 0.18);
+          pop("#c9-person", 58.05);
+          const A9 = qa(".c9a"), X9 = qa(".c9x");
+          [58.1, 61.1, 62.4, 63.6].forEach((t, i) => {
+            slam(A9[i], t);
+            draw(X9[i], t + 0.7, 0.3);
+            tl.to(A9[i], { opacity: 0.3, duration: 0.3 }, t + 0.9);
+          });
+          tl.to(A9, { opacity: 0, duration: 0.3 }, 64.8);
+          tl.to(X9, { opacity: 0, duration: 0.3 }, 64.8);
+          tl.to("#c9-person", { scale: 0.78, duration: 6.5, ease: "sine.inOut" }, 65.0);
+          tl.to(["#c9-h", "#c9-b"], { backgroundColor: "#5c5c66", duration: 3 }, 65.0);
+          const B9 = qa(".c9b");
+          [65.0, 68.25, 69.65, 70.8].forEach((t, i) => {
+            slam(B9[i], t);
+            tl.to(B9[i], { y: -20, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, t + 0.4);
+          });
+          tl.to("#vig", { opacity: 0.9, duration: 3, ease: "sine.inOut" }, 65.0);
+          tl.to("#vig", { opacity: 0, duration: 0.4 }, 72.2);
+          drift(58.0, 72.2, 1.1);
+          sceneOut("#C9", 72.15);
+
+          // ===== 10. just a joke? (72.3 – 76.6) =====
+          sceneIn("#C10", 72.3);
+          slam("#joke", 72.4);
+          draw(q("#joke-x"), 74.3, 0.35);
+          tl.to("#joke", { opacity: 0.35, duration: 0.3 }, 74.6);
+          shake(74.6, 14);
+          slam("#notjoke", 75.1);
+          drift(72.3, 76.6, 1.05);
+          sceneOut("#C10", 76.5);
+
+          // ===== hero 2 (76.6 – 79.8) =====
+          sceneIn("#H2", 76.6);
+          slam(".h2l", 76.7, 0.9);
+          flash(77.6, 0.6);
+          glow("#ffe11a", 76.6, 0.25);
+          tl.fromTo("#H2", { scale: 1 }, { scale: 1.06, duration: 3.0, ease: "none", immediateRender: false }, 76.8);
+          sceneOut("#H2", 79.7);
+
+          // ===== 11. protect yourself (79.8 – 101.3) =====
+          sceneIn("#C11", 79.8);
+          glow("#34d27b", 79.8, 0.22);
+          slam(".c11t", 79.85, 0.25);
+          const CK = qa(".chk"), PN = ["#p1", "#p2", "#p3", "#p4", "#p5", "#p6"];
+          const TT = [80.1, 83.0, 86.0, 88.9, 94.8, 97.8];
+          TT.forEach((t, i) => {
+            tl.fromTo(CK[i], { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, t);
+            tl.fromTo(CK[i].querySelector(".fill"), { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, t + 1.0);
+            if (i > 0) tl.to(PN[i - 1], { opacity: 0, x: -40, duration: 0.3 }, t - 0.05);
+            tl.fromTo(PN[i], { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, t);
+          });
+          tl.to(PN[5], { opacity: 0, duration: 0.3 }, 101.0);
+          // p1 lock + toggle
+          tl.to("#lock-open", { opacity: 0, duration: 0.1 }, 81.0);
+          tl.fromTo("#lock-closed", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 81.0);
+          tl.to("#tg0 .k", { x: 60, duration: 0.25, ease: "power2.out" }, 81.3);
+          tl.to("#tg0 .on", { opacity: 1, duration: 0.25 }, 81.3);
+          // p2 password typing + strength
+          (function () {
+            const el = q("#pw"), o = { n: 0 };
+            tl.fromTo(o, { n: 0 }, { n: 14, duration: 1.6, ease: "none", onUpdate: () => { el.textContent = "•".repeat(Math.round(o.n)); } }, 83.3);
+          })();
+          tl.fromTo("#pw-bar", { scaleX: 0 }, { scaleX: 1, duration: 1.8, ease: "power1.inOut" }, 83.3);
+          pop("#pw-strong", 85.1);
+          // p3 code digits
+          (function () {
+            const c = q("#code");
+            "482913".split("").forEach((d) => {
+              const b = document.createElement("div");
+              b.className = "dg";
+              b.style.cssText = "width:90px;height:110px;border-radius:20px;background:#101015;border:3px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:64px;opacity:0";
+              b.textContent = d;
+              c.appendChild(b);
+            });
+          })();
+          pop(".dg", 86.5, 0.12);
+          tl.to(".dg", { borderColor: "#34d27b", duration: 0.3 }, 87.5);
+          // p4 think before sharing
+          pop("#think", 89.2);
+          tl.to("#think", { rotation: 12, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 5 }, 89.6);
+          qa(".c4row .lk").forEach((el, i) => pop(el, 91.0 + i * 1.0));
+          // p5 friend requests
+          pop(".fr", 95.0, 0.25);
+          qa(".fv").forEach((el, i) => {
+            const t = 95.9 + i * 0.5;
+            tl.to(el, { color: i === 1 ? "#34d27b" : "#ff4433", scale: 1.3, duration: 0.2, yoyo: true, repeat: 1 }, t);
+            if (i !== 1) tl.to(el.parentNode, { opacity: 0.3, duration: 0.3 }, t + 0.3);
+          });
+          // p6 toggles
+          qa(".ts").forEach((el, i) => {
+            const t = 98.4 + i * 0.6;
+            tl.to(el.querySelector(".k"), { x: 60, duration: 0.25, ease: "power2.out" }, t);
+            tl.to(el.querySelector(".on"), { opacity: 1, duration: 0.25 }, t);
+          });
+          drift(79.8, 101.3, 1.03);
+          sceneOut("#C11", 101.25);
+
+          // ===== 12. if it happens (101.3 – 118.8) =====
+          sceneIn("#C12", 101.35);
+          glow("#ff9f1c", 101.3, 0.22);
+          slam(".c12t", 101.4);
+          draw(q("#c12-line"), 103.2, 9.4);
+          const ST = qa(".step");
+          [103.4, 106.6, 108.0, 109.6, 112.4].forEach((t, i) => pop(ST[i], t));
+          tl.fromTo("#c12-shot", { opacity: 0.9 }, { opacity: 0, duration: 0.4, immediateRender: false }, 107.0);
+          const PL = qa(".c12p");
+          [113.9, 114.9, 116.3, 117.2].forEach((t, i) => pop(PL[i], t));
+          drift(101.35, 118.8, 1.03);
+          sceneOut("#C12", 118.75);
+          // you don't have to handle it alone
+          (function () {
+            const r = q("#ring");
+            for (let i = 0; i < 10; i++) {
+              const a = (i / 10) * Math.PI * 2 + Math.PI / 10;
+              const d = document.createElement("div");
+              d.className = "pp rg";
+              d.style.left = 960 + Math.cos(a) * 860 - 48 + "px";
+              d.style.top = 470 + Math.sin(a) * 400 - 48 + "px";
+              r.appendChild(d);
+            }
+          })();
+          sceneIn("#C12b", 118.85);
+          slam(".c12b", 118.9, 0.5);
+          pop(".rg", 119.3, 0.08);
+          glow("#5bc8f5", 118.85, 0.28);
+          sceneOut("#C12b", 121.6);
+
+          // ===== 13. our role (121.7 – 136.6) =====
+          sceneIn("#C13", 121.7);
+          slam(".c13t", 121.8);
+          const A13 = qa(".c13a");
+          [125.7, 127.6, 129.9, 132.2, 134.3].forEach((t, i) => pop(A13[i], t));
+          glow("#5bc8f5", 121.7, 0.2);
+          drift(121.7, 136.6, 1.03);
+          sceneOut("#C13", 136.55);
+          // kindness spreads
+          (function () {
+            const h = q("#hearts"), em = ["💛", "💙", "💚", "🧡"];
+            for (let i = 0; i < 26; i++) {
+              const d = document.createElement("div");
+              d.className = "heart";
+              d.textContent = em[i % 4];
+              // keep the middle (text) band clear: hearts go to the left / right edges or the top strip
+              const side = i % 3;
+              d.style.left = (side === 0 ? 40 + rnd() * 300 : side === 1 ? 1560 + rnd() * 300 : 300 + rnd() * 1300) + "px";
+              d.style.top = (side === 2 ? 30 + rnd() * 120 : 60 + rnd() * 840) + "px";
+              d.style.fontSize = 40 + rnd() * 50 + "px";
+              h.appendChild(d);
+            }
+          })();
+          sceneIn("#C13b", 136.65);
+          tl.fromTo("#bigheart", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 136.7);
+          tl.to("#bigheart", { scale: 1.1, duration: 0.3, yoyo: true, repeat: 5, ease: "sine.inOut" }, 137.3);
+          slam(".c13k", 137.0, 0.7);
+          tl.fromTo(".heart", { opacity: 0, scale: 0 }, { opacity: 0.7, scale: 1, duration: 0.4, ease: "back.out(2)", stagger: { each: 0.06, from: "center" } }, 138.0);
+          tl.to(".heart", { y: -40, duration: 1.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, 138.4);
+          glow("#ffe11a", 136.65, 0.3);
+          sceneOut("#C13b", 140.9);
+
+          // ===== hero 3: close (141 – 147.5) =====
+          sceneIn("#H3", 141.0);
+          const H3 = qa(".h3l");
+          slam(H3[0], 141.0);
+          tl.fromTo("#cursor", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", repeat: 11, yoyo: true }, 141.2);
+          slam(H3[1], 142.65);
+          slam(H3[2], 144.1);
+          flash(144.1, 0.7);
+          shake(144.1, 20);
+          glow("#ff2a12", 144.1, 0.35);
+          tl.fromTo("#H3", { scale: 1 }, { scale: 1.05, duration: 6, ease: "none", immediateRender: false }, 141.2);
+          tl.to("#black", { opacity: 1, duration: 0.8, ease: "power2.in" }, 146.7);
+
+          // ================= captions =================
+          const COLS = ["y", "s", "o", "h"];
+          const host = q("#caps");
+          window.CAPS.forEach((c) => {
+            const [t0, t1, words] = c;
+            const wrap = document.createElement("div");
+            wrap.className = "cap";
+            const inner = document.createElement("div");
+            inner.className = "cap-in";
+            words.forEach(([w, ci]) => {
+              const sp = document.createElement("span");
+              sp.textContent = w;
+              if (ci >= 0) sp.className = COLS[ci];
+              inner.appendChild(sp);
+            });
+            wrap.appendChild(inner);
+            host.appendChild(wrap);
+            tl.fromTo(wrap, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, t0);
+            tl.to(wrap, { opacity: 0, duration: 0.08, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.06));
+          });
+
+          window.__timelines["cyberbullying"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>

@@ -2,7 +2,8 @@
 import sys, numpy as np, wave
 SR = 48000
 DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 160.0
-BPM = 88
+MOOD = sys.argv[3] if len(sys.argv) > 3 else "uplifting"   # uplifting | serious (slow, minor, no drums)
+BPM = 88 if MOOD == "uplifting" else 70
 BEAT = 60 / BPM
 BAR = 4 * BEAT
 N = int(DUR * SR)
@@ -13,6 +14,9 @@ def hz(m): return 440 * 2 ** ((m - 69) / 12)
 # chords as midi notes (C major: I - V - vi - IV)
 PROG = [[48, 55, 60, 64, 67], [43, 55, 59, 62, 67], [45, 57, 60, 64, 69], [41, 53, 57, 60, 65]]
 ROOT = [36, 43, 45, 41]
+if MOOD == "serious":  # Am - F - C - G : emotional, reflective
+    PROG = [[45, 57, 60, 64, 69], [41, 53, 57, 60, 65], [48, 55, 60, 64, 67], [43, 55, 59, 62, 67]]
+    ROOT = [33, 41, 36, 43]
 
 def add(buf, start, sig, gain=1.0):
     i = int(start * SR)
@@ -76,6 +80,7 @@ for b in range(bars):
     p = pad(ch, BAR + 0.8)
     add(L, t0, p, 1.0); add(R, t0, p, 1.0)
     full = 2 <= b < bars - 2
+    drums = full and MOOD == "uplifting"
     if b >= 1:
         for k in range(8):
             if not full and k % 2: continue
@@ -89,6 +94,7 @@ for b in range(bars):
         for k in (0, 2.5):
             bs = bass(ROOT[b % 4], BEAT * 1.5)
             add(L, t0 + k * BEAT, bs, 0.28); add(R, t0 + k * BEAT, bs, 0.28)
+    if drums:
         for k in (0, 2.5):
             add(L, t0 + k * BEAT, K, 0.30); add(R, t0 + k * BEAT, K, 0.30)
         for k in (1, 3):

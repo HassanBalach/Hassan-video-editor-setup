@@ -11,6 +11,8 @@ CH = {c["i"]: c for c in json.load(open(os.path.join(work, "chunks.json")))}
 CAPTIONS = {int(k): v for k, v in json.load(open(os.path.join(proj, "captions.json"))).items()}
 hp = os.path.join(proj, "hide.json")
 HIDE = json.load(open(hp)) if os.path.exists(hp) else []
+WIDE = os.path.exists(os.path.join(proj, "wide"))   # projects/<style>/<name>/wide marks a 16:9 video
+MAXW, MAXC = (6, 34) if WIDE else (3, 17)
 
 cum, acc = [], 0.0
 for s, e in segs: cum.append(acc); acc += e - s
@@ -24,10 +26,13 @@ caps, ci = [], 0
 for i, txt in sorted(CAPTIONS.items()):
     words = [[w.replace("[", "").replace("]", ""), "[" in w or "]" in w] for w in txt.split()]
     groups, cur = [], []
-    for w in words:  # <= 3 words / ~17 chars per caption
-        if cur and (len(cur) >= 3 or sum(len(x[0]) + 1 for x in cur) + len(w[0]) > 17): groups.append(cur); cur = []
+    for w in words:  # <= 3 words / ~17 chars per caption (vertical); wide 16:9 videos: <= 6 words / ~34 chars
+        if cur and (len(cur) >= MAXW or sum(len(x[0]) + 1 for x in cur) + len(w[0]) > MAXC): groups.append(cur); cur = []
         cur.append(w)
     if cur: groups.append(cur)
+    # no orphan last word: pull it into the previous group when that still fits on one line
+    if len(groups) > 1 and len(groups[-1]) == 1 and sum(len(x[0]) + 1 for x in groups[-2]) + len(groups[-1][0][0]) <= MAXC + 8:
+        last = groups.pop(); groups[-1] += last
     s, e = CH[i]["start"], CH[i]["end"]
     tot = sum(sum(len(x[0]) + 2 for x in g) for g in groups); a = 0
     for g in groups:

@@ -13,7 +13,8 @@ if [ ! -f "$V" ]; then
   python3 "$ROOT/scripts/voice.py" "$W/raw.mp4" "$W"
 fi
 echo "voice: $V"
-[ -f "$W/music.wav" ] || python3 -I "$ROOT/scripts/music.py" "$W/music.wav" "$D"
+MOOD=uplifting; [ -f "$P/music_mood" ] && MOOD=$(cat "$P/music_mood")   # uplifting | serious
+[ -f "$W/music.wav" ] || python3 -I "$ROOT/scripts/music.py" "$W/music.wav" "$D" "$MOOD"
 python3 -I "$ROOT/scripts/sfx.py" "$P/sfx_events.json" "$W/sfx.wav" "$D"
 
 # music -17 dB under the voice and side-chain ducked whenever the voice is present

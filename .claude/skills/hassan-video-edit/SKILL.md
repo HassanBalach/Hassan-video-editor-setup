@@ -57,6 +57,21 @@ otherwise). He is a creator, not a video engineer: explain choices in one line e
 12. **Deliver:** send both files, list what's in each section with timestamps and the choices you made, and
     commit the project's source (not mp4/wav) back to the repo.
 
+## Audio-only projects (voice-over → full motion-graphics video)
+
+Reference: `projects/bold-cinema/cyberbullying` (16:9, 2:26, no footage). When Hassan sends only audio:
+- `scripts/new.sh <audio.m4a> <name>` works as is (ffmpeg reads the audio; it's saved as `raw.mp4`).
+- Don't cut a scripted narration — keep its pacing: write `work/<name>/segments.json` = `[[0, <duration>]]`,
+  then `python3 scripts/voice.py ...` (pro voice) and `captions.py` work unchanged. No `cut.py` / `stage.sh`.
+- Make the project by hand: `projects/<style>/<name>/public/` with `shared/fonts` + `shared/vendor` copied in,
+  your own `index.html` (no `<video>`; the whole frame is motion graphics), `captions.json`, `hide.json`.
+- Ask the format (16:9 or 9:16). For 16:9 add an empty `projects/<style>/<name>/wide` file → captions.py
+  uses up to 6 words / 34 chars per caption.
+- Serious topics: put `serious` in `projects/<style>/<name>/music_mood` (slow, minor key, no drums).
+- Stock footage sites are blocked from cloud sessions — build every scene as animation (phones, chats,
+  networks, checklists, step timelines, big kinetic text); ask Hassan for his own clips if he wants real footage.
+- Render time for 16:9 is about the same per second as 9:16 (~13 s per second of video).
+
 ## Shared rules
 
 - B-roll: stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked from cloud sessions, so
