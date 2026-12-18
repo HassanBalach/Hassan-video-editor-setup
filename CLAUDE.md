@@ -12,6 +12,6 @@ This repo turns Hassan's raw talking-head videos into edited, animated shorts in
   audio, models or node_modules (see `.gitignore`).
 - **Pro voice on every video, both styles** (Hassan's rule): `scripts/voice.py` natural preset — no noise
   reduction. `scripts/mix.sh` makes it automatically if missing and never uses the old denoised audio.
-- To download a reference reel / video from a link: `yt-dlp` (installed by `./setup.sh`), into `work/refs/`.
-  See "Downloading reference videos" in the skill.
+- Hassan's PC video folder has `Raw/`, `Study/` (reference videos he likes) and `Editing/` (finished edits).
+  Reference videos are downloaded on the PC into `Study/`, never in the cloud. See "Hassan's video folders" in the skill.
 - Reply to Hassan in English, short and plain.

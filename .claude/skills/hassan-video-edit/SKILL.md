@@ -72,26 +72,25 @@ Reference: `projects/bold-cinema/cyberbullying` (16:9, 2:26, no footage). When H
   networks, checklists, step timelines, big kinetic text); ask Hassan for his own clips if he wants real footage.
 - Render time for 16:9 is about the same per second as 9:16 (~13 s per second of video).
 
-## Downloading reference videos (yt-dlp)
+## Hassan's video folders (on his PC)
 
-`./setup.sh` installs yt-dlp. Use it when Hassan sends a reel / short / video link to study (style, hook, pacing):
+Hassan keeps his videos on his PC in `/run/media/hassan-balach/New Volume/VIdeos/`, split into 3 folders:
 
-```bash
-mkdir -p work/refs
-yt-dlp --js-runtimes node -o "work/refs/%(extractor)s_%(id)s.%(ext)s" -f "bv*+ba/b" --merge-output-format mp4 "<url>"
-```
+| folder | what goes there |
+| --- | --- |
+| `Raw/` | raw recordings, before editing |
+| `Study/` | reference reels / videos Hassan likes and wants to learn from |
+| `Editing/` | edited videos, the finished files that get posted |
 
-- Works for YouTube, Instagram, TikTok, Facebook links. `work/` is ignored, so references are never committed.
-- Then study it: `ffmpeg -ss <t> -i <file> -frames:v 1 shot.jpg` for stills, or run `scripts/transcribe.py` for the words.
-- Cloud sessions block these sites by default. If yt-dlp fails with `403 Forbidden (agent proxy ...)`, the
-  hosts must be allowed in the environment's network settings (youtube.com, googlevideo.com, instagram.com,
-  cdninstagram.com, fbcdn.net, facebook.com, tiktok.com, tiktokcdn.com and their subdomains).
-- Private / login-only posts need cookies (`--cookies cookies.txt`); ask Hassan instead of guessing.
-- Reference only: study and learn from these, don't re-upload other creators' videos.
+- **Reference videos are downloaded on the PC, into `Study/`, never in the cloud session** (Hassan's rule).
+  Cloud sessions block YouTube / Instagram / TikTok / Facebook video servers anyway.
+- To study one, read it from `Study/` through the folder connection (stage the file into the session), then
+  `ffmpeg -ss <t> -i <file> -frames:v 1 shot.jpg` for stills, or `scripts/transcribe.py` for the words.
+- Delivered edits are copied back into `Editing/`.
 
 ## Shared rules
 
-- B-roll: stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked from cloud sessions by default, so
+- B-roll: stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked from cloud sessions, so
   B-roll is animated in HyperFrames (style-specific look), or clips Hassan records / downloads himself, or
   Pexels via an allowed host + API key through the secure credential form.
 - Short reels (< 60 s): one beat per sentence or two; the outro may overlap the last spoken line.
