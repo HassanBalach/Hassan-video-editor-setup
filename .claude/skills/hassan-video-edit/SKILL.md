@@ -72,6 +72,22 @@ Reference: `projects/bold-cinema/cyberbullying` (16:9, 2:26, no footage). When H
   networks, checklists, step timelines, big kinetic text); ask Hassan for his own clips if he wants real footage.
 - Render time for 16:9 is about the same per second as 9:16 (~13 s per second of video).
 
+## Hassan's video folders (on his PC)
+
+Hassan keeps his videos on his PC in `/run/media/hassan-balach/New Volume/VIdeos/`, split into 3 folders:
+
+| folder | what goes there |
+| --- | --- |
+| `Raw/` | raw recordings, before editing |
+| `Study/` | reference reels / videos Hassan likes and wants to learn from |
+| `Editing/` | edited videos, the finished files that get posted |
+
+- **Reference videos are downloaded on the PC, into `Study/`, never in the cloud session** (Hassan's rule).
+  Cloud sessions block YouTube / Instagram / TikTok / Facebook video servers anyway.
+- To study one, read it from `Study/` through the folder connection (stage the file into the session), then
+  `ffmpeg -ss <t> -i <file> -frames:v 1 shot.jpg` for stills, or `scripts/transcribe.py` for the words.
+- Delivered edits are copied back into `Editing/`.
+
 ## Shared rules
 
 - B-roll: stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked from cloud sessions, so
