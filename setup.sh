@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# One-time setup: Python deps, offline Whisper model, HyperFrames CLI + headless Chrome.
+# One-time setup: Python deps, offline Whisper model, yt-dlp, HyperFrames CLI + headless Chrome.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 pip install -q sherpa-onnx numpy scipy
+
+# yt-dlp (from PyPI) to download reference reels / videos for study.
+# curl-cffi lets it impersonate a browser (TikTok etc.); Node (already needed for HyperFrames) is its JS runtime for YouTube.
+pip install -q -U "yt-dlp[default,curl-cffi]"
 
 # Whisper "medium" (int8) packaged by sherpa-onnx on GitHub releases (works where HuggingFace is blocked)
 if [ ! -f models/sherpa-onnx-whisper-medium/medium-encoder.int8.onnx ]; then

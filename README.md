@@ -46,7 +46,7 @@ Say the style's name when you send a video ("edit this in Bold Cinema").
 
 | step | command | what it does |
 | ---- | ------- | ------------ |
-| 0 | `./setup.sh` | installs sherpa-onnx + offline Whisper medium, RNNoise model, HyperFrames CLI + headless Chrome |
+| 0 | `./setup.sh` | installs sherpa-onnx + offline Whisper medium, RNNoise model, yt-dlp (reference video downloads), HyperFrames CLI + headless Chrome |
 | 1 | `scripts/new.sh raw.mp4 myvid` (runs `transcribe.py`) | splits at silences, transcribes each chunk → `work/myvid/chunks.json` (id, start, end, loudness, text) |
 | 2 | `python3 scripts/cut.py raw.mp4 work/myvid --drop 0,1,15` | drops the chunk ids you list (noise, mumbles, false starts, repeated takes), denoises, cuts every pause, upscales to 1080×1920 → `edited_HD.mp4` |
 | 3 | `scripts/stage.sh work/myvid bold-cinema myvid` | creates `projects/<style>/myvid/` from that style's template (`google-soft` or `bold-cinema`), footage staged with dense keyframes |
