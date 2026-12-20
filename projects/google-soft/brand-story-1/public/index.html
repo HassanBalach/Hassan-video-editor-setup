@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Outfit";
+        src: url("fonts/Outfit.ttf") format("truetype");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Noto Nastaliq Urdu";
+        src: url("fonts/NotoNastaliqUrdu.ttf") format("truetype");
+        font-weight: 400 700;
+        font-display: block;
+      }
+      :root {
+        --blue: #4285f4;
+        --red: #ea4335;
+        --yellow: #fbbc05;
+        --green: #34a853;
+        --ink: #1f1f1f;
+        --ink2: #5f6368;
+        --paper: #f8fafd;
+        --card: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Outfit", "Noto Nastaliq Urdu", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      .abs {
+        position: absolute;
+      }
+      .row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* ---------- soft canvas behind the video ---------- */
+      #bg {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      .blob {
+        position: absolute;
+        width: 640px;
+        height: 640px;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.42;
+      }
+      .grid-dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(60, 64, 67, 0.13) 2px, transparent 2px);
+        background-size: 44px 44px;
+      }
+
+      /* ---------- video + its chrome ---------- */
+      #video-wrap {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        clip-path: inset(0px 0px 0px 0px round 0px);
+      }
+      #video-wrap video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      #card-shadow {
+        left: 70px;
+        top: 80px;
+        width: 940px;
+        height: 850px;
+        border-radius: 56px;
+        box-shadow:
+          0 30px 70px rgba(60, 64, 67, 0.28),
+          0 0 0 6px #fff;
+        opacity: 0;
+      }
+      #pip-ring {
+        left: 264px;
+        top: 154px;
+        width: 552px;
+        height: 552px;
+        border-radius: 50%;
+        background: conic-gradient(var(--blue), var(--red), var(--yellow), var(--green), var(--blue));
+        opacity: 0;
+      }
+      #pip-ring-inner {
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      /* ---------- common UI atoms ---------- */
+      .pill {
+        background: #fff;
+        border-radius: 999px;
+        box-shadow: 0 10px 30px rgba(60, 64, 67, 0.18);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 0 42px;
+        height: 104px;
+        font-weight: 700;
+        font-size: 46px;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .card {
+        background: #fff;
+        border-radius: 44px;
+        box-shadow: 0 24px 60px rgba(60, 64, 67, 0.22);
+      }
+      .glass {
+        background: rgba(255, 255, 255, 0.86);
+        border-radius: 40px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      }
+      .dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .b {
+        background: var(--blue);
+      }
+      .r {
+        background: var(--red);
+      }
+      .y {
+        background: var(--yellow);
+      }
+      .g {
+        background: var(--green);
+      }
+      .cb {
+        color: var(--blue);
+      }
+      .cr {
+        color: var(--red);
+      }
+      .cy {
+        color: #e3a600;
+      }
+      .cg {
+        color: var(--green);
+      }
+      .ch {
+        display: inline-block;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+
+      /* ---------- captions ---------- */
+      #caps {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1580px;
+        height: 130px;
+      }
+      .cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        display: flex;
+        justify-content: center;
+        opacity: 0;
+      }
+      .cap-in {
+        background: #fff;
+        border-radius: 34px;
+        padding: 14px 34px 18px;
+        font-weight: 800;
+        font-size: 62px;
+        letter-spacing: -0.5px;
+        color: var(--ink);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+        white-space: nowrap;
+      }
+      .cap-in span {
+        display: inline-block;
+        margin: 0 8px;
+      }
+
+      /* ---------- search UI ---------- */
+      #search-bar {
+        left: 50px;
+        top: 980px;
+        width: 980px;
+        height: 120px;
+        border-radius: 60px;
+        background: #fff;
+        box-shadow: 0 12px 34px rgba(60, 64, 67, 0.22);
+        display: flex;
+        align-items: center;
+        padding: 0 40px;
+        gap: 26px;
+        font-size: 44px;
+        color: var(--ink);
+        font-weight: 500;
+      }
+      #search-text {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      #caret {
+        display: inline-block;
+        width: 4px;
+        height: 52px;
+        background: var(--blue);
+        vertical-align: middle;
+        margin-left: 4px;
+      }
+      #sugg {
+        left: 50px;
+        top: 1118px;
+        width: 980px;
+        height: 344px;
+        border-radius: 40px;
+        background: #fff;
+        box-shadow: 0 16px 40px rgba(60, 64, 67, 0.2);
+        overflow: hidden;
+        padding: 14px 0;
+      }
+      .sg {
+        position: relative;
+        height: 79px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 0 40px;
+        font-size: 40px;
+        color: var(--ink);
+        font-weight: 500;
+        opacity: 0;
+      }
+      .sg-hl {
+        position: absolute;
+        inset: 0;
+        background: #e8f0fe;
+        transform-origin: left center;
+      }
+      .sg > * {
+        position: relative;
+      }
+
+      /* ---------- hero overlays ---------- */
+      .hero {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .big {
+        font-weight: 800;
+        font-size: 150px;
+        line-height: 1;
+        letter-spacing: -3px;
+        text-align: center;
+      }
+      .kicker {
+        font-weight: 600;
+        font-size: 44px;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+      }
+
+      /* chips */
+      .chip {
+        background: #fff;
+        border-radius: 999px;
+        height: 96px;
+        padding: 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 42px;
+        font-weight: 700;
+        color: var(--ink);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+        white-space: nowrap;
+      }
+
+      /* chat */
+      .bubble {
+        position: absolute;
+        height: 108px;
+        border-radius: 54px;
+        display: flex;
+        align-items: center;
+        padding: 0 44px;
+        font-size: 48px;
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .urdu {
+        font-family: "Noto Nastaliq Urdu", "Outfit", sans-serif;
+        font-size: 40px;
+        line-height: 1.1;
+      }
+      .tile {
+        position: absolute;
+        border-radius: 22px;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="brandstory1" data-start="0" data-duration="49.75" data-fps="30" data-width="1080" data-height="1920">
+      <!-- soft canvas -->
+      <div id="bg">
+        <div class="grid-dots"></div>
+        <div class="blob b" id="blob1" style="left: -180px; top: 120px"></div>
+        <div class="blob r" id="blob2" style="left: 620px; top: 420px"></div>
+        <div class="blob y" id="blob3" style="left: -120px; top: 1180px"></div>
+        <div class="blob g" id="blob4" style="left: 600px; top: 1360px"></div>
+      </div>
+
+      <!-- chrome that sits behind the cropped video -->
+      <div class="abs" id="card-shadow"></div>
+      <div class="abs" id="pip-ring"><div id="pip-ring-inner"></div></div>
+
+      <!-- the footage -->
+      <div id="video-wrap">
+        <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="49.75" data-track-index="1"></video>
+      </div>
+
+      <style>
+        .broll { position: absolute; inset: 0; background: var(--paper); overflow: hidden; }
+        .br-kick { position: absolute; left: 0; right: 0; top: 170px; text-align: center; font-size: 40px; font-weight: 600; letter-spacing: 6px; color: var(--ink2); }
+        .br-title { position: absolute; left: 0; right: 0; top: 235px; text-align: center; font-size: 76px; font-weight: 800; letter-spacing: -1.5px; color: var(--ink); }
+        .panel-title { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; font-size: 58px; color: var(--ink); letter-spacing: -1px; }
+        .ln { height: 18px; border-radius: 9px; background: #e8eaed; margin-top: 22px; }
+        .col { position: absolute; top: 1000px; width: 440px; height: 520px; }
+        .rowi { display: flex; align-items: center; justify-content: space-between; height: 110px; margin: 18px 34px 0; padding: 0 30px; border-radius: 28px; background: #f1f3f4; font-size: 42px; font-weight: 700; color: var(--ink); opacity: 0; }
+        .ck { width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: #fff; font-size: 40px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .book { position: absolute; top: 1150px; width: 230px; height: 300px; border-radius: 26px 34px 34px 26px; color: #fff; font-size: 54px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 40px rgba(60, 64, 67, 0.3); opacity: 0; }
+        .rbook { position: absolute; top: 1115px; width: 236px; opacity: 0; }
+        .rbook img { display: block; width: 236px; height: 345px; object-fit: cover; border-radius: 10px 18px 18px 10px; box-shadow: 0 18px 40px rgba(60, 64, 67, 0.35); }
+        .rbook .lbl { margin: 14px auto 0; width: fit-content; padding: 6px 22px; border-radius: 999px; color: #fff; font-size: 32px; font-weight: 800; }
+        .shot { position: absolute; opacity: 0; border-radius: 30px; overflow: hidden; box-shadow: 0 18px 44px rgba(60, 64, 67, 0.3); background: #1f1f1f; }
+        .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .shot-l { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 0; text-align: center; font-size: 26px; font-weight: 800; color: #fff; background: rgba(31, 31, 31, 0.72); }
+        .sat { position: absolute; width: 400px; height: 116px; border-radius: 36px; background: #fff; box-shadow: 0 14px 34px rgba(60, 64, 67, 0.2); display: flex; align-items: center; gap: 18px; padding: 0 26px; font-size: 34px; font-weight: 700; color: var(--ink); white-space: nowrap; opacity: 0; }
+        .sat .ic { width: 70px; height: 70px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 40px; flex: none; }
+        .stage { position: absolute; top: 840px; width: 220px; height: 220px; border-radius: 50%; background: #fff; box-shadow: 0 16px 40px rgba(60, 64, 67, 0.2); display: flex; align-items: center; justify-content: center; font-size: 110px; opacity: 0; }
+        .stage-l { position: absolute; top: 1080px; width: 260px; text-align: center; font-size: 36px; font-weight: 700; color: var(--ink2); opacity: 0; }
+        .msg { position: absolute; border-radius: 40px; padding: 26px 38px; font-size: 42px; font-weight: 600; color: var(--ink); white-space: nowrap; box-shadow: 0 12px 30px rgba(60, 64, 67, 0.2); opacity: 0; }
+      </style>
+      <style>
+        .qb { position: absolute; width: 130px; height: 130px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 80px; font-weight: 800; color: #fff; box-shadow: 0 14px 34px rgba(60, 64, 67, 0.25); opacity: 0; }
+        .av { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; box-shadow: 0 10px 26px rgba(60, 64, 67, 0.22); opacity: 0; }
+        .bld { position: absolute; opacity: 0; }
+        .tag { position: absolute; padding: 12px 28px; border-radius: 999px; background: #fff; box-shadow: 0 10px 26px rgba(60, 64, 67, 0.2); font-size: 36px; font-weight: 800; color: var(--ink); white-space: nowrap; opacity: 0; }
+        .ripple { position: absolute; left: 264px; top: 154px; width: 552px; height: 552px; border-radius: 50%; border: 6px solid var(--blue); opacity: 0; }
+        .sw { font-size: 132px; font-weight: 800; letter-spacing: -3px; line-height: 1.02; text-align: center; opacity: 0; }
+      </style>
+
+      <!-- ===== A. hook: search "who is behind MSchool Pakistan?" (full) ===== -->
+      <div class="layer" id="A">
+        <div class="abs" id="search-bar" style="top: 1110px; opacity: 0">
+          <span style="display: flex; gap: 8px"><span class="dot b" style="width: 22px; height: 22px"></span><span class="dot r" style="width: 22px; height: 22px"></span><span class="dot y" style="width: 22px; height: 22px"></span><span class="dot g" style="width: 22px; height: 22px"></span></span>
+          <span id="search-text"></span><span id="caret"></span>
+        </div>
+        <div class="qb" id="q1" style="left: 50px; top: 560px; background: var(--blue)">?</div>
+        <div class="qb" id="q2" style="left: 900px; top: 470px; background: var(--red)">?</div>
+        <div class="qb" id="q3" style="left: 880px; top: 820px; width: 100px; height: 100px; font-size: 60px; background: var(--yellow)">?</div>
+      </div>
+
+      <!-- ===== B. just a software company? NO (card) ===== -->
+      <div class="layer" id="B">
+        <div class="abs card" id="sw-card" style="left: 140px; top: 1000px; width: 800px; height: 520px; opacity: 0">
+          <svg class="abs" style="left: 250px; top: 50px" width="300" height="220" viewBox="0 0 300 220">
+            <rect x="30" y="10" width="240" height="160" rx="16" fill="#1f1f1f" />
+            <rect x="44" y="24" width="212" height="132" rx="8" fill="#e8f0fe" />
+            <text x="150" y="110" text-anchor="middle" font-family="Outfit" font-size="64" font-weight="800" fill="#4285f4">&lt;/&gt;</text>
+            <rect x="0" y="176" width="300" height="22" rx="11" fill="#5f6368" />
+          </svg>
+          <div class="abs" style="left: 0; right: 0; top: 300px; text-align: center; font-size: 40px; font-weight: 700; letter-spacing: 5px; color: var(--ink2)">JUST ANOTHER</div>
+          <div class="abs" style="left: 0; right: 0; top: 350px; text-align: center; font-size: 66px; font-weight: 800; color: var(--ink)">Software company?</div>
+          <div class="abs" id="no-stamp" style="right: 30px; top: 30px; width: 230px; height: 230px; border-radius: 50%; border: 12px solid var(--red); color: var(--red); font-size: 76px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.9); opacity: 0">NO</div>
+        </div>
+      </div>
+
+      <!-- ===== C. a family, 26 years in education (pip) ===== -->
+      <div class="layer" id="C">
+        <div class="abs" id="c-title" style="left: 0; right: 0; top: 730px; text-align: center; font-size: 72px; font-weight: 800; color: var(--ink); opacity: 0">A <span class="cg">family</span></div>
+        <div class="row" style="top: 830px; height: 140px; gap: 26px">
+          <div class="av fam" style="background: #e8f0fe"><svg width="90" height="100" viewBox="0 0 90 100"><circle cx="45" cy="34" r="22" fill="#4285f4" /><path d="M5 100 C 5 66 85 66 85 100 Z" fill="#4285f4" /></svg></div>
+          <div class="av fam" style="background: #fce8e6"><svg width="90" height="100" viewBox="0 0 90 100"><circle cx="45" cy="34" r="22" fill="#ea4335" /><path d="M5 100 C 5 66 85 66 85 100 Z" fill="#ea4335" /></svg></div>
+          <div class="av fam" style="background: #fef7e0"><svg width="90" height="100" viewBox="0 0 90 100"><circle cx="45" cy="44" r="17" fill="#e3a600" /><path d="M15 100 C 15 74 75 74 75 100 Z" fill="#e3a600" /></svg></div>
+          <div class="av fam" style="background: #e6f4ea"><svg width="90" height="100" viewBox="0 0 90 100"><circle cx="45" cy="44" r="17" fill="#34a853" /><path d="M15 100 C 15 74 75 74 75 100 Z" fill="#34a853" /></svg></div>
+        </div>
+        <div class="abs card" id="yrs-card" style="left: 290px; top: 1010px; width: 500px; height: 300px; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <div style="font-size: 170px; font-weight: 800; color: var(--blue); line-height: 1; letter-spacing: -4px" id="yrs">0</div>
+          <div style="font-size: 44px; font-weight: 700; color: var(--ink2); letter-spacing: 4px">YEARS</div>
+        </div>
+        <div class="row" style="top: 1350px; height: 110px; gap: 24px">
+          <div class="chip" id="ch-edu" style="opacity: 0"><span class="dot b"></span>Education</div>
+          <div class="chip" id="ch-priv" style="opacity: 0"><span class="dot g"></span>Private schooling</div>
+        </div>
+      </div>
+
+      <!-- ===== D. Alhamdulillah (full) ===== -->
+      <div class="layer" id="D">
+        <div class="abs card" id="d-card" style="left: 190px; top: 1060px; width: 700px; height: 220px; opacity: 0; display: flex; align-items: center; justify-content: center">
+          <span class="urdu" dir="rtl" style="font-size: 92px; color: var(--green); line-height: 1.6">الحمدللہ</span>
+        </div>
+        <div class="row" style="top: 1320px; height: 110px">
+          <div class="pill" id="d-pill" style="opacity: 0"><span class="dot y"></span><span>Our calling: <span class="cb">Education</span></span></div>
+        </div>
+      </div>
+
+      <!-- ===== E. B-roll: year 2000, the first campus ===== -->
+      <div class="broll" id="BR1">
+        <div class="grid-dots"></div>
+        <div class="br-kick">WHERE IT STARTED</div>
+        <div class="br-title">Our <span class="cb">first campus</span></div>
+        <div class="abs" id="y2000" style="left: 0; right: 0; top: 470px; text-align: center; font-size: 230px; font-weight: 800; letter-spacing: -6px; color: var(--ink); opacity: 0"><span class="cb">2</span><span class="cr">0</span><span class="cy">0</span><span class="cg">0</span></div>
+        <svg class="abs" style="left: 140px; top: 1340px" width="800" height="20" viewBox="0 0 800 20"><path d="M10 10 L790 10" stroke="#dadce0" stroke-width="8" stroke-linecap="round" /></svg>
+        <div class="bld" id="first" style="left: 330px; top: 850px">
+          <svg width="420" height="490" viewBox="0 0 300 350">
+            <path d="M20 140 L150 40 L280 140 Z" fill="#4285f4" />
+            <rect x="40" y="140" width="220" height="210" rx="12" fill="#e8f0fe" />
+            <rect x="125" y="250" width="50" height="100" rx="6" fill="#4285f4" />
+            <rect x="65" y="175" width="40" height="40" rx="6" fill="#fbbc05" /><rect x="195" y="175" width="40" height="40" rx="6" fill="#fbbc05" />
+            <path d="M150 40 L150 0" stroke="#5f6368" stroke-width="6" /><path d="M150 2 L190 14 L150 26 Z" fill="#ea4335" />
+          </svg>
+        </div>
+        <div class="tag" id="small-tag" style="left: 0; right: 0; margin: 0 auto; width: fit-content; top: 1400px">A very <span class="cy">small</span> start</div>
+      </div>
+
+      <!-- ===== F. it grew into our own campuses (card) ===== -->
+      <div class="layer" id="F">
+        <div class="panel-title" id="f-title" style="top: 975px; opacity: 0">It <span class="cg">grew</span></div>
+        <svg class="abs" style="left: 0; top: 1040px" width="1080" height="480" viewBox="0 0 1080 480">
+          <path d="M60 420 L1020 420" stroke="#dadce0" stroke-width="8" stroke-linecap="round" />
+          <path id="f-line" d="M150 330 C 380 320 520 220 640 160 S 860 60 960 50" fill="none" stroke="#34a853" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 22" opacity="0" />
+        </svg>
+        <div class="bld fb" id="fb0" style="left: 80px; top: 1330px"><svg width="140" height="130" viewBox="0 0 300 280"><path d="M20 100 L150 10 L280 100 Z" fill="#4285f4" /><rect x="40" y="100" width="220" height="180" rx="12" fill="#e8f0fe" /><rect x="125" y="190" width="50" height="90" rx="6" fill="#4285f4" /></svg></div>
+        <div class="bld fb" id="fb1" style="left: 380px; top: 1220px"><svg width="190" height="240" viewBox="0 0 190 240"><rect x="10" y="20" width="170" height="220" rx="14" fill="#fce8e6" /><rect x="10" y="10" width="170" height="30" rx="10" fill="#ea4335" /><g fill="#ea4335"><rect x="35" y="60" width="34" height="34" rx="5" /><rect x="78" y="60" width="34" height="34" rx="5" /><rect x="121" y="60" width="34" height="34" rx="5" /><rect x="35" y="110" width="34" height="34" rx="5" /><rect x="121" y="110" width="34" height="34" rx="5" /></g><rect x="73" y="170" width="44" height="70" rx="6" fill="#ea4335" /></svg></div>
+        <div class="bld fb" id="fb2" style="left: 600px; top: 1160px"><svg width="200" height="300" viewBox="0 0 200 300"><rect x="10" y="20" width="180" height="280" rx="14" fill="#fef7e0" /><rect x="10" y="10" width="180" height="30" rx="10" fill="#fbbc05" /><g fill="#e3a600"><rect x="35" y="60" width="36" height="36" rx="5" /><rect x="82" y="60" width="36" height="36" rx="5" /><rect x="129" y="60" width="36" height="36" rx="5" /><rect x="35" y="112" width="36" height="36" rx="5" /><rect x="82" y="112" width="36" height="36" rx="5" /><rect x="129" y="112" width="36" height="36" rx="5" /><rect x="35" y="164" width="36" height="36" rx="5" /><rect x="129" y="164" width="36" height="36" rx="5" /></g><rect x="78" y="220" width="44" height="80" rx="6" fill="#e3a600" /></svg></div>
+        <div class="bld fb" id="fb3" style="left: 830px; top: 1100px"><svg width="200" height="360" viewBox="0 0 200 360"><rect x="10" y="20" width="180" height="340" rx="14" fill="#e6f4ea" /><rect x="10" y="10" width="180" height="30" rx="10" fill="#34a853" /><g fill="#34a853"><rect x="35" y="60" width="36" height="36" rx="5" /><rect x="82" y="60" width="36" height="36" rx="5" /><rect x="129" y="60" width="36" height="36" rx="5" /><rect x="35" y="112" width="36" height="36" rx="5" /><rect x="82" y="112" width="36" height="36" rx="5" /><rect x="129" y="112" width="36" height="36" rx="5" /><rect x="35" y="164" width="36" height="36" rx="5" /><rect x="82" y="164" width="36" height="36" rx="5" /><rect x="129" y="164" width="36" height="36" rx="5" /><rect x="35" y="216" width="36" height="36" rx="5" /><rect x="129" y="216" width="36" height="36" rx="5" /></g><rect x="78" y="280" width="44" height="80" rx="6" fill="#34a853" /></svg></div>
+        <div class="tag" id="own-tag" style="left: 0; right: 0; margin: 0 auto; width: fit-content; top: 1480px; background: var(--green); color: #fff">Our own campuses</div>
+      </div>
+
+      <!-- ===== G. we understand school owners (full) ===== -->
+      <div class="layer" id="G">
+        <div class="row" style="top: 1030px; height: 110px">
+          <div class="pill" id="g-pill" style="opacity: 0"><span class="dot b"></span><span>We understand <span class="cr">school owners</span></span></div>
+        </div>
+        <div class="abs" style="left: 90px; top: 1180px; width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px">
+          <div class="chip gc" style="opacity: 0"><span class="dot b"></span>Fees</div>
+          <div class="chip gc" style="opacity: 0"><span class="dot r"></span>Admissions</div>
+          <div class="chip gc" style="opacity: 0"><span class="dot y"></span>Teachers</div>
+          <div class="chip gc" style="opacity: 0"><span class="dot g"></span>Parents</div>
+        </div>
+      </div>
+
+      <!-- ===== H. mantra ripple hero: we are school owners (pip) ===== -->
+      <div class="layer" id="H">
+        <div class="ripple" id="rp1"></div><div class="ripple" id="rp2" style="border-color: var(--red)"></div><div class="ripple" id="rp3" style="border-color: var(--yellow)"></div><div class="ripple" id="rp4" style="border-color: var(--green)"></div>
+        <div class="abs" style="left: 0; right: 0; top: 790px; display: flex; flex-direction: column; align-items: center">
+          <div class="sw" id="hw1" style="color: var(--ink); font-size: 96px">We are</div>
+          <div class="sw" id="hw2" style="color: var(--blue)">school</div>
+          <div class="sw" id="hw3" style="color: var(--red)">owners</div>
+          <svg width="640" height="60" viewBox="0 0 640 60"><path id="h-line" d="M20 40 Q 320 0 620 40" fill="none" stroke="#fbbc05" stroke-width="14" stroke-linecap="round" opacity="0" /></svg>
+        </div>
+      </div>
+
+      <!-- ===== I. how did MSchool Pakistan begin? real books + apps (card) ===== -->
+      <div class="layer" id="I">
+        <div class="panel-title" id="i-title" style="top: 970px; font-size: 54px; opacity: 0">How did <span class="cb">MSchool</span> <span class="cg">Pakistan</span> begin?</div>
+        <div class="shot" id="ish1" style="left: 50px; top: 1060px; width: 210px; height: 360px; border: 8px solid #1f1f1f"><img src="img/mschool-app-attendance.png" /><div class="shot-l">Attendance</div></div>
+        <div class="rbook" id="ibk1" style="left: 300px; top: 1110px; width: 160px"><img src="img/cover-english-A-nursery.png" style="width: 160px; height: 234px" /><div class="lbl" style="background: var(--blue); font-size: 26px">Nursery</div></div>
+        <div class="rbook" id="ibk2" style="left: 460px; top: 1080px; width: 160px"><img src="img/cover-english-B-kg1.png" style="width: 160px; height: 234px" /><div class="lbl" style="background: var(--red); font-size: 26px">KG1</div></div>
+        <div class="rbook" id="ibk3" style="left: 620px; top: 1110px; width: 160px"><img src="img/cover-english-C-kg2.png" style="width: 160px; height: 234px" /><div class="lbl" style="background: #e3a600; font-size: 26px">KG2</div></div>
+        <div class="shot" id="ish2" style="left: 820px; top: 1060px; width: 210px; height: 360px; border: 8px solid #1f1f1f"><img src="img/mstudent-parent-app-switch-profile.png" /><div class="shot-l">Parent app</div></div>
+        <div class="row" style="top: 1445px; height: 110px">
+          <div class="pill" id="i-badge" style="opacity: 0; background: var(--blue); color: #fff"><span>Story 2 · coming next</span></div>
+        </div>
+      </div>
+
+      <!-- ===== J. CTA: follow for story 2 (full) ===== -->
+      <div class="layer" id="J">
+        <div class="abs card" id="j-card" style="left: 140px; top: 1060px; width: 800px; height: 220px; opacity: 0; padding: 40px 50px">
+          <div style="font-size: 32px; font-weight: 700; letter-spacing: 5px; color: var(--ink2)">NEXT · STORY 2</div>
+          <div style="font-size: 58px; font-weight: 800; color: var(--ink); margin-top: 10px; line-height: 1.1">How <span class="cb">MSchool</span> was born</div>
+        </div>
+        <div class="row" style="top: 1380px; height: 120px">
+          <div class="pill" id="j-follow" style="opacity: 0; background: var(--blue); color: #fff; font-size: 50px">+&nbsp;<span>Follow</span></div>
+        </div>
+      </div>
+
+      <!-- ===== K. outro ===== -->
+      <div class="layer" id="K" style="opacity: 1; clip-path: circle(0px at 540px 960px)">
+        <div class="hero" style="background: #fff">
+          <div style="display: flex; gap: 26px"><span class="dot b od" style="width: 46px; height: 46px"></span><span class="dot r od" style="width: 46px; height: 46px"></span><span class="dot y od" style="width: 46px; height: 46px"></span><span class="dot g od" style="width: 46px; height: 46px"></span></div>
+          <div class="kicker" style="margin-top: 60px; color: var(--ink2)" id="out-kick">Story 1 of 3</div>
+          <div class="big" style="margin-top: 24px; font-size: 120px; color: var(--ink)" id="out-big">We are <span class="cb">school</span><br /><span class="cr">owners</span></div>
+          <div class="pill" id="out-cta" style="margin-top: 70px; background: var(--green); color: #fff; font-size: 48px">+&nbsp;<span>Follow for Story 2</span></div>
+        </div>
+      </div>
+
+      <!-- captions -->
+      <div id="caps"></div>
+
+      <script src="vendor/gsap.min.js"></script>
+      <script src="captions.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s);
+          const EMPH = "expo.out";
+          const STD = "power3.inOut";
+          const SPRING = "back.out(1.7)";
+
+          // ---------------- video framing modes ----------------
+          // footage: head fills the top ~1000px of the frame (face tracked + centred by the pre-crop).
+          // card: whole head (y 0-977) scaled into the 940x850 card. pip: circle r520 at (540,520) -> r260 at (540,430).
+          const MODES = {
+            full: { clipPath: "inset(0px 0px 0px 0px round 0px)", y: 0, scale: 1 },
+            card: { clipPath: "inset(0px 0px 943px 0px round 64px)", y: 0, scale: 0.8704 },
+            pip: { clipPath: "inset(0px 20px 880px 20px round 520px)", y: -140, scale: 0.5 },
+          };
+          gsap.set("#video-wrap", { transformOrigin: "540px 620px" });
+          function mode(name, t, d) {
+            tl.to("#video-wrap", Object.assign({ duration: d || 0.9, ease: STD }, MODES[name]), t);
+          }
+          function chrome(sel, t0, t1) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, t0);
+            tl.to(sel, { opacity: 0, duration: 0.25, ease: "power2.in" }, t1);
+          }
+          function layer(sel, t0, t1, fade) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: fade || 0.01 }, t0);
+            tl.to(sel, { opacity: 0, duration: fade || 0.3, ease: "power2.in" }, t1);
+          }
+          function popIn(sel, t, opts) {
+            tl.fromTo(sel, { opacity: 0, scale: 0.6, y: 30 }, Object.assign({ opacity: 1, scale: 1, y: 0, duration: 0.6, ease: SPRING }, opts || {}), t);
+          }
+          function drawPath(sel, t, d) {
+            const el = q(sel);
+            const L = el.getTotalLength();
+            tl.fromTo(sel, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+          }
+          function typeText(sel, text, t, cps) {
+            const el = q(sel);
+            const o = { n: 0 };
+            tl.to(o, { n: text.length, duration: text.length / cps, ease: "none", onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } }, t);
+          }
+          function blink(sel, t0, t1) {
+            const n = Math.max(1, Math.floor((t1 - t0) / 0.5));
+            tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", repeat: n * 2 - 1, yoyo: true }, t0);
+          }
+          function blurIn(sel, t) {
+            tl.fromTo(sel, { opacity: 0, y: 30, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: EMPH }, t);
+          }
+          function broll(sel, tin, tout) {
+            gsap.set(sel, { yPercent: 100 });
+            tl.fromTo(sel, { yPercent: 100 }, { yPercent: 0, duration: 0.5, ease: "power3.inOut" }, tin);
+            tl.to(sel, { yPercent: -100, duration: 0.5, ease: "power3.inOut" }, tout);
+          }
+
+          // ---------------- ambient background ----------------
+          [["#blob1", 120, 80], ["#blob2", -100, 120], ["#blob3", 140, -90], ["#blob4", -120, -110]].forEach(([s, dx, dy], i) => {
+            tl.to(s, { x: dx, y: dy, duration: 9 + i * 1.3, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+          });
+
+          // ================= scenes (edited-timeline seconds) =================
+          gsap.set("#BR1", { yPercent: 100 });
+
+          // A. HOOK (0 – 4.2): search bar types the question, ? badges
+          layer("#A", 0, 4.2);
+          tl.fromTo("#search-bar", { opacity: 0, y: 60, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EMPH }, 0.1);
+          typeText("#search-text", "Who is behind MSchool Pakistan?", 0.5, 15);
+          blink("#caret", 0.4, 4.2);
+          popIn("#q1", 2.9); popIn("#q2", 3.15); popIn("#q3", 3.4);
+          tl.to(["#q1", "#q2", "#q3"], { y: -14, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.1 }, 3.5);
+
+          // B. JUST A SOFTWARE COMPANY? NO (4.2 – 7.8), card mode
+          mode("card", 4.1, 0.9);
+          chrome("#card-shadow", 4.7, 7.75);
+          layer("#B", 4.2, 7.8);
+          tl.fromTo("#sw-card", { opacity: 0, y: 140 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 4.35);
+          tl.fromTo("#no-stamp", { opacity: 0, scale: 2.4, rotation: -30 }, { opacity: 1, scale: 1, rotation: -12, duration: 0.32, ease: "power4.in" }, 6.55);
+          tl.to("#sw-card", { x: -14, duration: 0.06, ease: "sine.inOut", yoyo: true, repeat: 5 }, 6.87);
+
+          // C. A FAMILY, 26 YEARS (7.8 – 15.6), pip
+          mode("pip", 7.7, 0.9);
+          chrome("#pip-ring", 8.2, 15.5);
+          tl.to("#pip-ring", { rotation: 360, duration: 10, ease: "none" }, 8.2);
+          layer("#C", 7.8, 15.6);
+          blurIn("#c-title", 7.95);
+          tl.fromTo(".fam", { opacity: 0, scale: 0.4, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: SPRING, stagger: 0.12 }, 8.3);
+          popIn("#yrs-card", 9.4);
+          const yr = { v: 0 };
+          tl.to(yr, { v: 26, duration: 1.4, ease: "power2.out", onUpdate: () => { q("#yrs").textContent = String(Math.round(yr.v)); } }, 9.6);
+          popIn("#ch-edu", 11.6);
+          popIn("#ch-priv", 13.7);
+
+          // D. ALHAMDULILLAH (15.6 – 20.6), full
+          mode("full", 15.5, 0.9);
+          layer("#D", 15.6, 20.6);
+          tl.fromTo("#d-card", { opacity: 0, y: 80, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: EMPH }, 15.9);
+          popIn("#d-pill", 18.2);
+
+          // E. B-ROLL: 2000, first campus (20.6 – 26.8)
+          broll("#BR1", 20.6, 26.75);
+          tl.fromTo("#y2000 span", { opacity: 0, y: 80, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: SPRING, stagger: 0.09 }, 21.0);
+          tl.set("#y2000", { opacity: 1 }, 21.0);
+          tl.fromTo("#first", { opacity: 0, y: 120, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: SPRING }, 22.8);
+          tl.to("#first", { scale: 0.8, y: 0, duration: 0.6, ease: STD, transformOrigin: "210px 490px" }, 24.4);
+          popIn("#small-tag", 24.6);
+          tl.set("#video-wrap", MODES.card, 26.4);
+
+          // F. IT GREW INTO OUR OWN CAMPUSES (26.8 – 30.7), card
+          tl.set("#card-shadow", { opacity: 1 }, 26.4);
+          tl.to("#card-shadow", { opacity: 0, duration: 0.25 }, 30.6);
+          layer("#F", 26.4, 30.75);
+          blurIn("#f-title", 26.9);
+          popIn("#fb0", 26.95);
+          tl.set("#f-line", { opacity: 1 }, 27.3);
+          tl.fromTo("#f-line", { clipPath: "inset(0px 100% 0px 0px)" }, { clipPath: "inset(0px 0% 0px 0px)", duration: 1.6, ease: "power2.inOut" }, 27.3);
+          ["#fb1", "#fb2", "#fb3"].forEach((s, i) => tl.fromTo(s, { opacity: 0, y: 160, scaleY: 0.3 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.55, ease: SPRING, transformOrigin: "50% 100%" }, 29.2 + i * 0.22));
+          popIn("#own-tag", 29.9);
+
+          // G. WE UNDERSTAND SCHOOL OWNERS (30.7 – 36.5), full
+          mode("full", 30.6, 0.9);
+          layer("#G", 30.8, 36.4);
+          popIn("#g-pill", 32.7);
+          tl.fromTo(".gc", { opacity: 0, scale: 0.5, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: SPRING, stagger: 0.3 }, 33.3);
+
+          // H. MANTRA RIPPLE HERO: we are school owners (36.4 – 39.1), pip
+          mode("pip", 36.3, 0.9);
+          chrome("#pip-ring", 36.9, 39.05);
+          tl.to("#pip-ring", { rotation: 720, duration: 3, ease: "none" }, 36.9);
+          layer("#H", 36.9, 39.1);
+          ["#rp1", "#rp2", "#rp3", "#rp4"].forEach((s, i) => tl.fromTo(s, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.9, duration: 1.4, ease: "power2.out" }, 37.1 + i * 0.25));
+          tl.fromTo("#hw1", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: EMPH }, 37.2);
+          tl.fromTo("#hw2", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: EMPH }, 37.6);
+          tl.fromTo("#hw3", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: EMPH }, 38.0);
+          tl.set("#h-line", { opacity: 1 }, 38.35);
+          drawPath("#h-line", 38.35, 0.45);
+
+          // I. HOW DID MSCHOOL BEGIN? real books + apps (39.1 – 44.3), card
+          mode("card", 39.0, 0.9);
+          chrome("#card-shadow", 39.6, 44.25);
+          layer("#I", 39.1, 44.3);
+          blurIn("#i-title", 39.3);
+          tl.fromTo("#ish1", { opacity: 0, y: 160, rotation: -8 }, { opacity: 1, y: 0, rotation: -4, duration: 0.7, ease: EMPH }, 40.0);
+          tl.fromTo(["#ibk1", "#ibk2", "#ibk3"], { opacity: 0, y: 120, rotation: -8 }, { opacity: 1, y: 0, rotation: 0, duration: 0.6, ease: SPRING, stagger: 0.2 }, 40.4);
+          tl.fromTo("#ish2", { opacity: 0, y: 160, rotation: 8 }, { opacity: 1, y: 0, rotation: 4, duration: 0.7, ease: EMPH }, 41.1);
+          tl.to(["#ish1", "#ish2"], { y: -12, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.3 }, 41.8);
+          popIn("#i-badge", 42.5);
+
+          // J. CTA (44.3 – 47.8), full
+          mode("full", 44.2, 0.9);
+          layer("#J", 44.4, 47.85);
+          tl.fromTo("#j-card", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 44.6);
+          popIn("#j-follow", 46.7);
+          tl.to("#j-follow", { scale: 1.08, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 1 }, 47.2);
+
+          // K. OUTRO (47.85 – 49.75)
+          tl.to("#K", { clipPath: "circle(1150px at 540px 960px)", duration: 0.6, ease: "power3.out" }, 47.85);
+          tl.fromTo(".od", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.45, ease: SPRING, stagger: 0.08 }, 48.0);
+          tl.fromTo("#out-kick", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: EMPH }, 48.1);
+          tl.fromTo("#out-big", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: EMPH }, 48.2);
+          tl.fromTo("#out-cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 48.7);
+          tl.to("#out-cta", { scale: 1.05, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 49.2);
+
+          // ================= captions =================
+          const COLS = ["cb", "cr", "cy", "cg"];
+          const host = q("#caps");
+          window.CAPS.forEach((c) => {
+            const [t0, t1, words] = c;
+            const wrap = document.createElement("div");
+            wrap.className = "cap";
+            const inner = document.createElement("div");
+            inner.className = "cap-in";
+            words.forEach(([w, ci]) => {
+              const sp = document.createElement("span");
+              sp.textContent = w;
+              if (ci >= 0) sp.className = COLS[ci];
+              inner.appendChild(sp);
+            });
+            wrap.appendChild(inner);
+            host.appendChild(wrap);
+            tl.fromTo(wrap, { opacity: 0, y: 26, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "power3.out" }, t0);
+            tl.fromTo(inner.children, { y: 10 }, { y: 0, duration: 0.25, ease: "power2.out", stagger: 0.05 }, t0);
+            tl.to(wrap, { opacity: 0, duration: 0.1, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.08));
+          });
+          tl.set({}, {}, 49.75);
+
+          window.__timelines["brandstory1"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>
