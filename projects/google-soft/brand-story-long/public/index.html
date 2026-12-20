@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face { font-family: "Outfit"; src: url("fonts/Outfit.ttf") format("truetype"); font-weight: 100 900; font-display: block; }
+      :root { --blue: #4285f4; --red: #ea4335; --yellow: #fbbc05; --green: #34a853; --wa: #25d366; --ink: #1f1f1f; --ink2: #5f6368; --paper: #f8fafd; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: "Outfit", sans-serif; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+      .abs { position: absolute; }
+      .row { position: absolute; display: flex; align-items: center; gap: 22px; }
+      #bg { position: absolute; inset: 0; background: var(--paper); overflow: hidden; }
+      .blob { position: absolute; width: 700px; height: 700px; border-radius: 50%; filter: blur(100px); opacity: 0.4; }
+      .grid-dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(60, 64, 67, 0.13) 2px, transparent 2px); background-size: 44px 44px; }
+
+      /* real B-roll clips sit under the face video: they show while the face is a circle */
+      .bv { position: absolute; inset: 0; opacity: 0; overflow: hidden; background: #000; }
+      .bv video { width: 1920px; height: 1080px; object-fit: cover; display: block; }
+      .bv-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 55%); }
+
+      #video-wrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+      #video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #card-shadow { left: 1190px; top: 56px; width: 640px; height: 864px; border-radius: 56px; box-shadow: 0 30px 70px rgba(60, 64, 67, 0.3), 0 0 0 6px #fff; opacity: 0; }
+      #pip-ring { left: 1396px; top: 86px; width: 428px; height: 428px; border-radius: 50%; background: conic-gradient(var(--blue), var(--red), var(--yellow), var(--green), var(--blue)); opacity: 0; }
+      #pip-ring-inner { position: absolute; inset: 8px; border-radius: 50%; background: #fff; }
+
+      .pill { background: #fff; border-radius: 999px; box-shadow: 0 10px 30px rgba(60, 64, 67, 0.2); display: flex; align-items: center; gap: 16px; padding: 0 36px; height: 88px; font-weight: 700; font-size: 40px; color: var(--ink); white-space: nowrap; }
+      .card { background: #fff; border-radius: 40px; box-shadow: 0 24px 60px rgba(60, 64, 67, 0.22); }
+      .dot { width: 26px; height: 26px; border-radius: 50%; display: inline-block; flex: none; }
+      .b { background: var(--blue); } .r { background: var(--red); } .y { background: var(--yellow); } .g { background: var(--green); }
+      .cb { color: var(--blue); } .cr { color: var(--red); } .cy { color: #e3a600; } .cg { color: var(--green); }
+      .layer { position: absolute; inset: 0; opacity: 0; }
+      .o0 { opacity: 0; }
+      .kick { font-weight: 600; font-size: 30px; letter-spacing: 6px; text-transform: uppercase; color: var(--ink2); }
+      .ttl { font-weight: 800; font-size: 64px; letter-spacing: -1.5px; color: var(--ink); line-height: 1.05; }
+      .chip { background: #fff; border-radius: 999px; height: 80px; padding: 0 32px; display: flex; align-items: center; gap: 16px; font-size: 36px; font-weight: 700; color: var(--ink); box-shadow: 0 12px 30px rgba(60, 64, 67, 0.2); white-space: nowrap; }
+      .tag { position: absolute; padding: 12px 30px; border-radius: 999px; background: #fff; box-shadow: 0 10px 26px rgba(60, 64, 67, 0.22); font-size: 34px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+      .big { font-weight: 800; font-size: 150px; line-height: 1; letter-spacing: -4px; }
+      .hero { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #fff; }
+      .ck { width: 56px; height: 56px; border-radius: 50%; background: var(--green); color: #fff; font-size: 34px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+      .node { position: absolute; width: 130px; height: 130px; border-radius: 50%; background: #fff; box-shadow: 0 14px 34px rgba(60, 64, 67, 0.22); display: flex; align-items: center; justify-content: center; }
+      .node .tick { position: absolute; right: -6px; bottom: -6px; width: 48px; height: 48px; border-radius: 50%; background: var(--green); color: #fff; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; opacity: 0; }
+      .shot { position: absolute; border-radius: 30px; overflow: hidden; box-shadow: 0 18px 44px rgba(60, 64, 67, 0.3); background: #1f1f1f; border: 7px solid #1f1f1f; }
+      .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .shot-l { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 0; text-align: center; font-size: 24px; font-weight: 800; color: #fff; background: rgba(31, 31, 31, 0.75); }
+      .rbook { position: absolute; }
+      .rbook img { display: block; object-fit: cover; border-radius: 8px 16px 16px 8px; box-shadow: 0 18px 40px rgba(60, 64, 67, 0.35); }
+      .lbl { margin: 12px auto 0; width: fit-content; padding: 5px 20px; border-radius: 999px; color: #fff; font-size: 26px; font-weight: 800; }
+      .qb { position: absolute; width: 110px; height: 110px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 66px; font-weight: 800; color: #fff; box-shadow: 0 14px 34px rgba(60, 64, 67, 0.25); }
+      .yr { width: 150px; height: 150px; border-radius: 32px; background: #e8eaed; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #fff; position: relative; overflow: hidden; }
+      .yr-fill { position: absolute; inset: 0; transform-origin: 50% 100%; }
+      .yr span { position: relative; }
+      .gdot { width: 30px; height: 30px; border-radius: 50%; background: #e8eaed; }
+      .bubble { position: absolute; height: 92px; border-radius: 46px; display: flex; align-items: center; padding: 0 38px; font-size: 38px; font-weight: 700; white-space: nowrap; }
+      .blk { position: absolute; top: 0; width: 480px; height: 1080px; }
+      .kk { position: absolute; left: 60px; top: 50px; height: 70px; border-radius: 35px; padding: 0 30px; display: flex; align-items: center; gap: 14px; opacity: 0; }
+      .kk .dot { width: 18px; height: 18px; }
+      .kk .kick { font-size: 26px; color: var(--ink); }
+
+      /* captions */
+      #caps { position: absolute; left: 0; right: 0; top: 952px; height: 100px; }
+      .cap { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center; opacity: 0; }
+      .cap-in { background: #fff; border-radius: 30px; padding: 10px 30px 14px; font-weight: 800; font-size: 50px; letter-spacing: -0.5px; color: var(--ink); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); white-space: nowrap; }
+      .cap-in span { display: inline-block; margin: 0 7px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="brandstorylong" data-start="0" data-duration="201" data-fps="30" data-width="1920" data-height="1080">
+      <div id="bg">
+        <div class="grid-dots"></div>
+        <div class="blob b" id="blob1" style="left: -200px; top: -160px"></div>
+        <div class="blob r" id="blob2" style="left: 700px; top: 500px"></div>
+        <div class="blob y" id="blob3" style="left: -160px; top: 600px"></div>
+        <div class="blob g" id="blob4" style="left: 1400px; top: 380px"></div>
+      </div>
+
+      <!-- ===== real B-roll (School MKids) ===== -->
+      <div class="bv" id="bv1"><video id="bvid1" class="clip" muted playsinline src="broll/12_wide-classroom-writing.mp4" data-start="90.6" data-duration="3.9"></video><div class="bv-shade"></div></div>
+      <div class="bv" id="bv2"><video id="bvid2" class="clip" muted playsinline src="broll/13_wide-kids-on-tablets-smiling.mp4" data-start="94.4" data-duration="3.9"></video><div class="bv-shade"></div></div>
+      <div class="bv" id="bv3"><video id="bvid3" class="clip" muted playsinline src="broll/08_maths-book-with-tablets.mp4" data-start="98.2" data-duration="2.0"></video><div class="bv-shade"></div></div>
+      <div class="bv" id="bv4"><video id="bvid4" class="clip" muted playsinline src="broll/03_hero-tablets-on-KG-books.mp4" data-start="128.5" data-duration="3.5"></video><div class="bv-shade"></div></div>
+      <div class="bv" id="bv5"><video id="bvid5" class="clip" muted playsinline src="broll/10_smart-screen-girl-1.mp4" data-start="131.9" data-duration="4.0"></video><div class="bv-shade"></div></div>
+      <div class="bv" id="bv6"><video id="bvid6" class="clip" muted playsinline src="broll/05_closeup-spelling-camel.mp4" data-start="135.8" data-duration="3.5"></video><div class="bv-shade"></div></div>
+      <div class="bv" id="bv7"><video id="bvid7" class="clip" muted playsinline src="broll/01_tablet-alphabet-with-workbook.mp4" data-start="139.2" data-duration="2.5"></video><div class="bv-shade"></div></div>
+      <div class="bv" id="bv8"><video id="bvid8" class="clip" muted playsinline src="broll/02_girl-colouring-whale.mp4" data-start="154.9" data-duration="2.5"></video><div class="bv-shade"></div></div>
+      <div class="bv" id="bv9"><video id="bvid9" class="clip" muted playsinline src="broll/07_fruit-game-urdu-workbook.mp4" data-start="157.3" data-duration="3.5"></video><div class="bv-shade"></div></div>
+      <div class="bv" id="bv10"><video id="bvid10" class="clip" muted playsinline src="broll/11_smart-screen-which-is-big.mp4" data-start="160.7" data-duration="2.9"></video><div class="bv-shade"></div></div>
+
+      <div class="abs" id="card-shadow"></div>
+      <div class="abs" id="pip-ring"><div id="pip-ring-inner"></div></div>
+
+      <div id="video-wrap">
+        <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="197.33"></video>
+      </div>
+
+      <!-- story kickers (top left) -->
+      <div class="kk card" id="kk1"><span class="dot b"></span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="kick">Story 1 · Who we are</span></div>
+      <div class="kk card" id="kk2"><span class="dot b"></span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="kick">Story 2 · How MSchool was born</span></div>
+      <div class="kk card" id="kk3"><span class="dot b"></span><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="kick">Story 3 · Proof and mission</span></div>
+
+      <!-- ===== A. hook: who is behind MSchool Pakistan (full) ===== -->
+      <div class="layer" id="A">
+        <div class="abs card o0" id="a-search" style="left: 60px; top: 430px; width: 640px; height: 100px; border-radius: 50px; display: flex; align-items: center; gap: 20px; padding: 0 34px">
+          <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="19" cy="19" r="13" fill="none" stroke="#4285f4" stroke-width="5" /><path d="M29 29 L40 40" stroke="#4285f4" stroke-width="6" stroke-linecap="round" /></svg>
+          <div id="a-text" style="font-size: 34px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden"></div>
+        </div>
+        <div class="abs o0" id="a-q" style="left: 60px; top: 560px; display: flex; gap: 16px">
+          <div class="chip" style="height: 70px; font-size: 30px"><span class="dot b"></span>Who built it?</div>
+          <div class="chip" style="height: 70px; font-size: 30px"><span class="dot y"></span>Can I trust them?</div>
+        </div>
+      </div>
+
+      <!-- ===== B. just another software company? -> NO (full) ===== -->
+      <div class="layer" id="B">
+        <div class="abs card o0" id="b-card" style="left: 1400px; top: 330px; width: 460px; height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
+          <svg width="170" height="120" viewBox="0 0 170 120"><rect x="20" y="6" width="130" height="86" rx="10" fill="#e8f0fe" stroke="#4285f4" stroke-width="6" /><path d="M4 106 L166 106" stroke="#4285f4" stroke-width="10" stroke-linecap="round" /><g fill="#4285f4"><rect x="40" y="26" width="60" height="8" rx="4" /><rect x="40" y="44" width="90" height="8" rx="4" /><rect x="40" y="62" width="44" height="8" rx="4" /></g></svg>
+          <div style="font-size: 38px; font-weight: 800; color: var(--ink)">Just a software company?</div>
+        </div>
+        <svg class="abs" style="left: 1560px; top: 345px" width="150" height="150" viewBox="0 0 260 260"><path id="b-x1" d="M40 40 L220 220" stroke="#ea4335" stroke-width="26" stroke-linecap="round" opacity="0" /><path id="b-x2" d="M220 40 L40 220" stroke="#ea4335" stroke-width="26" stroke-linecap="round" opacity="0" /></svg>
+        <div class="tag o0" id="b-no" style="left: 1560px; top: 690px; background: var(--red); color: #fff; font-size: 44px">No.</div>
+      </div>
+
+      <!-- ===== C. a family, 26 years in education (card) ===== -->
+      <div class="layer" id="C">
+        <div class="abs o0" id="c-t" style="left: 90px; top: 150px"><div class="kick">Who we are</div><div class="ttl" style="margin-top: 10px">A <span class="cb">family</span> in education</div></div>
+        <div class="abs" style="left: 90px; top: 320px; display: flex; gap: 18px; align-items: flex-end">
+          <svg class="fm o0" width="120" height="150" viewBox="0 0 90 110"><circle cx="45" cy="30" r="22" fill="#4285f4" /><path d="M5 110 C 5 66 85 66 85 110 Z" fill="#4285f4" /></svg>
+          <svg class="fm o0" width="120" height="150" viewBox="0 0 90 110"><circle cx="45" cy="30" r="22" fill="#ea4335" /><path d="M5 110 C 5 66 85 66 85 110 Z" fill="#ea4335" /></svg>
+          <svg class="fm o0" width="96" height="120" viewBox="0 0 90 110"><circle cx="45" cy="40" r="17" fill="#e3a600" /><path d="M15 110 C 15 76 75 76 75 110 Z" fill="#e3a600" /></svg>
+          <svg class="fm o0" width="96" height="120" viewBox="0 0 90 110"><circle cx="45" cy="40" r="17" fill="#34a853" /><path d="M15 110 C 15 76 75 76 75 110 Z" fill="#34a853" /></svg>
+        </div>
+        <div class="abs card o0" id="c-yrs" style="left: 90px; top: 520px; width: 420px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <div style="font-size: 170px; font-weight: 800; color: var(--blue); line-height: 1; letter-spacing: -4px" id="c-n">0</div>
+          <div style="font-size: 36px; font-weight: 700; color: var(--ink2); letter-spacing: 4px">YEARS</div>
+        </div>
+        <div class="abs" style="left: 560px; top: 560px; display: flex; flex-direction: column; gap: 26px">
+          <div class="chip o0" id="c-e1"><span class="dot g"></span>Education</div>
+          <div class="chip o0" id="c-e2"><span class="dot y"></span>Private schooling</div>
+        </div>
+      </div>
+
+      <!-- ===== D. Alhamdulillah: Allah connected us to education (full) ===== -->
+      <div class="layer" id="D">
+        <div class="abs o0" id="d-p1" style="left: 60px; top: 400px"><div class="pill"><span class="dot g"></span><span>Alhamdulillah</span></div></div>
+        <div class="abs o0" id="d-p2" style="left: 60px; top: 520px"><div class="pill" style="background: var(--blue); color: #fff"><span>Connected to education</span></div></div>
+        <svg class="abs o0" id="d-book" style="left: 1500px; top: 380px" width="300" height="230" viewBox="0 0 300 230"><path d="M150 40 C 110 10 50 10 14 26 L14 206 C 50 190 110 190 150 220 Z" fill="#e8f0fe" stroke="#4285f4" stroke-width="8" stroke-linejoin="round" /><path d="M150 40 C 190 10 250 10 286 26 L286 206 C 250 190 190 190 150 220 Z" fill="#e6f4ea" stroke="#34a853" stroke-width="8" stroke-linejoin="round" /></svg>
+      </div>
+
+      <!-- ===== E. 2000: first campus, small start -> own campuses (pip) ===== -->
+      <div class="layer" id="E">
+        <div class="abs o0" id="e-t" style="left: 90px; top: 150px"><div class="kick">Where it started</div><div class="ttl" style="margin-top: 10px">Our first <span class="cr">campus</span></div></div>
+        <div class="abs card o0" id="e-yr" style="left: 90px; top: 320px; width: 400px; height: 200px; display: flex; align-items: center; justify-content: center"><div class="big cb" id="e-n" style="font-size: 140px">1990</div></div>
+        <svg class="abs" style="left: 80px; top: 540px" width="1240" height="380" viewBox="0 0 1240 380"><path d="M20 360 L1220 360" stroke="#dadce0" stroke-width="8" stroke-linecap="round" /><path id="e-line" d="M80 330 C 380 320 640 240 860 150 S 1120 50 1200 40" fill="none" stroke="#34a853" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 24" opacity="0" /></svg>
+        <div class="abs o0" id="eb0" style="left: 110px; top: 790px"><svg width="110" height="110" viewBox="0 0 300 300"><path d="M20 120 L150 20 L280 120 Z" fill="#4285f4" /><rect x="40" y="120" width="220" height="180" rx="12" fill="#e8f0fe" /><rect x="125" y="210" width="50" height="90" rx="6" fill="#4285f4" /></svg></div>
+        <div class="tag o0" id="e-small" style="left: 250px; top: 820px">A very <span class="cy">small</span> start</div>
+        <div class="abs o0 eb" style="left: 660px; top: 720px"><svg width="120" height="180" viewBox="0 0 190 240"><rect x="10" y="20" width="170" height="220" rx="14" fill="#fce8e6" /><rect x="10" y="10" width="170" height="30" rx="10" fill="#ea4335" /><g fill="#ea4335"><rect x="35" y="60" width="34" height="34" rx="5" /><rect x="121" y="60" width="34" height="34" rx="5" /><rect x="35" y="110" width="34" height="34" rx="5" /><rect x="121" y="110" width="34" height="34" rx="5" /></g><rect x="73" y="170" width="44" height="70" rx="6" fill="#ea4335" /></svg></div>
+        <div class="abs o0 eb" style="left: 880px; top: 640px"><svg width="130" height="260" viewBox="0 0 200 300"><rect x="10" y="20" width="180" height="280" rx="14" fill="#fef7e0" /><rect x="10" y="10" width="180" height="30" rx="10" fill="#fbbc05" /><g fill="#e3a600"><rect x="35" y="60" width="36" height="36" rx="5" /><rect x="129" y="60" width="36" height="36" rx="5" /><rect x="35" y="112" width="36" height="36" rx="5" /><rect x="129" y="112" width="36" height="36" rx="5" /><rect x="35" y="164" width="36" height="36" rx="5" /><rect x="129" y="164" width="36" height="36" rx="5" /></g><rect x="78" y="220" width="44" height="80" rx="6" fill="#e3a600" /></svg></div>
+        <div class="abs o0 eb" style="left: 1100px; top: 560px"><svg width="140" height="340" viewBox="0 0 200 360"><rect x="10" y="20" width="180" height="340" rx="14" fill="#e6f4ea" /><rect x="10" y="10" width="180" height="30" rx="10" fill="#34a853" /><g fill="#34a853"><rect x="35" y="60" width="36" height="36" rx="5" /><rect x="129" y="60" width="36" height="36" rx="5" /><rect x="35" y="112" width="36" height="36" rx="5" /><rect x="129" y="112" width="36" height="36" rx="5" /><rect x="35" y="164" width="36" height="36" rx="5" /><rect x="129" y="164" width="36" height="36" rx="5" /><rect x="35" y="216" width="36" height="36" rx="5" /><rect x="129" y="216" width="36" height="36" rx="5" /></g><rect x="78" y="280" width="44" height="80" rx="6" fill="#34a853" /></svg></div>
+        <div class="tag o0" id="e-own" style="left: 1320px; top: 620px; background: var(--green); color: #fff">Our own campuses</div>
+      </div>
+
+      <!-- ===== F. we understand school owners = we are school owners (card) ===== -->
+      <div class="layer" id="F">
+        <div class="abs o0" id="f-t" style="left: 90px; top: 150px"><div class="kick">That's why</div><div class="ttl" style="margin-top: 10px">We understand <span class="cb">school owners</span></div></div>
+        <div class="abs card o0" id="f-a" style="left: 90px; top: 380px; width: 400px; height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+          <svg width="150" height="150" viewBox="0 0 90 100"><circle cx="45" cy="30" r="22" fill="#4285f4" /><path d="M5 100 C 5 62 85 62 85 100 Z" fill="#4285f4" /></svg>
+          <div style="font-size: 38px; font-weight: 800">School owner</div>
+        </div>
+        <div class="abs o0" id="f-eq" style="left: 515px; top: 500px; font-size: 110px; font-weight: 800; color: var(--green)">=</div>
+        <div class="abs card o0" id="f-b" style="left: 620px; top: 380px; width: 400px; height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+          <svg width="150" height="150" viewBox="0 0 300 300"><path d="M20 120 L150 20 L280 120 Z" fill="#34a853" /><rect x="40" y="120" width="220" height="180" rx="12" fill="#e6f4ea" /><rect x="125" y="210" width="50" height="90" rx="6" fill="#34a853" /></svg>
+          <div style="font-size: 38px; font-weight: 800">Us, since <span class="cg">2000</span></div>
+        </div>
+      </div>
+
+      <!-- ===== H. so how did the journey begin? (full) ===== -->
+      <div class="layer" id="H">
+        <div class="abs o0" id="h-p" style="left: 60px; top: 420px"><div class="pill"><span class="dot r"></span><span>How did <span class="cb">MSchool</span> begin?</span></div></div>
+        <div class="qb o0 hq" style="left: 1500px; top: 300px; background: var(--blue)">?</div>
+        <div class="qb o0 hq" style="left: 1680px; top: 470px; background: var(--red)">?</div>
+        <div class="qb o0 hq" style="left: 1470px; top: 620px; background: var(--yellow)">?</div>
+      </div>
+
+      <!-- ===== I. morning school, evening software (pip) ===== -->
+      <div class="layer" id="I">
+        <div class="abs o0" id="i-t" style="left: 90px; top: 150px"><div class="kick">How MSchool was born</div><div class="ttl" style="margin-top: 10px">Two jobs, <span class="cr">one</span> school</div></div>
+        <div class="abs card o0" id="i-sun" style="left: 90px; top: 320px; width: 520px; height: 400px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #fffbea">
+          <svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="40" fill="#fbbc05" /><g stroke="#fbbc05" stroke-width="10" stroke-linecap="round"><path d="M85 12 L85 30" /><path d="M85 140 L85 158" /><path d="M12 85 L30 85" /><path d="M140 85 L158 85" /><path d="M33 33 L46 46" /><path d="M124 124 L137 137" /><path d="M137 33 L124 46" /><path d="M46 124 L33 137" /></g></svg>
+          <div style="font-size: 40px; font-weight: 800">Morning: <span class="cy">run the school</span></div>
+        </div>
+        <div class="abs card o0" id="i-moon" style="left: 650px; top: 320px; width: 640px; height: 400px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 40px; gap: 16px; background: #1f2a44">
+          <svg width="130" height="130" viewBox="0 0 150 150"><path d="M100 18 A 62 62 0 1 0 132 104 A 50 50 0 1 1 100 18 Z" fill="#fbbc05" /></svg>
+          <div style="font-size: 40px; font-weight: 800; color: #fff">Evening: <span style="color: #8ab4f8">build software</span></div>
+          <div class="abs" style="left: 60px; right: 60px; bottom: 30px; height: 70px; border-radius: 16px; background: #121a2c; padding: 14px 24px; font-family: monospace; font-size: 32px; color: #81c995; white-space: nowrap; overflow: hidden" id="i-code"></div>
+        </div>
+        <div class="tag o0" id="i-corner" style="left: 650px; top: 760px">In a corner of the <span class="cb">same school</span></div>
+      </div>
+
+      <!-- ===== J. 4 full years, non-stop (card) ===== -->
+      <div class="layer" id="J">
+        <div class="abs o0" id="j-t" style="left: 90px; top: 150px"><div class="kick">Building it</div><div class="ttl" style="margin-top: 10px">For a full <span class="cb">4 years</span></div></div>
+        <div class="row" style="left: 90px; top: 360px; gap: 26px">
+          <div class="yr o0 jy"><div class="yr-fill b"></div><span>Year 1</span></div>
+          <div class="yr o0 jy"><div class="yr-fill r"></div><span>Year 2</span></div>
+          <div class="yr o0 jy"><div class="yr-fill y"></div><span>Year 3</span></div>
+          <div class="yr o0 jy"><div class="yr-fill g"></div><span>Year 4</span></div>
+        </div>
+        <div class="abs card o0" id="j-bar" style="left: 90px; top: 590px; width: 680px; height: 120px; display: flex; align-items: center; padding: 0 34px; gap: 24px">
+          <div style="flex: 1; height: 26px; border-radius: 13px; background: #e8eaed; overflow: hidden"><div id="j-fill" style="width: 100%; height: 100%; background: linear-gradient(90deg, #4285f4, #34a853); transform-origin: left center; transform: scaleX(0)"></div></div>
+          <div style="font-size: 34px; font-weight: 800" class="cg">Non-stop</div>
+        </div>
+      </div>
+
+      <!-- ===== K. 2023: our own campus on an offline system (full) ===== -->
+      <div class="layer" id="K">
+        <div class="abs o0" id="k-yr" style="left: 60px; top: 360px"><div class="pill" style="height: 110px; font-size: 64px; font-weight: 800"><span class="cb">2023</span></div></div>
+        <div class="abs card o0" id="k-off" style="left: 1430px; top: 340px; width: 420px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+          <svg width="130" height="130" viewBox="0 0 130 130"><g fill="#e8eaed" stroke="#5f6368" stroke-width="5"><rect x="15" y="12" width="100" height="30" rx="8" /><rect x="15" y="50" width="100" height="30" rx="8" /><rect x="15" y="88" width="100" height="30" rx="8" /></g><g fill="#5f6368"><circle cx="34" cy="27" r="6" /><circle cx="34" cy="65" r="6" /><circle cx="34" cy="103" r="6" /></g></svg>
+          <div style="font-size: 36px; font-weight: 800">Offline system</div>
+          <div class="abs" style="right: 28px; top: 26px; display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; color: var(--ink2)"><span class="dot" style="background: #9aa0a6; width: 18px; height: 18px"></span>offline</div>
+        </div>
+      </div>
+
+      <!-- ===== L. own network: 5 offices connected, stable (pip) ===== -->
+      <div class="layer" id="L">
+        <div class="abs o0" id="l-t" style="left: 90px; top: 150px"><div class="kick">Step 1</div><div class="ttl" style="margin-top: 10px">We built our own <span class="cb">network</span></div></div>
+        <svg class="abs" style="left: 0; top: 0" width="1920" height="1080" viewBox="0 0 1920 1080">
+          <g stroke="#dadce0" stroke-width="10" stroke-linecap="round" fill="none">
+            <path class="llk" d="M680 620 L300 420" opacity="0" /><path class="llk" d="M680 620 L250 740" opacity="0" /><path class="llk" d="M680 620 L520 870" opacity="0" /><path class="llk" d="M680 620 L960 860" opacity="0" /><path class="llk" d="M680 620 L1120 560" opacity="0" />
+          </g>
+        </svg>
+        <div class="node o0" id="l-hub" style="left: 600px; top: 540px; width: 160px; height: 160px"><svg width="90" height="90" viewBox="0 0 130 130"><g fill="#e8f0fe" stroke="#4285f4" stroke-width="6"><rect x="15" y="12" width="100" height="30" rx="8" /><rect x="15" y="50" width="100" height="30" rx="8" /><rect x="15" y="88" width="100" height="30" rx="8" /></g></svg></div>
+        <div class="node o0 lo" style="left: 235px; top: 355px"><b style="font-size: 56px" class="cb">1</b><div class="tick">✓</div></div>
+        <div class="node o0 lo" style="left: 185px; top: 675px"><b style="font-size: 56px" class="cr">2</b><div class="tick">✓</div></div>
+        <div class="node o0 lo" style="left: 455px; top: 790px"><b style="font-size: 56px" class="cy">3</b><div class="tick">✓</div></div>
+        <div class="node o0 lo" style="left: 895px; top: 780px"><b style="font-size: 56px" class="cg">4</b><div class="tick">✓</div></div>
+        <div class="node o0 lo" style="left: 1055px; top: 495px"><b style="font-size: 56px" class="cb">5</b><div class="tick">✓</div></div>
+        <div class="tag o0" id="l-off" style="left: 1250px; top: 600px">5 offices connected</div>
+        <div class="tag o0" id="l-st" style="left: 1250px; top: 690px; background: var(--green); color: #fff">Communication: stable</div>
+        <div class="abs o0" id="l-idea" style="left: 1260px; top: 790px; display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 800"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="26" r="18" fill="#fbbc05" /><rect x="24" y="44" width="16" height="12" rx="3" fill="#5f6368" /></svg>Then, an idea…</div>
+      </div>
+
+      <!-- ===== M. offline -> online switch (card) ===== -->
+      <div class="layer" id="M">
+        <div class="abs o0" id="m-t" style="left: 90px; top: 150px"><div class="kick">The idea</div><div class="ttl" style="margin-top: 10px">Why not go <span class="cg">online</span>?</div></div>
+        <div class="abs card o0" id="m-card" style="left: 90px; top: 400px; width: 960px; height: 280px; display: flex; align-items: center; justify-content: space-between; padding: 0 60px">
+          <div style="font-size: 54px; font-weight: 800; color: #9aa0a6" id="m-off">Offline</div>
+          <div id="m-sw" style="position: relative; width: 240px; height: 120px; border-radius: 60px; background: #dadce0"><div id="m-knob" style="position: absolute; left: 10px; top: 10px; width: 100px; height: 100px; border-radius: 50%; background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25)"></div></div>
+          <div style="font-size: 54px; font-weight: 800; color: #9aa0a6" id="m-on">Online</div>
+        </div>
+      </div>
+
+      <!-- ===== N. D Attendance system (card) ===== -->
+      <div class="layer" id="N">
+        <div class="abs o0" id="n-t" style="left: 90px; top: 120px"><div class="kick">The first system</div><div class="ttl" style="margin-top: 10px">The <span class="cb">D Attendance</span> system</div></div>
+        <div class="shot o0" id="n-ph" style="left: 90px; top: 290px; width: 300px; height: 600px"><img src="img/mschool-app-attendance.png" /><div class="shot-l">Attendance app</div></div>
+        <div class="abs card o0" id="n-list" style="left: 440px; top: 320px; width: 640px; padding: 26px 30px">
+          <div class="nr o0" style="display: flex; align-items: center; justify-content: space-between; height: 92px; padding: 0 26px; margin-bottom: 14px; border-radius: 24px; background: #f1f3f4; font-size: 36px; font-weight: 700">Class Nursery<span class="ck">✓</span></div>
+          <div class="nr o0" style="display: flex; align-items: center; justify-content: space-between; height: 92px; padding: 0 26px; margin-bottom: 14px; border-radius: 24px; background: #f1f3f4; font-size: 36px; font-weight: 700">Class KG1<span class="ck">✓</span></div>
+          <div class="nr o0" style="display: flex; align-items: center; justify-content: space-between; height: 92px; padding: 0 26px; margin-bottom: 14px; border-radius: 24px; background: #f1f3f4; font-size: 36px; font-weight: 700">Teachers<span class="ck">✓</span></div>
+          <div class="nr o0" style="display: flex; align-items: center; justify-content: space-between; height: 92px; padding: 0 26px; border-radius: 24px; background: #e6f4ea; font-size: 36px; font-weight: 800; color: var(--green)">Attendance: digital<span class="ck">✓</span></div>
+        </div>
+      </div>
+
+      <!-- ===== O. B-roll: our campuses + partner schools (pip over real footage) ===== -->
+      <div class="layer" id="O">
+        <div class="abs o0" id="o-t" style="left: 70px; top: 600px"><div class="kick" style="color: #fff">Tested for real</div><div class="ttl" style="margin-top: 10px; color: #fff; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45)">Used in our own campuses</div></div>
+        <div class="tag o0" id="o-p" style="left: 70px; top: 810px; background: var(--green); color: #fff">+ our partner schools</div>
+      </div>
+
+      <!-- ===== Q. owners AND builders, tested 4 years (card) ===== -->
+      <div class="layer" id="Q">
+        <div class="abs o0" id="q-t" style="left: 90px; top: 120px"><div class="kick">Why it's different</div><div class="ttl" style="margin-top: 10px">Most software is<br /><span class="cr">never tested</span> this long</div></div>
+        <div class="tag o0" id="q-few" style="left: 90px; top: 420px; background: #fce8e6; color: var(--red)">✗ Most software: tested only briefly</div>
+        <div class="abs" style="left: 90px; top: 380px; width: 1000px; height: 300px; perspective: 1400px">
+          <div class="abs card o0" id="q-o" style="left: 0; top: 0; width: 480px; height: 270px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px">
+            <svg width="100" height="100" viewBox="0 0 300 300"><path d="M20 120 L150 20 L280 120 Z" fill="#4285f4" /><rect x="40" y="120" width="220" height="180" rx="12" fill="#e8f0fe" /><rect x="125" y="210" width="50" height="90" rx="6" fill="#4285f4" /></svg>
+            <div style="font-size: 42px; font-weight: 800">We were the <span class="cb">owners</span></div>
+          </div>
+          <div class="abs card o0" id="q-b" style="left: 510px; top: 0; width: 480px; height: 270px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px">
+            <svg width="100" height="100" viewBox="0 0 110 110"><path d="M20 30 L4 55 L20 80 M90 30 L106 55 L90 80 M64 16 L46 94" fill="none" stroke="#ea4335" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <div style="font-size: 42px; font-weight: 800">…and the <span class="cr">builders</span></div>
+          </div>
+        </div>
+        <div class="abs card o0" id="q-ts" style="left: 90px; top: 700px; width: 990px; height: 140px; display: flex; align-items: center; gap: 26px; padding: 0 40px">
+          <div class="ck" style="width: 80px; height: 80px; font-size: 46px">✓</div>
+          <div style="font-size: 44px; font-weight: 800"><span class="cg" id="q-n">0</span> years tested in <span class="cb">our own campuses</span></div>
+        </div>
+      </div>
+
+      <!-- ===== R. today, finally (full) ===== -->
+      <div class="layer" id="R">
+        <div class="abs o0" id="r-p" style="left: 60px; top: 400px"><div class="pill"><span class="dot g"></span><span>And today, <span class="cg">finally</span>…</span></div></div>
+      </div>
+
+      <!-- ===== S. open for small schools with a vision (pip over real footage) ===== -->
+      <div class="layer" id="S">
+        <div class="abs o0" id="s-t" style="left: 70px; top: 540px"><div class="kick" style="color: #fff">Now open</div><div class="ttl" style="margin-top: 10px; color: #fff; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45)">For <span style="color: #fde293">small schools</span></div></div>
+        <div class="tag o0" id="s-v" style="left: 70px; top: 750px; background: var(--blue); color: #fff">Whose owner has a vision</div>
+        <div class="tag o0" id="s-o" style="left: 70px; top: 840px; background: var(--green); color: #fff">To stand out from the rest</div>
+      </div>
+
+      <!-- ===== T. every school owner's one wish (full) ===== -->
+      <div class="layer" id="T">
+        <div class="abs o0" id="t-p" style="left: 60px; top: 390px"><div class="pill"><span class="dot b"></span><span>Every school owner's <span class="cr">one wish</span></span></div></div>
+        <div class="abs o0" id="t-g" style="left: 60px; top: 510px"><div class="pill" style="background: var(--green); color: #fff"><svg width="46" height="46" viewBox="0 0 54 54"><path d="M6 44 L22 28 L32 36 L48 12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d="M34 10 L48 10 L48 24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /></svg><span>Grow my school</span></div></div>
+      </div>
+
+      <!-- ===== U. from day one, 4 years: our schools + partners grew (card) ===== -->
+      <div class="layer" id="U">
+        <div class="abs o0" id="u-t" style="left: 90px; top: 150px"><div class="kick">Proof</div><div class="ttl" style="margin-top: 10px">From <span class="cb">day one</span>: grow schools</div></div>
+        <div class="abs card o0" id="u-yrs" style="left: 90px; top: 330px; width: 340px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <div style="font-size: 170px; font-weight: 800; color: var(--blue); line-height: 1" id="u-n">0</div>
+          <div style="font-size: 36px; font-weight: 700; color: var(--ink2); letter-spacing: 4px">YEARS</div>
+        </div>
+        <svg class="abs" style="left: 470px; top: 330px" width="620" height="380" viewBox="0 0 620 380"><path d="M10 370 L610 370" stroke="#dadce0" stroke-width="8" stroke-linecap="round" /><path id="u-line" d="M40 300 C 200 290 300 200 400 130 S 540 40 600 30" fill="none" stroke="#34a853" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 22" opacity="0" /></svg>
+        <div class="abs o0 ub" style="left: 500px; top: 570px"><svg width="100" height="130" viewBox="0 0 300 350"><path d="M20 140 L150 40 L280 140 Z" fill="#4285f4" /><rect x="40" y="140" width="220" height="210" rx="12" fill="#e8f0fe" /><rect x="125" y="250" width="50" height="100" rx="6" fill="#4285f4" /></svg></div>
+        <div class="abs o0 ub" style="left: 650px; top: 520px"><svg width="110" height="180" viewBox="0 0 190 240"><rect x="10" y="20" width="170" height="220" rx="14" fill="#fce8e6" /><rect x="10" y="10" width="170" height="30" rx="10" fill="#ea4335" /><rect x="73" y="170" width="44" height="70" rx="6" fill="#ea4335" /></svg></div>
+        <div class="abs o0 ub" style="left: 800px; top: 460px"><svg width="110" height="240" viewBox="0 0 200 300"><rect x="10" y="20" width="180" height="280" rx="14" fill="#fef7e0" /><rect x="10" y="10" width="180" height="30" rx="10" fill="#fbbc05" /><rect x="78" y="220" width="44" height="80" rx="6" fill="#e3a600" /></svg></div>
+        <div class="abs o0 ub" style="left: 950px; top: 400px"><svg width="110" height="300" viewBox="0 0 200 360"><rect x="10" y="20" width="180" height="340" rx="14" fill="#e6f4ea" /><rect x="10" y="10" width="180" height="30" rx="10" fill="#34a853" /><rect x="78" y="280" width="44" height="80" rx="6" fill="#34a853" /></svg></div>
+        <div class="tag o0" id="u-tag" style="left: 90px; top: 760px; background: var(--green); color: #fff">Our schools + our partners</div>
+      </div>
+
+      <!-- ===== V. admissions, name, work: stand out in society (pip over real footage) ===== -->
+      <div class="layer" id="V">
+        <div class="abs" style="left: 70px; top: 420px; display: flex; flex-direction: column; gap: 22px">
+          <div class="chip o0" id="v1"><span class="dot b"></span>More admissions</div>
+          <div class="chip o0" id="v2"><span class="dot r"></span>A known name</div>
+          <div class="chip o0" id="v3"><span class="dot y"></span>Work that shows</div>
+        </div>
+        <div class="tag o0" id="v-s" style="left: 70px; top: 750px; background: var(--green); color: #fff; font-size: 40px">Standing out in society</div>
+      </div>
+
+      <!-- ===== W. today digital, close like family (pip) ===== -->
+      <div class="layer" id="W">
+        <div class="abs o0" id="w-t" style="left: 90px; top: 150px"><div class="kick">Today</div><div class="ttl" style="margin-top: 10px">They're all <span class="cb">digital</span></div></div>
+        <svg class="abs" style="left: 0; top: 0" width="1920" height="1080" viewBox="0 0 1920 1080">
+          <g stroke="#dadce0" stroke-width="10" stroke-linecap="round" fill="none">
+            <path class="wlk" d="M680 610 L330 410" opacity="0" /><path class="wlk" d="M680 610 L240 720" opacity="0" /><path class="wlk" d="M680 610 L500 870" opacity="0" /><path class="wlk" d="M680 610 L900 860" opacity="0" /><path class="wlk" d="M680 610 L1080 480" opacity="0" /><path class="wlk" d="M680 610 L1130 760" opacity="0" />
+          </g>
+        </svg>
+        <div class="node o0 wn" style="left: 265px; top: 345px"><svg width="70" height="70" viewBox="0 0 300 300"><path d="M20 120 L150 20 L280 120 Z" fill="#4285f4" /><rect x="40" y="120" width="220" height="180" rx="12" fill="#e8f0fe" /></svg><div class="tick">✓</div></div>
+        <div class="node o0 wn" style="left: 175px; top: 655px"><svg width="70" height="70" viewBox="0 0 300 300"><path d="M20 120 L150 20 L280 120 Z" fill="#ea4335" /><rect x="40" y="120" width="220" height="180" rx="12" fill="#fce8e6" /></svg><div class="tick">✓</div></div>
+        <div class="node o0 wn" style="left: 435px; top: 790px"><svg width="70" height="70" viewBox="0 0 300 300"><path d="M20 120 L150 20 L280 120 Z" fill="#fbbc05" /><rect x="40" y="120" width="220" height="180" rx="12" fill="#fef7e0" /></svg><div class="tick">✓</div></div>
+        <div class="node o0 wn" style="left: 835px; top: 790px"><svg width="70" height="70" viewBox="0 0 300 300"><path d="M20 120 L150 20 L280 120 Z" fill="#34a853" /><rect x="40" y="120" width="220" height="180" rx="12" fill="#e6f4ea" /></svg><div class="tick">✓</div></div>
+        <div class="node o0 wn" style="left: 1015px; top: 415px"><svg width="70" height="70" viewBox="0 0 300 300"><path d="M20 120 L150 20 L280 120 Z" fill="#4285f4" /><rect x="40" y="120" width="220" height="180" rx="12" fill="#e8f0fe" /></svg><div class="tick">✓</div></div>
+        <div class="node o0 wn" style="left: 1065px; top: 695px"><svg width="70" height="70" viewBox="0 0 300 300"><path d="M20 120 L150 20 L280 120 Z" fill="#ea4335" /><rect x="40" y="120" width="220" height="180" rx="12" fill="#fce8e6" /></svg><div class="tick">✓</div></div>
+        <div class="abs o0" id="w-hub" style="left: 570px; top: 500px; width: 220px; height: 220px; border-radius: 50%; background: #fff; box-shadow: 0 18px 44px rgba(60, 64, 67, 0.28); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px">
+          <div style="display: flex; gap: 8px"><span class="dot b" style="width: 20px; height: 20px"></span><span class="dot r" style="width: 20px; height: 20px"></span><span class="dot y" style="width: 20px; height: 20px"></span><span class="dot g" style="width: 20px; height: 20px"></span></div>
+          <div style="font-size: 40px; font-weight: 800">MSchool</div>
+        </div>
+        <div class="tag o0" id="w-fam" style="left: 1300px; top: 640px; background: var(--green); color: #fff; font-size: 40px">Close like family</div>
+      </div>
+
+      <!-- ===== X. mission 2028: 100 school owners (card) ===== -->
+      <div class="layer" id="X">
+        <div class="abs o0" id="x-t" style="left: 90px; top: 130px"><div class="kick">Our mission</div><div class="ttl" style="margin-top: 10px">By <span class="cb">2028</span></div></div>
+        <div class="abs card o0" id="x-cnt" style="left: 90px; top: 300px; width: 380px; height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <div style="font-size: 170px; font-weight: 800; color: var(--green); line-height: 1; letter-spacing: -4px" id="x-n">0</div>
+          <div style="font-size: 30px; font-weight: 700; color: var(--ink2); letter-spacing: 4px">SCHOOL OWNERS</div>
+        </div>
+        <div class="abs card o0" id="x-grid" style="left: 500px; top: 300px; width: 580px; height: 320px; padding: 26px; display: grid; grid-template-columns: repeat(10, 30px); grid-auto-rows: 30px; gap: 0 20px; align-content: center; justify-content: center"></div>
+        <div class="tag o0" id="x-tag" style="left: 90px; top: 660px; background: var(--blue); color: #fff">Partnership program</div>
+        <div class="abs" style="left: 90px; top: 770px; display: flex; gap: 16px">
+          <div class="chip o0 xc" style="height: 70px; font-size: 30px"><span class="dot b"></span>School management</div>
+          <div class="chip o0 xc" style="height: 70px; font-size: 30px"><span class="dot r"></span>Parent app</div>
+          <div class="chip o0 xc" style="height: 70px; font-size: 30px"><span class="dot g"></span>KG book apps</div>
+        </div>
+      </div>
+
+      <!-- ===== Y. the MSchool ecosystem is open: real books + apps (pip) ===== -->
+      <div class="layer" id="Y">
+        <div class="abs o0" id="y-t" style="left: 90px; top: 130px"><div class="kick">Open for you</div><div class="ttl" style="margin-top: 10px">The <span class="cb">MSchool</span> <span class="cg">ecosystem</span></div></div>
+        <div class="shot o0 ys" style="left: 90px; top: 300px; width: 230px; height: 450px"><img src="img/mschool-app-attendance.png" /><div class="shot-l">MSchool</div></div>
+        <div class="rbook o0 ys" style="left: 360px; top: 340px"><img src="img/cover-english-A-nursery.png" style="width: 190px; height: 275px" /><div class="lbl" style="background: var(--blue)">Nursery</div></div>
+        <div class="rbook o0 ys" style="left: 570px; top: 310px"><img src="img/cover-english-B-kg1.png" style="width: 190px; height: 275px" /><div class="lbl" style="background: var(--red)">KG1</div></div>
+        <div class="rbook o0 ys" style="left: 780px; top: 340px"><img src="img/cover-english-C-kg2.png" style="width: 190px; height: 275px" /><div class="lbl" style="background: #e3a600">KG2</div></div>
+        <div class="shot o0 ys" style="left: 1010px; top: 300px; width: 220px; height: 450px"><img src="img/mstudent-parent-app-switch-profile.png" /><div class="shot-l">Parent app</div></div>
+        <div class="shot o0 ys" style="left: 1280px; top: 560px; width: 520px; height: 330px"><img src="img/mkids-app-counting-game.png" /><div class="shot-l">MKids book apps</div></div>
+        <div class="abs o0" id="y-open" style="left: 360px; top: 790px"><div class="pill" style="background: var(--green); color: #fff"><span>Now open for you</span></div></div>
+      </div>
+
+      <!-- ===== Z. CTA: WhatsApp with the number (card) ===== -->
+      <div class="layer" id="Z">
+        <div class="abs o0" id="z-t" style="left: 90px; top: 110px"><div class="kick">Let's talk</div><div class="ttl" style="margin-top: 10px">Reach us on <span style="color: #1ea952">WhatsApp</span></div></div>
+        <div class="abs o0" id="z-card" style="left: 90px; top: 280px; width: 1030px; height: 230px; border-radius: 44px; background: var(--wa); box-shadow: 0 24px 60px rgba(37, 211, 102, 0.35); display: flex; align-items: center; gap: 34px; padding: 0 50px">
+          <svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#fff" /><path d="M42 34 C 36 34 32 40 33 47 C 36 66 54 84 73 87 C 80 88 86 84 86 78 L86 72 L74 66 L68 73 C 60 69 51 60 47 52 L54 46 L48 34 Z" fill="#25d366" /></svg>
+          <div style="color: #fff">
+            <div style="font-size: 34px; font-weight: 700; opacity: 0.92">Message us directly</div>
+            <div style="font-size: 84px; font-weight: 800; letter-spacing: 1px; line-height: 1.05">+92 304 2130 798</div>
+          </div>
+        </div>
+        <div class="tag o0" id="z-desc" style="left: 90px; top: 540px">Number also in the <span class="cb">description</span> ↓</div>
+        <div class="bubble o0" id="z-b1" style="left: 90px; top: 650px; background: #fff; color: var(--ink); border-radius: 46px 46px 46px 12px; box-shadow: 0 12px 30px rgba(60, 64, 67, 0.2)">Let's meet and discuss 👋</div>
+        <div class="bubble o0" id="z-b2" style="left: 470px; top: 770px; background: #dcf8c6; color: var(--ink); border-radius: 46px 46px 12px 46px; box-shadow: 0 12px 30px rgba(60, 64, 67, 0.2)"><span>We grew ours. Now <span class="cg">yours</span>.</span></div>
+      </div>
+
+      <!-- ===== G. hero: we ARE school owners ===== -->
+      <div class="layer" id="G" style="opacity: 1; clip-path: circle(0px at 960px 540px)">
+        <div class="hero">
+          <div style="display: flex; gap: 22px"><span class="dot b gd" style="width: 40px; height: 40px"></span><span class="dot r gd" style="width: 40px; height: 40px"></span><span class="dot y gd" style="width: 40px; height: 40px"></span><span class="dot g gd" style="width: 40px; height: 40px"></span></div>
+          <div class="kick" id="g-k" style="margin-top: 50px">Because we ourselves</div>
+          <div class="big" id="g-b" style="margin-top: 26px; color: var(--ink)">are <span class="cb">school</span> <span class="cg">owners</span></div>
+          <svg width="900" height="60" viewBox="0 0 900 60"><path id="g-line" d="M20 40 Q 450 0 880 40" fill="none" stroke="#fbbc05" stroke-width="14" stroke-linecap="round" opacity="0" /></svg>
+        </div>
+      </div>
+
+      <!-- ===== P. hero: D Attendance -> MSchool Pakistan ===== -->
+      <div class="layer" id="P" style="opacity: 1; clip-path: circle(0px at 960px 540px)">
+        <div class="hero">
+          <div class="kick" id="p-k">The amazing part</div>
+          <div class="pill o0" id="p-old" style="margin-top: 50px; height: 120px; font-size: 64px; background: #f1f3f4; color: var(--ink2)">D Attendance</div>
+          <svg class="o0" id="p-arr" width="80" height="110" viewBox="0 0 80 110" style="margin-top: 20px"><path d="M40 6 L40 90 M12 64 L40 96 L68 64" fill="none" stroke="#4285f4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <div class="o0" id="p-new" style="margin-top: 20px; display: flex; align-items: center; gap: 30px">
+            <div style="display: flex; gap: 14px"><span class="dot b" style="width: 34px; height: 34px"></span><span class="dot r" style="width: 34px; height: 34px"></span><span class="dot y" style="width: 34px; height: 34px"></span><span class="dot g" style="width: 34px; height: 34px"></span></div>
+            <div class="big" style="font-size: 130px">MSchool <span class="cb">Pakistan</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- colour-block wipe between stories -->
+      <div class="abs" id="wipe" style="left: 0; top: 0; width: 1920px; height: 1080px">
+        <div class="blk b" style="left: 0"></div><div class="blk r" style="left: 480px"></div><div class="blk y" style="left: 960px"></div><div class="blk g" style="left: 1440px"></div>
+      </div>
+
+      <!-- ===== OUT. outro with the number ===== -->
+      <div class="layer" id="OUT" style="opacity: 1; clip-path: circle(0px at 960px 540px)">
+        <div class="hero">
+          <div style="display: flex; gap: 22px"><span class="dot b od" style="width: 40px; height: 40px"></span><span class="dot r od" style="width: 40px; height: 40px"></span><span class="dot y od" style="width: 40px; height: 40px"></span><span class="dot g od" style="width: 40px; height: 40px"></span></div>
+          <div class="kick" style="margin-top: 44px" id="out-k">MSchool Pakistan</div>
+          <div class="big" style="margin-top: 20px; font-size: 120px" id="out-b">Let's grow <span class="cg">your</span> <span class="cb">school</span></div>
+          <div class="pill" id="out-cta" style="margin-top: 60px; height: 120px; background: var(--wa); color: #fff; font-size: 58px; font-weight: 800; padding: 0 56px"><span>WhatsApp · +92 304 2130 798</span></div>
+        </div>
+      </div>
+
+      <div id="caps"></div>
+
+      <script src="vendor/gsap.min.js"></script>
+      <script src="captions.js"></script>
+      <script src="face.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s);
+          const EMPH = "expo.out", STD = "power3.inOut", SPRING = "back.out(1.7)";
+          const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+          // ---------- video framing (16:9) ----------
+          // window.FACE = [x, y] of his face centre every 0.25 s on the edited timeline.
+          // card: an 800px-wide window around his face, scale 0.8 -> 640x864 card at (1190, 56).
+          // pip: a circle of r330 around his face (centre a bit below the eyes so the beard fits), scale 0.6 -> r198 at (1610, 300).
+          function face(t) {
+            const i = clamp(Math.round(t / 0.25), 0, window.FACE.length - 1);
+            return window.FACE[i];
+          }
+          function vals(name, t) {
+            if (name === "full") return { "--ct": 0, "--cr": 0, "--cb": 0, "--cl": 0, "--rr": 0, x: 0, y: 0, scale: 1 };
+            const [fx, fy] = face(t);
+            if (name === "card") {
+              const S = 0.8, L = clamp(fx - 400, 0, 1120);
+              return { "--ct": 0, "--cl": L, "--cr": 1920 - L - 800, "--cb": 0, "--rr": 70, x: 1190 - S * L, y: 56, scale: S };
+            }
+            const S = 0.6, R = 330, cx = clamp(fx, R, 1920 - R), cy = clamp(fy + 45, R, 1080 - R);
+            return { "--ct": cy - R, "--cb": 1080 - cy - R, "--cl": cx - R, "--cr": 1920 - cx - R, "--rr": R, x: 1610 - S * cx, y: 300 - S * cy, scale: S };
+          }
+          gsap.set("#video-wrap", { transformOrigin: "0px 0px", "--ct": 0, "--cr": 0, "--cb": 0, "--cl": 0, "--rr": 0 });
+          q("#video-wrap").style.clipPath = "inset(calc(var(--ct) * 1px) calc(var(--cr) * 1px) calc(var(--cb) * 1px) calc(var(--cl) * 1px) round calc(var(--rr) * 1px))";
+          function mode(name, t, d, tEnd) {
+            d = d || 0.9;
+            tl.to("#video-wrap", Object.assign({ duration: d, ease: STD }, vals(name, t + d)), t);
+            if (name === "full" || !tEnd) return;
+            for (let k = t + d; k + 0.5 <= tEnd + 1e-6; k += 0.5) tl.to("#video-wrap", Object.assign({ duration: 0.5, ease: "none" }, vals(name, k + 0.5)), k);
+          }
+          function snap(name, t) { tl.set("#video-wrap", vals(name, t), t); }
+          function chrome(sel, t0, t1) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, t0);
+            tl.to(sel, { opacity: 0, duration: 0.25, ease: "power2.in" }, t1);
+          }
+          function ring(t0, t1) {
+            chrome("#pip-ring", t0, t1);
+            tl.fromTo("#pip-ring", { rotation: 0 }, { rotation: 360 * Math.max(1, Math.round((t1 - t0) / 8)), duration: t1 - t0, ease: "none" }, t0);
+          }
+          function layer(sel, t0, t1, fade) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: fade || 0.01 }, t0);
+            tl.to(sel, { opacity: 0, duration: 0.3, ease: "power2.in" }, t1);
+          }
+          function popIn(sel, t, opts) { tl.fromTo(sel, { opacity: 0, scale: 0.6, y: 30 }, Object.assign({ opacity: 1, scale: 1, y: 0, duration: 0.6, ease: SPRING }, opts || {}), t); }
+          function blurIn(sel, t) { tl.fromTo(sel, { opacity: 0, y: 30, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: EMPH }, t); }
+          function slideIn(sel, t, dx) { tl.fromTo(sel, { opacity: 0, x: dx || -80 }, { opacity: 1, x: 0, duration: 0.6, ease: EMPH }, t); }
+          function drawPath(sel, t, d) {
+            const el = q(sel), L = el.getTotalLength();
+            tl.set(sel, { opacity: 1 }, t);
+            tl.fromTo(sel, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+          }
+          function dotLine(sel, t, d) { // dotted growth line revealed left to right
+            tl.set(sel, { opacity: 1 }, t);
+            tl.fromTo(sel, { clipPath: "inset(0px 100% 0px 0px)" }, { clipPath: "inset(0px 0% 0px 0px)", duration: d, ease: "power2.inOut" }, t);
+          }
+          function count(sel, from, to, t, d) {
+            const o = { v: from };
+            tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", onUpdate: () => { q(sel).textContent = String(Math.round(o.v)); } }, t);
+          }
+          function typeText(sel, text, t, cps) {
+            const o = { n: 0 };
+            tl.fromTo(o, { n: 0 }, { n: text.length, duration: text.length / cps, ease: "none", onUpdate: () => { q(sel).textContent = text.slice(0, Math.round(o.n)); } }, t);
+          }
+          function clip(sel, t0, t1) { // real B-roll: fade in, slow push-in
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, t0);
+            tl.fromTo(sel + " video", { scale: 1.0 }, { scale: 1.08, duration: t1 - t0, ease: "none" }, t0);
+            tl.to(sel, { opacity: 0, duration: 0.3, ease: "power2.in" }, t1 - 0.3);
+          }
+          function wipe(t, mid) { // four colour blocks sweep up; mid() swaps the layout while covered
+            tl.fromTo("#wipe .blk", { yPercent: 100 }, { yPercent: 0, duration: 0.45, ease: "power3.in", stagger: 0.06 }, t);
+            tl.to("#wipe .blk", { yPercent: -100, duration: 0.5, ease: "power3.out", stagger: 0.06 }, t + 0.7);
+            mid(t + 0.64);
+          }
+          function kicker(sel, t0, t1) {
+            tl.fromTo(sel, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.6, ease: EMPH }, t0);
+            tl.to(sel, { opacity: 0, duration: 0.3 }, t1);
+          }
+          gsap.set("#wipe .blk", { yPercent: 100 });
+
+          // ambient background
+          [["#blob1", 160, 90], ["#blob2", -140, -120], ["#blob3", 160, -100], ["#blob4", -160, 110]].forEach(([s, dx, dy], i) => {
+            tl.to(s, { x: dx, y: dy, duration: 10 + i * 1.3, ease: "sine.inOut", repeat: 9, yoyo: true }, 0);
+          });
+
+          // ===================== STORY 1: WHO WE ARE (0 – 44.3) =====================
+          kicker("#kk1", 0.2, 6.4);
+          // A. hook (0 – 4.2), full
+          layer("#A", 0, 4.2);
+          popIn("#a-search", 0.25);
+          typeText("#a-text", "Who is behind MSchool Pakistan?", 0.5, 16);
+          tl.fromTo("#a-q", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: EMPH }, 2.6);
+          // B. just another software company? -> No (4.27 – 6.5), full
+          layer("#B", 4.2, 6.55);
+          popIn("#b-card", 4.3);
+          drawPath("#b-x1", 6.0, 0.22);
+          drawPath("#b-x2", 6.18, 0.22);
+          popIn("#b-no", 6.25);
+          // C. a family, 26 years (6.55 – 15.65), card
+          mode("card", 6.45, 0.9, 15.5);
+          chrome("#card-shadow", 7.0, 15.5);
+          layer("#C", 6.6, 15.65);
+          blurIn("#c-t", 6.9);
+          tl.fromTo(".fm", { opacity: 0, y: 60, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: SPRING, stagger: 0.14 }, 7.6);
+          popIn("#c-yrs", 9.3);
+          count("#c-n", 0, 26, 9.4, 1.4);
+          popIn("#c-e1", 11.4);
+          popIn("#c-e2", 13.6);
+          // D. Alhamdulillah (15.65 – 20.55), full
+          mode("full", 15.5, 0.9);
+          layer("#D", 15.9, 20.5);
+          slideIn("#d-p1", 16.0);
+          slideIn("#d-p2", 18.2);
+          popIn("#d-book", 18.6);
+          // E. 2000, first campus -> own campuses (20.55 – 30.75), pip
+          mode("pip", 20.4, 0.9, 30.6);
+          ring(20.9, 30.7);
+          layer("#E", 20.6, 30.75);
+          blurIn("#e-t", 20.8);
+          popIn("#e-yr", 21.0);
+          count("#e-n", 1990, 2000, 21.1, 1.3);
+          popIn("#eb0", 22.8);
+          popIn("#e-small", 24.4);
+          dotLine("#e-line", 26.9, 1.8);
+          tl.fromTo(".eb", { opacity: 0, y: 140, scaleY: 0.3 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.55, ease: SPRING, transformOrigin: "50% 100%", stagger: 0.45 }, 27.3);
+          popIn("#e-own", 29.0);
+          // F. we understand school owners (30.75 – 36.95), card
+          mode("card", 30.6, 0.9, 36.9);
+          chrome("#card-shadow", 31.2, 36.9);
+          layer("#F", 30.8, 36.95);
+          blurIn("#f-t", 31.0);
+          popIn("#f-a", 33.0);
+          popIn("#f-eq", 34.6);
+          popIn("#f-b", 35.2);
+          // G. hero (36.95 – 39.05)
+          tl.to("#G", { clipPath: "circle(1200px at 960px 540px)", duration: 0.6, ease: "power3.out" }, 36.9);
+          tl.fromTo(".gd", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: SPRING, stagger: 0.07 }, 37.0);
+          blurIn("#g-k", 37.05);
+          blurIn("#g-b", 37.3);
+          drawPath("#g-line", 37.9, 0.5);
+          snap("full", 37.6);
+          tl.to("#G", { clipPath: "circle(0px at 960px 540px)", duration: 0.5, ease: "power3.in" }, 38.95);
+          // H. how did the journey begin? (39.1 – 44.2), full
+          layer("#H", 39.2, 44.0);
+          slideIn("#h-p", 39.4);
+          tl.fromTo(".hq", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING, stagger: 0.25 }, 40.6);
+          tl.to(".hq", { y: -18, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 3, stagger: 0.2 }, 41.3);
+
+          // ===================== STORY 2: HOW MSCHOOL WAS BORN (44.3 – 140.8) =====================
+          wipe(43.75, (m) => { snap("pip", m); tl.set("#pip-ring", { opacity: 1 }, m); });
+          kicker("#kk2", 44.6, 52.1);
+          // I. morning school / evening software (44.4 – 52.1), pip
+          mode("pip", 44.4, 0.5, 52.0);
+          tl.fromTo("#pip-ring", { rotation: 0 }, { rotation: 360, duration: 7.6, ease: "none" }, 44.4);
+          tl.to("#pip-ring", { opacity: 0, duration: 0.25 }, 52.0);
+          layer("#I", 44.35, 52.1);
+          blurIn("#i-t", 44.6);
+          popIn("#i-sun", 44.9);
+          popIn("#i-moon", 46.5);
+          popIn("#i-corner", 49.8);
+          typeText("#i-code", "build(\"MSchool\") ▍", 50.7, 8);
+          // J. 4 full years, non-stop (52.1 – 58.6), card
+          mode("card", 52.0, 0.9, 58.5);
+          chrome("#card-shadow", 52.5, 58.5);
+          layer("#J", 52.15, 58.6);
+          blurIn("#j-t", 52.5);
+          tl.fromTo(".jy", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: SPRING, stagger: 0.25 }, 54.1);
+          tl.fromTo(".jy .yr-fill", { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power2.out", stagger: 0.25 }, 54.5);
+          popIn("#j-bar", 56.2);
+          tl.fromTo("#j-fill", { scaleX: 0 }, { scaleX: 1, duration: 1.8, ease: "power2.inOut" }, 56.5);
+          // K. 2023, offline system (58.6 – 65.6), full
+          mode("full", 58.5, 0.9);
+          layer("#K", 58.8, 65.5);
+          popIn("#k-yr", 59.4);
+          popIn("#k-off", 63.7);
+          // L. our own network, 5 offices, stable (65.6 – 78.5), pip
+          mode("pip", 65.4, 0.9, 78.4);
+          ring(65.9, 78.5);
+          layer("#L", 65.6, 78.55);
+          blurIn("#l-t", 66.0);
+          popIn("#l-hub", 66.7);
+          gsap.utils.toArray(".llk").forEach((p, i) => { const L = p.getTotalLength(); tl.set(p, { opacity: 1 }, 67.0); tl.fromTo(p, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, 67.0 + i * 0.12); });
+          const LO = gsap.utils.toArray(".lo");
+          [68.7, 69.3, 69.9, 70.5, 71.1].forEach((t, i) => popIn(LO[i], t));
+          popIn("#l-off", 71.6);
+          tl.to(".llk", { stroke: "#34a853", duration: 0.6, ease: "power2.out" }, 74.4);
+          tl.fromTo(".lo .tick", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: SPRING, stagger: 0.1 }, 74.5);
+          popIn("#l-st", 74.9);
+          popIn("#l-idea", 76.6);
+          // M. offline -> online (78.55 – 82.6), card
+          mode("card", 78.4, 0.9, 82.5);
+          chrome("#card-shadow", 78.9, 90.6);
+          layer("#M", 78.6, 82.6);
+          blurIn("#m-t", 78.9);
+          popIn("#m-card", 79.5);
+          tl.fromTo("#m-off", { color: "#9aa0a6" }, { color: "#1f1f1f", duration: 0.2 }, 80.0);
+          tl.fromTo("#m-knob", { x: 0 }, { x: 120, duration: 0.45, ease: "back.out(1.6)" }, 81.2);
+          tl.fromTo("#m-sw", { backgroundColor: "#dadce0" }, { backgroundColor: "#34a853", duration: 0.3 }, 81.25);
+          tl.to("#m-off", { color: "#9aa0a6", duration: 0.2 }, 81.25);
+          tl.fromTo("#m-on", { color: "#9aa0a6" }, { color: "#34a853", duration: 0.2 }, 81.3);
+          // N. D Attendance (82.6 – 90.75), card
+          mode("card", 82.5, 0.1, 90.5);
+          layer("#N", 82.65, 90.75);
+          blurIn("#n-t", 84.0);
+          tl.fromTo("#n-ph", { opacity: 0, y: 120, rotation: -6 }, { opacity: 1, y: 0, rotation: 0, duration: 0.7, ease: EMPH }, 84.7);
+          popIn("#n-list", 86.9);
+          tl.fromTo(".nr", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: EMPH, stagger: 0.45 }, 87.1);
+          // O. real B-roll: our campuses + partners (90.75 – 99.75), pip over footage
+          mode("pip", 90.5, 0.9, 99.6);
+          ring(91.0, 99.7);
+          clip("#bv1", 90.6, 94.5);
+          clip("#bv2", 94.4, 98.3);
+          clip("#bv3", 98.2, 100.2);
+          layer("#O", 90.8, 99.75);
+          blurIn("#o-t", 91.0);
+          popIn("#o-p", 96.6);
+          // P. hero: D Attendance -> MSchool Pakistan (99.8 – 105.35)
+          tl.to("#P", { clipPath: "circle(1200px at 960px 540px)", duration: 0.6, ease: "power3.out" }, 99.75);
+          blurIn("#p-k", 100.1);
+          popIn("#p-old", 100.5);
+          tl.fromTo("#p-arr", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.4, ease: EMPH }, 102.4);
+          tl.fromTo("#p-new", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.6, ease: SPRING }, 103.2);
+          tl.to("#p-old", { opacity: 0.45, duration: 0.3 }, 103.2);
+          tl.to("#P", { clipPath: "circle(0px at 960px 540px)", duration: 0.5, ease: "power3.in" }, 105.0);
+          // Q. owners + builders, tested 4 years (105.4 – 121.7), card
+          snap("card", 101.0);
+          tl.set("#card-shadow", { opacity: 1 }, 101.0);
+          mode("card", 101.0, 0.1, 121.5);
+          tl.to("#card-shadow", { opacity: 0, duration: 0.25 }, 121.6);
+          layer("#Q", 105.3, 121.7);
+          blurIn("#q-t", 105.6);
+          popIn("#q-few", 106.4);
+          tl.to("#q-few", { opacity: 0, y: -20, duration: 0.3, ease: "power2.in" }, 112.0);
+          tl.fromTo("#q-o", { opacity: 0, rotationY: -80 }, { opacity: 1, rotationY: 0, duration: 0.7, ease: EMPH }, 112.4);
+          tl.fromTo("#q-b", { opacity: 0, rotationY: 80 }, { opacity: 1, rotationY: 0, duration: 0.7, ease: EMPH }, 113.6);
+          popIn("#q-ts", 114.9);
+          count("#q-n", 0, 4, 115.1, 1.2);
+          tl.to("#q-ts", { scale: 1.04, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 118.6);
+          // R. today, finally (121.7 – 128.7), full
+          mode("full", 121.6, 0.9);
+          layer("#R", 121.8, 128.5);
+          slideIn("#r-p", 122.0);
+          // S. real B-roll: open for small schools with a vision (128.7 – 140.6), pip over footage
+          mode("pip", 128.4, 0.9, 140.3);
+          ring(128.9, 140.4);
+          clip("#bv4", 128.5, 132.0);
+          clip("#bv5", 131.9, 135.9);
+          clip("#bv6", 135.8, 139.3);
+          clip("#bv7", 139.2, 141.2);
+          layer("#S", 128.7, 140.4);
+          blurIn("#s-t", 128.9);
+          popIn("#s-v", 132.3);
+          popIn("#s-o", 137.8);
+
+          // ===================== STORY 3: PROOF AND MISSION (140.8 – 197.3) =====================
+          wipe(140.3, (m) => { snap("full", m); });
+          kicker("#kk3", 141.1, 149.0);
+          // T. one wish: grow (140.8 – 145.9), full
+          layer("#T", 140.9, 145.85);
+          slideIn("#t-p", 141.2);
+          slideIn("#t-g", 143.9);
+          tl.to("#t-g .pill", { scale: 1.06, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 144.9);
+          // U. from day one, 4 years (145.9 – 155.2), card
+          mode("card", 145.8, 0.9, 155.0);
+          chrome("#card-shadow", 146.3, 155.1);
+          layer("#U", 145.95, 155.2);
+          blurIn("#u-t", 146.2);
+          popIn("#u-yrs", 149.6);
+          count("#u-n", 0, 4, 149.8, 1.0);
+          dotLine("#u-line", 152.1, 1.8);
+          tl.fromTo(".ub", { opacity: 0, y: 140, scaleY: 0.3 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.55, ease: SPRING, transformOrigin: "50% 100%", stagger: 0.4 }, 152.4);
+          popIn("#u-tag", 154.0);
+          // V. admissions, name, work (155.2 – 161.6), pip over real footage
+          mode("pip", 155.0, 0.9, 167.3);
+          ring(155.5, 167.4);
+          clip("#bv8", 154.9, 157.4);
+          clip("#bv9", 157.3, 160.8);
+          clip("#bv10", 160.7, 163.0);
+          layer("#V", 155.25, 161.6);
+          popIn("#v1", 155.4);
+          popIn("#v2", 156.4);
+          popIn("#v3", 157.2);
+          popIn("#v-s", 158.6);
+          // W. today digital, family (161.6 – 167.45), pip on paper
+          layer("#W", 162.5, 167.45, 0.4);
+          blurIn("#w-t", 162.7);
+          popIn("#w-hub", 162.8);
+          gsap.utils.toArray(".wlk").forEach((p, i) => { const L = p.getTotalLength(); tl.set(p, { opacity: 1 }, 163.0); tl.fromTo(p, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, 163.0 + i * 0.1); });
+          tl.fromTo(".wn", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING, stagger: 0.1 }, 163.2);
+          tl.fromTo(".wn .tick", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: SPRING, stagger: 0.08 }, 163.9);
+          tl.to(".wlk", { stroke: "#34a853", duration: 0.5 }, 164.6);
+          popIn("#w-fam", 164.9);
+          // X. mission 2028, 100 owners (167.45 – 179.3), card
+          mode("card", 167.3, 0.9, 179.1);
+          chrome("#card-shadow", 167.8, 179.2);
+          layer("#X", 167.5, 179.3);
+          blurIn("#x-t", 167.8);
+          popIn("#x-cnt", 169.9);
+          count("#x-n", 0, 100, 170.0, 2.6);
+          tl.fromTo("#x-grid", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: EMPH }, 169.9);
+          popIn("#x-tag", 173.2);
+          tl.fromTo(".xc", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: SPRING, stagger: 0.3 }, 175.6);
+          // Y. ecosystem: books + apps (179.3 – 185.25), pip
+          mode("pip", 179.1, 0.9, 185.1);
+          ring(179.6, 185.25);
+          layer("#Y", 179.3, 185.25);
+          blurIn("#y-t", 179.5);
+          tl.fromTo(".ys", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.5, ease: SPRING, stagger: 0.22 }, 180.2);
+          popIn("#y-open", 183.4);
+          // Z. CTA: WhatsApp + number (185.25 – 197.1), card
+          mode("card", 185.1, 0.9, 197.0);
+          chrome("#card-shadow", 185.6, 197.0);
+          layer("#Z", 185.3, 197.1);
+          blurIn("#z-t", 185.4);
+          tl.fromTo("#z-card", { opacity: 0, y: 80, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: SPRING }, 186.0);
+          tl.to("#z-card", { scale: 1.03, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 5 }, 188.0);
+          popIn("#z-desc", 187.3);
+          tl.fromTo("#z-b1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: EMPH }, 190.0);
+          tl.fromTo("#z-b2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: EMPH }, 193.8);
+          // OUT. outro (196.95 – 201)
+          tl.to("#OUT", { clipPath: "circle(1200px at 960px 540px)", duration: 0.6, ease: "power3.out" }, 196.95);
+          tl.fromTo(".od", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: SPRING, stagger: 0.07 }, 197.1);
+          blurIn("#out-k", 197.2);
+          blurIn("#out-b", 197.4);
+          tl.fromTo("#out-cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 197.9);
+          tl.to("#out-cta", { scale: 1.05, duration: 0.45, ease: "sine.inOut", yoyo: true, repeat: 3 }, 198.6);
+
+          // 100-dot grid
+          const grid = q("#x-grid");
+          for (let i = 0; i < 100; i++) { const d = document.createElement("div"); d.className = "gdot"; grid.appendChild(d); }
+          tl.to("#x-grid .gdot", { backgroundColor: (i) => ["#4285f4", "#ea4335", "#fbbc05", "#34a853"][Math.floor(i / 10) % 4], duration: 0.15, ease: "power2.out", stagger: 0.024 }, 170.0);
+
+          // ================= captions =================
+          const COLS = ["cb", "cr", "cy", "cg"];
+          const host = q("#caps");
+          window.CAPS.forEach((c) => {
+            const [t0, t1, words] = c;
+            const wrap = document.createElement("div"); wrap.className = "cap";
+            const inner = document.createElement("div"); inner.className = "cap-in";
+            words.forEach(([w, ci]) => { const sp = document.createElement("span"); sp.textContent = w; if (ci >= 0) sp.className = COLS[ci]; inner.appendChild(sp); });
+            wrap.appendChild(inner); host.appendChild(wrap);
+            tl.fromTo(wrap, { opacity: 0, y: 22, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "power3.out" }, t0);
+            tl.fromTo(inner.children, { y: 8 }, { y: 0, duration: 0.25, ease: "power2.out", stagger: 0.04 }, t0);
+            tl.to(wrap, { opacity: 0, duration: 0.1, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.08));
+          });
+          tl.set({}, {}, 201);
+          window.__timelines["brandstorylong"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>
