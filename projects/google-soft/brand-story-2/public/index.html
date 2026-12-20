@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Outfit";
+        src: url("fonts/Outfit.ttf") format("truetype");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Noto Nastaliq Urdu";
+        src: url("fonts/NotoNastaliqUrdu.ttf") format("truetype");
+        font-weight: 400 700;
+        font-display: block;
+      }
+      :root {
+        --blue: #4285f4;
+        --red: #ea4335;
+        --yellow: #fbbc05;
+        --green: #34a853;
+        --ink: #1f1f1f;
+        --ink2: #5f6368;
+        --paper: #f8fafd;
+        --card: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Outfit", "Noto Nastaliq Urdu", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      .abs {
+        position: absolute;
+      }
+      .row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* ---------- soft canvas behind the video ---------- */
+      #bg {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      .blob {
+        position: absolute;
+        width: 640px;
+        height: 640px;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.42;
+      }
+      .grid-dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(60, 64, 67, 0.13) 2px, transparent 2px);
+        background-size: 44px 44px;
+      }
+
+      /* ---------- video + its chrome ---------- */
+      #video-wrap {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        clip-path: inset(0px 0px 0px 0px round 0px);
+      }
+      #video-wrap video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      #card-shadow {
+        left: 70px;
+        top: 80px;
+        width: 940px;
+        height: 850px;
+        border-radius: 56px;
+        box-shadow:
+          0 30px 70px rgba(60, 64, 67, 0.28),
+          0 0 0 6px #fff;
+        opacity: 0;
+      }
+      #pip-ring {
+        left: 264px;
+        top: 154px;
+        width: 552px;
+        height: 552px;
+        border-radius: 50%;
+        background: conic-gradient(var(--blue), var(--red), var(--yellow), var(--green), var(--blue));
+        opacity: 0;
+      }
+      #pip-ring-inner {
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      /* ---------- common UI atoms ---------- */
+      .pill {
+        background: #fff;
+        border-radius: 999px;
+        box-shadow: 0 10px 30px rgba(60, 64, 67, 0.18);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 0 42px;
+        height: 104px;
+        font-weight: 700;
+        font-size: 46px;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .card {
+        background: #fff;
+        border-radius: 44px;
+        box-shadow: 0 24px 60px rgba(60, 64, 67, 0.22);
+      }
+      .glass {
+        background: rgba(255, 255, 255, 0.86);
+        border-radius: 40px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      }
+      .dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .b {
+        background: var(--blue);
+      }
+      .r {
+        background: var(--red);
+      }
+      .y {
+        background: var(--yellow);
+      }
+      .g {
+        background: var(--green);
+      }
+      .cb {
+        color: var(--blue);
+      }
+      .cr {
+        color: var(--red);
+      }
+      .cy {
+        color: #e3a600;
+      }
+      .cg {
+        color: var(--green);
+      }
+      .ch {
+        display: inline-block;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+
+      /* ---------- captions ---------- */
+      #caps {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1580px;
+        height: 130px;
+      }
+      .cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        display: flex;
+        justify-content: center;
+        opacity: 0;
+      }
+      .cap-in {
+        background: #fff;
+        border-radius: 34px;
+        padding: 14px 34px 18px;
+        font-weight: 800;
+        font-size: 62px;
+        letter-spacing: -0.5px;
+        color: var(--ink);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+        white-space: nowrap;
+      }
+      .cap-in span {
+        display: inline-block;
+        margin: 0 8px;
+      }
+
+      /* ---------- search UI ---------- */
+      #search-bar {
+        left: 50px;
+        top: 980px;
+        width: 980px;
+        height: 120px;
+        border-radius: 60px;
+        background: #fff;
+        box-shadow: 0 12px 34px rgba(60, 64, 67, 0.22);
+        display: flex;
+        align-items: center;
+        padding: 0 40px;
+        gap: 26px;
+        font-size: 44px;
+        color: var(--ink);
+        font-weight: 500;
+      }
+      #search-text {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      #caret {
+        display: inline-block;
+        width: 4px;
+        height: 52px;
+        background: var(--blue);
+        vertical-align: middle;
+        margin-left: 4px;
+      }
+      #sugg {
+        left: 50px;
+        top: 1118px;
+        width: 980px;
+        height: 344px;
+        border-radius: 40px;
+        background: #fff;
+        box-shadow: 0 16px 40px rgba(60, 64, 67, 0.2);
+        overflow: hidden;
+        padding: 14px 0;
+      }
+      .sg {
+        position: relative;
+        height: 79px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 0 40px;
+        font-size: 40px;
+        color: var(--ink);
+        font-weight: 500;
+        opacity: 0;
+      }
+      .sg-hl {
+        position: absolute;
+        inset: 0;
+        background: #e8f0fe;
+        transform-origin: left center;
+      }
+      .sg > * {
+        position: relative;
+      }
+
+      /* ---------- hero overlays ---------- */
+      .hero {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .big {
+        font-weight: 800;
+        font-size: 150px;
+        line-height: 1;
+        letter-spacing: -3px;
+        text-align: center;
+      }
+      .kicker {
+        font-weight: 600;
+        font-size: 44px;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+      }
+
+      /* chips */
+      .chip {
+        background: #fff;
+        border-radius: 999px;
+        height: 96px;
+        padding: 0 36px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 42px;
+        font-weight: 700;
+        color: var(--ink);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+        white-space: nowrap;
+      }
+
+      /* chat */
+      .bubble {
+        position: absolute;
+        height: 108px;
+        border-radius: 54px;
+        display: flex;
+        align-items: center;
+        padding: 0 44px;
+        font-size: 48px;
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .urdu {
+        font-family: "Noto Nastaliq Urdu", "Outfit", sans-serif;
+        font-size: 40px;
+        line-height: 1.1;
+      }
+      .tile {
+        position: absolute;
+        border-radius: 22px;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="brandstory2" data-start="0" data-duration="107.6" data-fps="30" data-width="1080" data-height="1920">
+      <!-- soft canvas -->
+      <div id="bg">
+        <div class="grid-dots"></div>
+        <div class="blob b" id="blob1" style="left: -180px; top: 120px"></div>
+        <div class="blob r" id="blob2" style="left: 620px; top: 420px"></div>
+        <div class="blob y" id="blob3" style="left: -120px; top: 1180px"></div>
+        <div class="blob g" id="blob4" style="left: 600px; top: 1360px"></div>
+      </div>
+
+      <!-- chrome that sits behind the cropped video -->
+      <div class="abs" id="card-shadow"></div>
+      <div class="abs" id="pip-ring"><div id="pip-ring-inner"></div></div>
+
+      <!-- the footage -->
+      <div id="video-wrap">
+        <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="107.6" data-track-index="1"></video>
+      </div>
+
+      <style>
+        .broll { position: absolute; inset: 0; background: var(--paper); overflow: hidden; }
+        .br-kick { position: absolute; left: 0; right: 0; top: 170px; text-align: center; font-size: 40px; font-weight: 600; letter-spacing: 6px; color: var(--ink2); }
+        .br-title { position: absolute; left: 0; right: 0; top: 235px; text-align: center; font-size: 76px; font-weight: 800; letter-spacing: -1.5px; color: var(--ink); }
+        .panel-title { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; font-size: 58px; color: var(--ink); letter-spacing: -1px; }
+        .ln { height: 18px; border-radius: 9px; background: #e8eaed; margin-top: 22px; }
+        .col { position: absolute; top: 1000px; width: 440px; height: 520px; }
+        .rowi { display: flex; align-items: center; justify-content: space-between; height: 110px; margin: 18px 34px 0; padding: 0 30px; border-radius: 28px; background: #f1f3f4; font-size: 42px; font-weight: 700; color: var(--ink); opacity: 0; }
+        .ck { width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: #fff; font-size: 40px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .book { position: absolute; top: 1150px; width: 230px; height: 300px; border-radius: 26px 34px 34px 26px; color: #fff; font-size: 54px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 40px rgba(60, 64, 67, 0.3); opacity: 0; }
+        .rbook { position: absolute; top: 1115px; width: 236px; opacity: 0; }
+        .rbook img { display: block; width: 236px; height: 345px; object-fit: cover; border-radius: 10px 18px 18px 10px; box-shadow: 0 18px 40px rgba(60, 64, 67, 0.35); }
+        .rbook .lbl { margin: 14px auto 0; width: fit-content; padding: 6px 22px; border-radius: 999px; color: #fff; font-size: 32px; font-weight: 800; }
+        .shot { position: absolute; opacity: 0; border-radius: 30px; overflow: hidden; box-shadow: 0 18px 44px rgba(60, 64, 67, 0.3); background: #1f1f1f; }
+        .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .shot-l { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 0; text-align: center; font-size: 26px; font-weight: 800; color: #fff; background: rgba(31, 31, 31, 0.72); }
+        .sat { position: absolute; width: 400px; height: 116px; border-radius: 36px; background: #fff; box-shadow: 0 14px 34px rgba(60, 64, 67, 0.2); display: flex; align-items: center; gap: 18px; padding: 0 26px; font-size: 34px; font-weight: 700; color: var(--ink); white-space: nowrap; opacity: 0; }
+        .sat .ic { width: 70px; height: 70px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 40px; flex: none; }
+        .stage { position: absolute; top: 840px; width: 220px; height: 220px; border-radius: 50%; background: #fff; box-shadow: 0 16px 40px rgba(60, 64, 67, 0.2); display: flex; align-items: center; justify-content: center; font-size: 110px; opacity: 0; }
+        .stage-l { position: absolute; top: 1080px; width: 260px; text-align: center; font-size: 36px; font-weight: 700; color: var(--ink2); opacity: 0; }
+        .msg { position: absolute; border-radius: 40px; padding: 26px 38px; font-size: 42px; font-weight: 600; color: var(--ink); white-space: nowrap; box-shadow: 0 12px 30px rgba(60, 64, 67, 0.2); opacity: 0; }
+      </style>
+      <style>
+        .qb { position: absolute; width: 130px; height: 130px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 80px; font-weight: 800; color: #fff; box-shadow: 0 14px 34px rgba(60, 64, 67, 0.25); opacity: 0; }
+        .av { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; box-shadow: 0 10px 26px rgba(60, 64, 67, 0.22); opacity: 0; }
+        .bld { position: absolute; opacity: 0; }
+        .tag { position: absolute; padding: 12px 28px; border-radius: 999px; background: #fff; box-shadow: 0 10px 26px rgba(60, 64, 67, 0.2); font-size: 36px; font-weight: 800; color: var(--ink); white-space: nowrap; opacity: 0; }
+        .ripple { position: absolute; left: 264px; top: 154px; width: 552px; height: 552px; border-radius: 50%; border: 6px solid var(--blue); opacity: 0; }
+        .sw { font-size: 132px; font-weight: 800; letter-spacing: -3px; line-height: 1.02; text-align: center; opacity: 0; }
+      </style>
+
+      <style>
+        .sunmoon { position: absolute; width: 460px; height: 330px; border-radius: 44px; box-shadow: 0 24px 60px rgba(60, 64, 67, 0.22); opacity: 0; overflow: hidden; }
+        .sunmoon .t1 { position: absolute; left: 0; right: 0; top: 196px; text-align: center; font-size: 34px; font-weight: 700; letter-spacing: 5px; }
+        .sunmoon .t2 { position: absolute; left: 0; right: 0; top: 240px; text-align: center; font-size: 50px; font-weight: 800; }
+        .node { position: absolute; width: 150px; height: 150px; border-radius: 40px; background: #fff; box-shadow: 0 14px 34px rgba(60, 64, 67, 0.22); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--ink); opacity: 0; }
+        .toggle { position: absolute; width: 360px; height: 180px; border-radius: 90px; background: #dadce0; }
+        .knob { position: absolute; left: 15px; top: 15px; width: 150px; height: 150px; border-radius: 50%; background: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
+        .bar { position: absolute; height: 92px; border-radius: 46px; transform-origin: left center; }
+        .barl { position: absolute; font-size: 38px; font-weight: 700; color: var(--ink2); }
+        .yrdot { width: 150px; height: 150px; border-radius: 50%; background: #fff; box-shadow: 0 12px 30px rgba(60, 64, 67, 0.2); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: var(--ink2); opacity: 0; }
+        .yrdot b { font-size: 56px; color: var(--ink); }
+      </style>
+
+      <!-- ===== A. hook: morning school / evening code (full) ===== -->
+      <div class="layer" id="A">
+        <div class="sunmoon" id="sun" style="left: 60px; top: 1060px; background: #fef7e0">
+          <svg class="abs" style="left: 160px; top: 30px" width="140" height="140" viewBox="0 0 140 140"><g stroke="#fbbc05" stroke-width="10" stroke-linecap="round"><path d="M70 6 V24 M70 116 V134 M6 70 H24 M116 70 H134 M24 24 L37 37 M103 103 L116 116 M24 116 L37 103 M103 37 L116 24" /></g><circle cx="70" cy="70" r="32" fill="#fbbc05" /></svg>
+          <div class="t1" style="color: #b06000">MORNING</div>
+          <div class="t2" style="color: var(--ink)">Run the <span class="cy">school</span></div>
+        </div>
+        <div class="sunmoon" id="moon" style="left: 560px; top: 1060px; background: #1f2a44">
+          <svg class="abs" style="left: 160px; top: 30px" width="140" height="140" viewBox="0 0 140 140"><path d="M92 18 A 56 56 0 1 0 122 96 A 44 44 0 1 1 92 18 Z" fill="#aecbfa" /><circle cx="36" cy="30" r="5" fill="#fff" /><circle cx="118" cy="40" r="4" fill="#fff" /></svg>
+          <div class="t1" style="color: #aecbfa">EVENING</div>
+          <div class="t2" style="color: #fff">Build the <span style="color: #8ab4f8">code</span></div>
+        </div>
+      </div>
+
+      <!-- ===== B. a corner of the school, 4 years (card) ===== -->
+      <div class="layer" id="B">
+        <div class="abs card" id="code-card" style="left: 90px; top: 990px; width: 560px; height: 500px; opacity: 0; background: #1f1f1f; padding: 46px 44px">
+          <div style="display: flex; gap: 12px"><span class="dot r" style="width: 22px; height: 22px"></span><span class="dot y" style="width: 22px; height: 22px"></span><span class="dot g" style="width: 22px; height: 22px"></span></div>
+          <div class="ln cl" style="width: 70%; background: #8ab4f8; margin-top: 40px"></div>
+          <div class="ln cl" style="width: 52%; background: #f28b82; margin-left: 40px"></div>
+          <div class="ln cl" style="width: 80%; background: #fdd663; margin-left: 40px"></div>
+          <div class="ln cl" style="width: 44%; background: #81c995; margin-left: 80px"></div>
+          <div class="ln cl" style="width: 64%; background: #8ab4f8; margin-left: 40px"></div>
+          <div class="ln cl" style="width: 36%; background: #9aa0a6"></div>
+          <div class="abs" style="left: 44px; bottom: 40px; font-size: 34px; font-weight: 700; color: #9aa0a6">school_software.js</div>
+        </div>
+        <div class="abs card" id="yr4-card" style="left: 690px; top: 990px; width: 300px; height: 500px; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <div style="font-size: 200px; font-weight: 800; color: var(--blue); line-height: 1; letter-spacing: -4px" id="yr4">0</div>
+          <div style="font-size: 44px; font-weight: 700; color: var(--ink2); letter-spacing: 4px">YEARS</div>
+          <div class="tag" id="nonstop" style="position: relative; margin-top: 30px; background: var(--green); color: #fff; font-size: 32px">Non-stop</div>
+        </div>
+      </div>
+
+      <!-- ===== C. B-roll: 2023, our campus was offline ===== -->
+      <div class="broll" id="BR1">
+        <div class="grid-dots"></div>
+        <div class="br-kick">WHERE IT STARTED</div>
+        <div class="br-title">Our campus was <span class="cr">offline</span></div>
+        <div class="abs" id="y2023" style="left: 0; right: 0; top: 440px; text-align: center; font-size: 230px; font-weight: 800; letter-spacing: -6px; color: var(--ink); opacity: 0"><span class="cb">2</span><span class="cr">0</span><span class="cy">2</span><span class="cg">3</span></div>
+        <svg class="abs" style="left: 140px; top: 1400px" width="800" height="20" viewBox="0 0 800 20"><path d="M10 10 L790 10" stroke="#dadce0" stroke-width="8" stroke-linecap="round" /></svg>
+        <div class="bld" id="campus" style="left: 150px; top: 880px">
+          <svg width="420" height="525" viewBox="0 0 300 375">
+            <path d="M20 140 L150 40 L280 140 Z" fill="#4285f4" />
+            <rect x="40" y="140" width="220" height="235" rx="12" fill="#e8f0fe" />
+            <rect x="125" y="275" width="50" height="100" rx="6" fill="#4285f4" />
+            <rect x="65" y="175" width="40" height="40" rx="6" fill="#fbbc05" /><rect x="195" y="175" width="40" height="40" rx="6" fill="#fbbc05" />
+            <path d="M150 40 L150 0" stroke="#5f6368" stroke-width="6" /><path d="M150 2 L190 14 L150 26 Z" fill="#ea4335" />
+          </svg>
+        </div>
+        <div class="bld" id="server" style="left: 640px; top: 1000px">
+          <svg width="260" height="400" viewBox="0 0 260 400">
+            <rect x="10" y="0" width="240" height="400" rx="20" fill="#3c4043" />
+            <g fill="#5f6368"><rect x="30" y="24" width="200" height="70" rx="10" /><rect x="30" y="114" width="200" height="70" rx="10" /><rect x="30" y="204" width="200" height="70" rx="10" /><rect x="30" y="294" width="200" height="70" rx="10" /></g>
+            <g class="led" fill="#34a853"><circle cx="200" cy="59" r="10" /><circle cx="200" cy="149" r="10" /><circle cx="200" cy="239" r="10" /><circle cx="200" cy="329" r="10" /></g>
+            <g fill="#9aa0a6"><rect x="50" y="52" width="100" height="12" rx="6" /><rect x="50" y="142" width="100" height="12" rx="6" /><rect x="50" y="232" width="100" height="12" rx="6" /><rect x="50" y="322" width="100" height="12" rx="6" /></g>
+          </svg>
+        </div>
+        <div class="tag" id="off-tag" style="left: 0; right: 0; margin: 0 auto; width: fit-content; top: 1450px; background: var(--red); color: #fff">Offline system</div>
+      </div>
+
+      <!-- ===== D. our own network, 5 offices (pip) ===== -->
+      <div class="layer" id="D">
+        <div class="abs" id="d-title" style="left: 0; right: 0; top: 735px; text-align: center; font-size: 64px; font-weight: 800; color: var(--ink); opacity: 0">We built our own <span class="cb">network</span></div>
+        <svg class="abs" style="left: 0; top: 840px" width="1080" height="700" viewBox="0 0 1080 700">
+          <g stroke-width="10" stroke-linecap="round" fill="none">
+            <path class="nl" d="M540 380 L140 140" stroke="#4285f4" />
+            <path class="nl" d="M540 380 L340 110" stroke="#ea4335" />
+            <path class="nl" d="M540 380 L740 110" stroke="#fbbc05" />
+            <path class="nl" d="M540 380 L940 140" stroke="#34a853" />
+            <path class="nl" d="M540 380 L540 640" stroke="#4285f4" />
+          </g>
+        </svg>
+        <div class="node" style="left: 65px; top: 905px"><span style="font-size: 54px" class="cb">1</span>Office</div>
+        <div class="node" style="left: 265px; top: 875px"><span style="font-size: 54px" class="cr">2</span>Office</div>
+        <div class="node" style="left: 665px; top: 875px"><span style="font-size: 54px" class="cy">3</span>Office</div>
+        <div class="node" style="left: 865px; top: 905px"><span style="font-size: 54px" class="cg">4</span>Office</div>
+        <div class="node" style="left: 465px; top: 1400px; width: 150px; height: 140px"><span style="font-size: 54px" class="cb">5</span>Office</div>
+        <div class="abs" id="hub" style="left: 450px; top: 1130px; width: 180px; height: 180px; border-radius: 50%; background: #3c4043; box-shadow: 0 16px 40px rgba(60, 64, 67, 0.35); display: flex; align-items: center; justify-content: center; opacity: 0">
+          <svg width="90" height="90" viewBox="0 0 90 90"><g fill="#fff"><rect x="10" y="10" width="70" height="20" rx="5" /><rect x="10" y="36" width="70" height="20" rx="5" /><rect x="10" y="62" width="70" height="20" rx="5" /></g><g fill="#34a853"><circle cx="68" cy="20" r="4" /><circle cx="68" cy="46" r="4" /><circle cx="68" cy="72" r="4" /></g></svg>
+        </div>
+        <div class="tag" id="stable-tag" style="left: 720px; top: 1300px; background: var(--green); color: #fff">Stable ✓</div>
+      </div>
+
+      <!-- ===== E. offline -> online toggle (full) ===== -->
+      <div class="layer" id="E">
+        <div class="abs card" id="e-card" style="left: 140px; top: 1040px; width: 800px; height: 420px; opacity: 0">
+          <div class="abs" style="left: 0; right: 0; top: 40px; text-align: center; font-size: 40px; font-weight: 700; letter-spacing: 5px; color: var(--ink2)">THE IDEA</div>
+          <div class="abs" id="e-off" style="left: 50px; top: 196px; font-size: 52px; font-weight: 800; color: var(--red)">Offline</div>
+          <div class="toggle" id="tg" style="left: 250px; top: 150px; width: 300px; height: 150px"><div class="knob" id="kn" style="left: 12px; top: 12px; width: 126px; height: 126px"></div></div>
+          <div class="abs" id="e-on" style="left: 580px; top: 196px; font-size: 52px; font-weight: 800; color: var(--ink2)">Online</div>
+          <div class="abs" style="left: 0; right: 0; top: 330px; text-align: center; font-size: 40px; font-weight: 700; color: var(--ink)">Why not?</div>
+        </div>
+      </div>
+
+      <!-- ===== F. D Attendance is born (card) ===== -->
+      <div class="layer" id="F">
+        <div class="panel-title" id="f-title" style="top: 970px; opacity: 0">The <span class="cb">D Attendance</span> system</div>
+        <div class="abs card" id="att-card" style="left: 60px; top: 1060px; width: 620px; height: 470px; opacity: 0; padding-top: 14px">
+          <div class="rowi ar"><span>Class Nursery</span><span class="ck">✓</span></div>
+          <div class="rowi ar"><span>Class KG1</span><span class="ck">✓</span></div>
+          <div class="rowi ar"><span>Class KG2</span><span class="ck">✓</span></div>
+        </div>
+        <div class="shot" id="att-shot" style="left: 720px; top: 1040px; width: 290px; height: 500px; border: 8px solid #1f1f1f"><img src="img/mschool-app-attendance.png" /><div class="shot-l">Attendance</div></div>
+        <div class="tag" id="digi-tag" style="left: 200px; top: 1460px; background: var(--blue); color: #fff">Digitized ✓</div>
+      </div>
+
+      <!-- ===== G. B-roll: our campuses + partner schools ===== -->
+      <div class="broll" id="BR2">
+        <div class="grid-dots"></div>
+        <div class="br-kick">FIRST USERS</div>
+        <div class="br-title">Our <span class="cg">campuses</span> + <span class="cr">partners</span></div>
+        <svg class="abs" style="left: 0; top: 0" width="1080" height="1920" viewBox="0 0 1080 1920">
+          <g stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="2 22">
+            <path class="gl" d="M540 820 L230 1130" stroke="#34a853" />
+            <path class="gl" d="M540 820 L850 1130" stroke="#34a853" />
+            <path class="gl" d="M540 820 L180 1470" stroke="#ea4335" />
+            <path class="gl" d="M540 820 L540 1480" stroke="#ea4335" />
+            <path class="gl" d="M540 820 L900 1470" stroke="#ea4335" />
+          </g>
+        </svg>
+        <div class="abs" id="app-hub" style="left: 400px; top: 680px; width: 280px; height: 280px; border-radius: 70px; background: var(--blue); box-shadow: 0 20px 50px rgba(66, 133, 244, 0.45); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; opacity: 0">
+          <div style="font-size: 120px; font-weight: 800; line-height: 1">D</div>
+          <div style="font-size: 32px; font-weight: 700; letter-spacing: 3px">ATTENDANCE</div>
+        </div>
+        <div class="bld gs" style="left: 150px; top: 1060px"><svg width="170" height="160" viewBox="0 0 300 280"><path d="M20 100 L150 10 L280 100 Z" fill="#34a853" /><rect x="40" y="100" width="220" height="180" rx="12" fill="#e6f4ea" /><rect x="125" y="190" width="50" height="90" rx="6" fill="#34a853" /></svg></div>
+        <div class="bld gs" style="left: 770px; top: 1060px"><svg width="170" height="160" viewBox="0 0 300 280"><path d="M20 100 L150 10 L280 100 Z" fill="#34a853" /><rect x="40" y="100" width="220" height="180" rx="12" fill="#e6f4ea" /><rect x="125" y="190" width="50" height="90" rx="6" fill="#34a853" /></svg></div>
+        <div class="bld gp" style="left: 95px; top: 1400px"><svg width="170" height="160" viewBox="0 0 300 280"><path d="M20 100 L150 10 L280 100 Z" fill="#ea4335" /><rect x="40" y="100" width="220" height="180" rx="12" fill="#fce8e6" /><rect x="125" y="190" width="50" height="90" rx="6" fill="#ea4335" /></svg></div>
+        <div class="bld gp" style="left: 455px; top: 1410px"><svg width="170" height="160" viewBox="0 0 300 280"><path d="M20 100 L150 10 L280 100 Z" fill="#ea4335" /><rect x="40" y="100" width="220" height="180" rx="12" fill="#fce8e6" /><rect x="125" y="190" width="50" height="90" rx="6" fill="#ea4335" /></svg></div>
+        <div class="bld gp" style="left: 815px; top: 1400px"><svg width="170" height="160" viewBox="0 0 300 280"><path d="M20 100 L150 10 L280 100 Z" fill="#ea4335" /><rect x="40" y="100" width="220" height="180" rx="12" fill="#fce8e6" /><rect x="125" y="190" width="50" height="90" rx="6" fill="#ea4335" /></svg></div>
+        <div class="tag" id="g-own" style="left: 140px; top: 1240px; background: var(--green); color: #fff">Our campuses</div>
+        <div class="tag" id="g-part" style="left: 680px; top: 1240px; background: var(--red); color: #fff">Partner schools</div>
+      </div>
+
+      <!-- ===== H. D Attendance became MSchool Pakistan (pip) ===== -->
+      <div class="layer" id="H">
+        <div class="ripple" id="rp1"></div><div class="ripple" id="rp2" style="border-color: var(--red)"></div><div class="ripple" id="rp3" style="border-color: var(--yellow)"></div><div class="ripple" id="rp4" style="border-color: var(--green)"></div>
+        <div class="abs" id="h-old" style="left: 0; right: 0; top: 800px; text-align: center; font-size: 84px; font-weight: 800; color: var(--ink2); opacity: 0">D Attendance</div>
+        <svg class="abs" id="h-arrow" style="left: 490px; top: 920px; opacity: 0" width="100" height="120" viewBox="0 0 100 120"><path d="M50 10 V95 M20 70 L50 100 L80 70" stroke="#fbbc05" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
+        <div class="abs" style="left: 0; right: 0; top: 1060px; display: flex; flex-direction: column; align-items: center">
+          <div class="sw" id="hw1" style="color: var(--blue)">MSchool</div>
+          <div class="sw" id="hw2" style="color: var(--green)">Pakistan</div>
+          <svg width="640" height="60" viewBox="0 0 640 60"><path id="h-line" d="M20 40 Q 320 0 620 40" fill="none" stroke="#fbbc05" stroke-width="14" stroke-linecap="round" opacity="0" /></svg>
+        </div>
+      </div>
+
+      <!-- ===== I. most software is never tested this long (full) ===== -->
+      <div class="layer" id="I">
+        <div class="abs card" id="i-card" style="left: 70px; top: 1020px; width: 940px; height: 500px; opacity: 0">
+          <div class="abs" style="left: 0; right: 0; top: 40px; text-align: center; font-size: 40px; font-weight: 700; letter-spacing: 5px; color: var(--ink2)">TESTED IN A REAL SCHOOL</div>
+          <div class="barl" style="left: 60px; top: 130px">Most school software</div>
+          <div class="bar" id="bar1" style="left: 60px; top: 190px; width: 160px; background: #dadce0"></div>
+          <div class="barl" id="bar1v" style="left: 250px; top: 205px; color: var(--ink2); font-weight: 800; opacity: 0">not this long</div>
+          <div class="barl" style="left: 60px; top: 310px; color: var(--ink)">MSchool</div>
+          <div class="bar" id="bar2" style="left: 60px; top: 370px; width: 640px; background: var(--green)"></div>
+          <div class="barl" id="bar2v" style="left: 730px; top: 385px; color: var(--green); font-weight: 800; opacity: 0">4 years</div>
+        </div>
+      </div>
+
+      <!-- ===== J. owners + builders, 4 years tested (card) ===== -->
+      <div class="layer" id="J">
+        <div class="row" style="top: 985px; height: 110px; gap: 22px">
+          <div class="pill" id="j-own" style="opacity: 0"><span class="dot b"></span>Owners</div>
+          <div class="abs" id="j-plus" style="position: relative; font-size: 80px; font-weight: 800; color: var(--ink2); opacity: 0">+</div>
+          <div class="pill" id="j-bld" style="opacity: 0"><span class="dot r"></span>Builders</div>
+        </div>
+        <svg class="abs" style="left: 0; top: 1150px" width="1080" height="200" viewBox="0 0 1080 200"><path id="j-line" d="M150 100 L930 100" stroke="#dadce0" stroke-width="10" stroke-linecap="round" fill="none" opacity="0" /></svg>
+        <div class="row" style="top: 1175px; height: 150px; gap: 60px">
+          <div class="yrdot jy"><b>1</b>YEAR</div>
+          <div class="yrdot jy"><b>2</b>YEARS</div>
+          <div class="yrdot jy"><b>3</b>YEARS</div>
+          <div class="yrdot jy" style="background: var(--green); color: #fff"><b style="color: #fff">4</b>YEARS</div>
+        </div>
+        <div class="tag" id="j-tag" style="left: 0; right: 0; margin: 0 auto; width: fit-content; top: 1390px; background: var(--blue); color: #fff">Tested in our own campuses ✓</div>
+      </div>
+
+      <!-- ===== K. today, finally: open for small schools (pip) ===== -->
+      <div class="layer" id="K1">
+        <div class="abs" id="k-kick" style="left: 0; right: 0; top: 770px; text-align: center; font-size: 44px; font-weight: 700; letter-spacing: 6px; color: var(--ink2); opacity: 0">TODAY, FINALLY</div>
+        <div class="abs card" id="k-card" style="left: 160px; top: 860px; width: 760px; height: 360px; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <div style="font-size: 44px; font-weight: 700; color: var(--ink2)">Now open for</div>
+          <div style="font-size: 104px; font-weight: 800; letter-spacing: -2px; line-height: 1.1"><span class="cb">small</span> <span class="cg">schools</span></div>
+        </div>
+        <div class="row" style="top: 1270px; height: 110px">
+          <div class="pill" id="k-pill" style="opacity: 0; background: var(--blue); color: #fff"><span>MSchool Pakistan</span></div>
+        </div>
+      </div>
+
+      <!-- ===== L. owner with a vision: stand out (card) with real books + apps ===== -->
+      <div class="layer" id="L">
+        <div class="panel-title" id="l-title" style="top: 970px; font-size: 54px; opacity: 0">For owners with a <span class="cy">vision</span></div>
+        <div class="shot" id="lsh1" style="left: 50px; top: 1060px; width: 210px; height: 360px; border: 8px solid #1f1f1f"><img src="img/mschool-app-attendance.png" /><div class="shot-l">Attendance</div></div>
+        <div class="rbook" id="lbk1" style="left: 300px; top: 1110px; width: 160px"><img src="img/cover-english-A-nursery.png" style="width: 160px; height: 234px" /><div class="lbl" style="background: var(--blue); font-size: 26px">Nursery</div></div>
+        <div class="rbook" id="lbk2" style="left: 460px; top: 1080px; width: 160px"><img src="img/cover-english-B-kg1.png" style="width: 160px; height: 234px" /><div class="lbl" style="background: var(--red); font-size: 26px">KG1</div></div>
+        <div class="rbook" id="lbk3" style="left: 620px; top: 1110px; width: 160px"><img src="img/cover-english-C-kg2.png" style="width: 160px; height: 234px" /><div class="lbl" style="background: #e3a600; font-size: 26px">KG2</div></div>
+        <div class="shot" id="lsh2" style="left: 820px; top: 1060px; width: 210px; height: 360px; border: 8px solid #1f1f1f"><img src="img/mstudent-parent-app-switch-profile.png" /><div class="shot-l">Parent app</div></div>
+        <div class="row" style="top: 1445px; height: 110px">
+          <div class="pill" id="l-badge" style="opacity: 0; background: var(--green); color: #fff"><span>Stand out from the rest</span></div>
+        </div>
+      </div>
+
+      <!-- ===== M. CTA: WhatsApp in description (full) ===== -->
+      <div class="layer" id="M">
+        <div class="abs card" id="m-card" style="left: 140px; top: 1040px; width: 800px; height: 240px; opacity: 0; display: flex; align-items: center; gap: 36px; padding: 0 50px">
+          <div style="width: 140px; height: 140px; border-radius: 50%; background: #25d366; display: flex; align-items: center; justify-content: center; flex: none">
+            <svg width="80" height="80" viewBox="0 0 80 80"><path d="M40 8 A 32 32 0 0 0 12 56 L 8 72 L 25 67 A 32 32 0 1 0 40 8 Z" fill="#fff" /><path d="M29 26 C 27 30 30 40 38 47 C 45 53 52 55 55 52 L 57 47 L 50 43 L 46 46 C 42 44 37 39 35 35 L 38 31 L 34 24 Z" fill="#25d366" /></svg>
+          </div>
+          <div>
+            <div style="font-size: 32px; font-weight: 700; letter-spacing: 5px; color: var(--ink2)">CONTACT US DIRECTLY</div>
+            <div style="font-size: 62px; font-weight: 800; color: var(--ink); margin-top: 6px">On <span style="color: #1ea952">WhatsApp</span></div>
+          </div>
+        </div>
+        <div class="row" style="top: 1330px; height: 120px">
+          <div class="pill" id="m-desc" style="opacity: 0; font-size: 46px"><span>Number in the description</span><svg width="44" height="54" viewBox="0 0 44 54"><path d="M22 4 V44 M6 30 L22 48 L38 30" stroke="#4285f4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg></div>
+        </div>
+      </div>
+
+      <!-- ===== N. outro ===== -->
+      <div class="layer" id="N" style="opacity: 1; clip-path: circle(0px at 540px 960px)">
+        <div class="hero" style="background: #fff">
+          <div style="display: flex; gap: 26px"><span class="dot b od" style="width: 46px; height: 46px"></span><span class="dot r od" style="width: 46px; height: 46px"></span><span class="dot y od" style="width: 46px; height: 46px"></span><span class="dot g od" style="width: 46px; height: 46px"></span></div>
+          <div class="kicker" style="margin-top: 60px; color: var(--ink2)" id="out-kick">Story 2 of 3</div>
+          <div class="big" style="margin-top: 24px; font-size: 112px; color: var(--ink)" id="out-big">Built in a <span class="cb">real</span><br /><span class="cg">school</span></div>
+          <div class="pill" id="out-cta" style="margin-top: 70px; background: #25d366; color: #fff; font-size: 48px"><span>See you on WhatsApp</span></div>
+        </div>
+      </div>
+
+      <!-- captions -->
+      <div id="caps"></div>
+
+      <script src="vendor/gsap.min.js"></script>
+      <script src="captions.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s);
+          const EMPH = "expo.out";
+          const STD = "power3.inOut";
+          const SPRING = "back.out(1.7)";
+
+          // ---------------- video framing modes ----------------
+          // footage: head fills the top ~1000px of the frame (face tracked + centred by the pre-crop).
+          // card: whole head (y 0-977) scaled into the 940x850 card. pip: circle r520 at (540,520) -> r260 at (540,430).
+          const MODES = {
+            full: { clipPath: "inset(0px 0px 0px 0px round 0px)", y: 0, scale: 1 },
+            card: { clipPath: "inset(0px 0px 943px 0px round 64px)", y: 0, scale: 0.8704 },
+            pip: { clipPath: "inset(0px 20px 880px 20px round 520px)", y: -140, scale: 0.5 },
+          };
+          gsap.set("#video-wrap", { transformOrigin: "540px 620px" });
+          function mode(name, t, d) {
+            tl.to("#video-wrap", Object.assign({ duration: d || 0.9, ease: STD }, MODES[name]), t);
+          }
+          function chrome(sel, t0, t1) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, t0);
+            tl.to(sel, { opacity: 0, duration: 0.25, ease: "power2.in" }, t1);
+          }
+          function layer(sel, t0, t1, fade) {
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: fade || 0.01 }, t0);
+            tl.to(sel, { opacity: 0, duration: fade || 0.3, ease: "power2.in" }, t1);
+          }
+          function popIn(sel, t, opts) {
+            tl.fromTo(sel, { opacity: 0, scale: 0.6, y: 30 }, Object.assign({ opacity: 1, scale: 1, y: 0, duration: 0.6, ease: SPRING }, opts || {}), t);
+          }
+          function drawPath(sel, t, d) {
+            const el = q(sel);
+            const L = el.getTotalLength();
+            tl.fromTo(sel, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+          }
+          function typeText(sel, text, t, cps) {
+            const el = q(sel);
+            const o = { n: 0 };
+            tl.to(o, { n: text.length, duration: text.length / cps, ease: "none", onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } }, t);
+          }
+          function blink(sel, t0, t1) {
+            const n = Math.max(1, Math.floor((t1 - t0) / 0.5));
+            tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", repeat: n * 2 - 1, yoyo: true }, t0);
+          }
+          function blurIn(sel, t) {
+            tl.fromTo(sel, { opacity: 0, y: 30, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: EMPH }, t);
+          }
+          function broll(sel, tin, tout) {
+            gsap.set(sel, { yPercent: 100 });
+            tl.fromTo(sel, { yPercent: 100 }, { yPercent: 0, duration: 0.5, ease: "power3.inOut" }, tin);
+            tl.to(sel, { yPercent: -100, duration: 0.5, ease: "power3.inOut" }, tout);
+          }
+
+          // ---------------- ambient background ----------------
+          [["#blob1", 120, 80], ["#blob2", -100, 120], ["#blob3", 140, -90], ["#blob4", -120, -110]].forEach(([s, dx, dy], i) => {
+            tl.to(s, { x: dx, y: dy, duration: 9 + i * 1.3, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+          });
+
+          // ================= scenes (edited-timeline seconds) =================
+          gsap.set(["#BR1", "#BR2"], { yPercent: 100 });
+
+          // A. HOOK (0 – 5.4): morning school / evening code, full
+          layer("#A", 0, 5.4);
+          tl.fromTo("#sun", { opacity: 0, y: 120, rotation: -6 }, { opacity: 1, y: 0, rotation: -3, duration: 0.7, ease: EMPH }, 1.5);
+          tl.fromTo("#sun svg", { rotation: 0 }, { rotation: 90, duration: 3.6, ease: "none", transformOrigin: "70px 70px" }, 1.5);
+          tl.fromTo("#moon", { opacity: 0, y: 120, rotation: 6 }, { opacity: 1, y: 0, rotation: 3, duration: 0.7, ease: EMPH }, 4.2);
+
+          // B. A CORNER OF THE SCHOOL, 4 YEARS (5.4 – 14.4), card
+          mode("card", 5.3, 0.9);
+          chrome("#card-shadow", 5.9, 14.35);
+          layer("#B", 5.4, 14.4);
+          tl.fromTo("#code-card", { opacity: 0, y: 140 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 6.0);
+          tl.fromTo(".cl", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.35, ease: "power2.out", stagger: 0.28 }, 8.6);
+          popIn("#yr4-card", 9.9);
+          const y4 = { v: 0 };
+          tl.to(y4, { v: 4, duration: 1.0, ease: "power2.out", onUpdate: () => { q("#yr4").textContent = Math.round(y4.v); } }, 10.9);
+          popIn("#nonstop", 12.0);
+
+          // C. B-ROLL: 2023, offline campus (14.4 – 21.4)
+          broll("#BR1", 14.4, 21.4);
+          tl.set("#y2023", { opacity: 1 }, 16.0);
+          tl.fromTo("#y2023 span", { opacity: 0, y: 80, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: SPRING, stagger: 0.09 }, 16.0);
+          tl.fromTo("#campus", { opacity: 0, y: 120, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: SPRING }, 17.6);
+          tl.fromTo("#server", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.6, ease: EMPH }, 19.4);
+          tl.fromTo(".led", { opacity: 1 }, { opacity: 0.25, duration: 0.3, ease: "steps(1)", yoyo: true, repeat: 5 }, 19.9);
+          popIn("#off-tag", 20.3);
+          tl.set("#video-wrap", MODES.pip, 21.0);
+
+          // D. OUR OWN NETWORK, 5 OFFICES (21.4 – 34.3), pip
+          tl.set("#pip-ring", { opacity: 1 }, 21.0);
+          tl.to("#pip-ring", { rotation: 360 * 3, duration: 13, ease: "none" }, 21.0);
+          tl.to("#pip-ring", { opacity: 0, duration: 0.25 }, 34.2);
+          layer("#D", 21.0, 34.3);
+          blurIn("#d-title", 22.4);
+          popIn("#hub", 23.2);
+          gsap.utils.toArray("#D .node").forEach((el, i) => popIn(el, 24.4 + i * 0.5));
+          gsap.utils.toArray("#D .nl").forEach((el, i) => {
+            const L = el.getTotalLength();
+            tl.fromTo(el, { strokeDasharray: L, strokeDashoffset: L, opacity: 0 }, { strokeDashoffset: 0, opacity: 1, duration: 0.6, ease: "power2.inOut" }, 28.2 + i * 0.2);
+          });
+          tl.to("#hub", { scale: 1.1, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 1 }, 29.4);
+          popIn("#stable-tag", 30.3);
+
+          // E. OFFLINE -> ONLINE (34.3 – 38.4), full
+          mode("full", 34.2, 0.9);
+          layer("#E", 34.3, 38.4);
+          tl.fromTo("#e-card", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 34.5);
+          tl.to("#kn", { x: 150, duration: 0.45, ease: SPRING }, 37.0);
+          tl.to("#tg", { backgroundColor: "#34a853", duration: 0.3 }, 37.0);
+          tl.to("#e-off", { color: "#5f6368", duration: 0.3 }, 37.0);
+          tl.to("#e-on", { color: "#34a853", duration: 0.3 }, 37.0);
+
+          // F. D ATTENDANCE (38.4 – 46.6), card
+          mode("card", 38.3, 0.9);
+          chrome("#card-shadow", 38.9, 46.5);
+          layer("#F", 38.4, 46.6);
+          blurIn("#f-title", 40.4);
+          tl.fromTo("#att-card", { opacity: 0, y: 140 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 41.0);
+          tl.fromTo(".ar", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: EMPH, stagger: 0.35 }, 42.6);
+          tl.fromTo("#att-shot", { opacity: 0, y: 160, rotation: 8 }, { opacity: 1, y: 0, rotation: 4, duration: 0.7, ease: EMPH }, 43.2);
+          popIn("#digi-tag", 44.5);
+
+          // G. B-ROLL: campuses + partners (46.6 – 55.5)
+          broll("#BR2", 46.6, 55.5);
+          popIn("#app-hub", 47.2);
+          gsap.utils.toArray("#BR2 .gl").forEach((el, i) => tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3 }, (i < 2 ? 50.6 : 52.3) + (i % 3) * 0.15));
+          tl.fromTo(".gs", { opacity: 0, y: 100, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: SPRING, stagger: 0.2 }, 50.8);
+          popIn("#g-own", 51.4);
+          tl.fromTo(".gp", { opacity: 0, y: 100, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: SPRING, stagger: 0.2 }, 52.5);
+          popIn("#g-part", 53.2);
+          tl.set("#video-wrap", MODES.pip, 55.1);
+
+          // H. D ATTENDANCE -> MSCHOOL PAKISTAN (55.5 – 61.1), pip
+          tl.set("#pip-ring", { opacity: 1 }, 55.1);
+          tl.to("#pip-ring", { rotation: 360 * 5, duration: 6, ease: "none" }, 55.1);
+          tl.to("#pip-ring", { opacity: 0, duration: 0.25 }, 61.0);
+          layer("#H", 55.1, 61.1);
+          blurIn("#h-old", 57.35);
+          tl.fromTo("#h-arrow", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.4, ease: EMPH }, 58.73);
+          tl.to("#h-old", { opacity: 0.45, duration: 0.4 }, 59.5);
+          ["#rp1", "#rp2", "#rp3", "#rp4"].forEach((s, i) => tl.fromTo(s, { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.9, duration: 1.4, ease: "power2.out" }, 59.7 + i * 0.25));
+          tl.fromTo("#hw1", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: EMPH }, 59.73);
+          tl.fromTo("#hw2", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: EMPH }, 60.1);
+          tl.set("#h-line", { opacity: 1 }, 60.4);
+          drawPath("#h-line", 60.4, 0.45);
+
+          // I. MOST SOFTWARE NEVER TESTED THIS LONG (61.1 – 68.1), full
+          mode("full", 61.0, 0.9);
+          layer("#I", 61.1, 68.1);
+          tl.fromTo("#i-card", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 61.4);
+          tl.fromTo("#bar1", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power2.out" }, 62.4);
+          tl.fromTo("#bar1v", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 63.0);
+          tl.fromTo("#bar2", { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "power2.out" }, 65.6);
+          popIn("#bar2v", 66.8);
+
+          // J. OWNERS + BUILDERS, 4 YEARS TESTED (68.1 – 77.4), card
+          mode("card", 68.0, 0.9);
+          chrome("#card-shadow", 68.6, 77.35);
+          layer("#J", 68.1, 77.4);
+          popIn("#j-own", 69.1);
+          tl.fromTo("#j-plus", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: SPRING }, 69.6);
+          popIn("#j-bld", 69.9);
+          tl.set("#j-line", { opacity: 1 }, 70.8);
+          drawPath("#j-line", 70.8, 1.2);
+          tl.fromTo(".jy", { opacity: 0, scale: 0.4, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: SPRING, stagger: 0.35 }, 70.9);
+          popIn("#j-tag", 74.6);
+
+          // K1. TODAY, FINALLY: open for small schools (77.4 – 84.4), pip
+          mode("pip", 77.3, 0.9);
+          chrome("#pip-ring", 77.8, 84.35);
+          tl.to("#pip-ring", { rotation: 360 * 3, duration: 7, ease: "none" }, 77.8);
+          layer("#K1", 77.4, 84.4);
+          tl.fromTo("#k-kick", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: EMPH }, 78.4);
+          tl.fromTo("#k-card", { opacity: 0, y: 120, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: EMPH }, 79.6);
+          popIn("#k-pill", 81.6);
+
+          // L. OWNERS WITH A VISION, real books + apps (84.4 – 96.6), card
+          mode("card", 84.3, 0.9);
+          chrome("#card-shadow", 84.9, 96.55);
+          layer("#L", 84.4, 96.6);
+          tl.fromTo("#lsh1", { opacity: 0, y: 160, rotation: -8 }, { opacity: 1, y: 0, rotation: -4, duration: 0.7, ease: EMPH }, 85.4);
+          tl.fromTo(["#lbk1", "#lbk2", "#lbk3"], { opacity: 0, y: 120, rotation: -8 }, { opacity: 1, y: 0, rotation: 0, duration: 0.6, ease: SPRING, stagger: 0.2 }, 86.0);
+          tl.fromTo("#lsh2", { opacity: 0, y: 160, rotation: 8 }, { opacity: 1, y: 0, rotation: 4, duration: 0.7, ease: EMPH }, 86.9);
+          blurIn("#l-title", 88.0);
+          tl.to(["#lsh1", "#lsh2"], { y: -12, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 3, stagger: 0.3 }, 88.5);
+          popIn("#l-badge", 92.5);
+          tl.to("#l-badge", { scale: 1.06, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 93.5);
+
+          // M. CTA: WhatsApp (96.6 – 105.9), full
+          mode("full", 96.5, 0.9);
+          layer("#M", 96.6, 105.9);
+          tl.fromTo("#m-card", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.7, ease: EMPH }, 96.8);
+          popIn("#m-desc", 98.9);
+          tl.to("#m-desc svg", { y: 10, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 7 }, 99.6);
+          tl.to("#m-card", { scale: 1.04, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 104.9);
+
+          // N. OUTRO (105.9 – 107.6)
+          tl.to("#N", { clipPath: "circle(1150px at 540px 960px)", duration: 0.6, ease: "power3.out" }, 105.9);
+          tl.fromTo(".od", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.45, ease: SPRING, stagger: 0.08 }, 106.0);
+          tl.fromTo("#out-kick", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: EMPH }, 106.1);
+          tl.fromTo("#out-big", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: EMPH }, 106.2);
+          tl.fromTo("#out-cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: SPRING }, 106.6);
+
+          // ================= captions =================
+          const COLS = ["cb", "cr", "cy", "cg"];
+          const host = q("#caps");
+          window.CAPS.forEach((c) => {
+            const [t0, t1, words] = c;
+            const wrap = document.createElement("div");
+            wrap.className = "cap";
+            const inner = document.createElement("div");
+            inner.className = "cap-in";
+            words.forEach(([w, ci]) => {
+              const sp = document.createElement("span");
+              sp.textContent = w;
+              if (ci >= 0) sp.className = COLS[ci];
+              inner.appendChild(sp);
+            });
+            wrap.appendChild(inner);
+            host.appendChild(wrap);
+            tl.fromTo(wrap, { opacity: 0, y: 26, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "power3.out" }, t0);
+            tl.fromTo(inner.children, { y: 10 }, { y: 0, duration: 0.25, ease: "power2.out", stagger: 0.05 }, t0);
+            tl.to(wrap, { opacity: 0, duration: 0.1, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.08));
+          });
+          tl.set({}, {}, 107.6);
+
+          window.__timelines["brandstory2"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>
