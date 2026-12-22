@@ -4,9 +4,15 @@
     <meta charset="utf-8" />
     <style>
       @font-face {
-        font-family: "Outfit";
-        src: url("fonts/Outfit.ttf") format("truetype");
-        font-weight: 100 900;
+        font-family: "Spartan";
+        src: url("fonts/LeagueSpartan-800.woff2") format("woff2");
+        font-weight: 800;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Spartan";
+        src: url("fonts/LeagueSpartan-900.woff2") format("woff2");
+        font-weight: 900;
         font-display: block;
       }
       * {
@@ -19,7 +25,7 @@
         height: 100%;
         overflow: hidden;
         background: #000;
-        font-family: "Outfit", sans-serif;
+        font-family: "Spartan", sans-serif;
       }
       #root {
         position: relative;
@@ -39,44 +45,42 @@
         object-fit: cover;
         display: block;
       }
-      /* hook: white rounded boxes, black uppercase text (Hassan's reference) */
+      /* hook: Bold Cinema text look, smaller — no boxes (Hassan disliked the white pills) */
       #hook {
         position: absolute;
         left: 0;
         right: 0;
-        top: 190px;
+        top: 170px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 22px;
+        text-align: center;
       }
       .hk {
-        background: #fff;
-        color: #111;
-        border-radius: 999px;
-        padding: 16px 46px 14px;
-        font-weight: 600;
+        font-weight: 900;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        line-height: 1.1;
-        text-align: center;
+        line-height: 0.92;
+        letter-spacing: -1px;
         white-space: nowrap;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        padding-top: 0.08em;
+        text-shadow:
+          0 5px 0 rgba(0, 0, 0, 0.22),
+          0 8px 26px rgba(0, 0, 0, 0.55);
         opacity: 0;
       }
-      #hk1 {
-        font-size: 62px;
-      }
-      #hk2 {
-        font-size: 50px;
-      }
-      /* captions: same look, smaller */
+      .w { color: #fff; }
+      .y { color: #ffe11a; }
+      .s { color: #5bc8f5; }
+      #hk1 { font-size: 84px; }
+      #hk2 { font-size: 128px; }
+      #hk3 { font-size: 52px; margin-top: 10px; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 4px 18px rgba(0, 0, 0, 0.8); }
+      /* captions: Bold Cinema look, smaller, shadow only */
       #caps {
         position: absolute;
         left: 0;
         right: 0;
-        top: 1640px;
-        height: 110px;
+        top: 1650px;
+        height: 100px;
       }
       .cap {
         position: absolute;
@@ -88,24 +92,23 @@
       }
       .cap-in {
         display: inline-block;
-        background: #fff;
-        color: #111;
-        border-radius: 999px;
-        padding: 12px 38px 10px;
-        font-weight: 600;
-        font-size: 56px;
-        line-height: 1.1;
+        font-weight: 800;
+        font-size: 58px;
+        line-height: 1;
         text-transform: uppercase;
+        letter-spacing: -0.5px;
+        color: #fff;
         white-space: nowrap;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        text-shadow:
+          0 4px 0 rgba(0, 0, 0, 0.3),
+          0 6px 22px rgba(0, 0, 0, 0.75);
       }
       .cap-in span {
         display: inline-block;
-        margin: 0 6px;
+        margin: 0 8px;
       }
       .k {
-        color: #e8590c;
-        font-weight: 800;
+        color: #ffe11a;
       }
     </style>
   </head>
@@ -115,8 +118,9 @@
         <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="DURATION" data-track-index="1"></video>
       </div>
       <div id="hook">
-        <div class="hk" id="hk1">HOOK LINE</div>
-        <div class="hk" id="hk2">small second line</div>
+        <div class="hk w" id="hk1">Hook line one</div>
+        <div class="hk y" id="hk2">big word</div>
+        <div class="hk s" id="hk3">small third line</div>
       </div>
       <div id="caps"></div>
 
@@ -129,6 +133,7 @@
           // hook pops in once and stays for the whole video (natural style: no other effects)
           tl.fromTo("#hk1", { opacity: 0, scale: 0.8, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.1);
           tl.fromTo("#hk2", { opacity: 0, scale: 0.8, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.35);
+          tl.fromTo("#hk3", { opacity: 0, scale: 0.8, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.6);
 
           // ================= captions =================
           const host = q("#caps");
@@ -146,7 +151,7 @@
             });
             wrap.appendChild(inner);
             host.appendChild(wrap);
-            tl.fromTo(wrap, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.15, ease: "power2.out" }, t0);
+            tl.fromTo(wrap, { opacity: 0, y: 14, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power3.out" }, t0);
             tl.to(wrap, { opacity: 0, duration: 0.08, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.06));
           });
 
