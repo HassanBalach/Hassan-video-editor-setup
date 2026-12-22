@@ -1,6 +1,6 @@
 ---
 name: hassan-video-edit
-description: Hassan's video editing workflow with three named styles — "Simple Natural" (untouched face video, hook in white pill boxes on top, white pill captions), "Google Soft" (light Material motion graphics, white cards, video morphs into card / circle) and "Bold Cinema" (big stacked bold text, dynamic camera zooms and shakes, frosted-glass B-roll, cinematic SFX). Turns a raw talking-head phone video (Urdu / Hindi / English) into a cut, HD, captioned short with a natural pro voice and music, rendered with HyperFrames. Use whenever Hassan sends a video to edit, names one of the styles, or asks for a short / reel / new video project in this repo.
+description: Hassan's video editing workflow with three named styles — "Simple Natural" (untouched face video, hook on top and captions in smaller Bold Cinema text, no boxes), "Google Soft" (light Material motion graphics, white cards, video morphs into card / circle) and "Bold Cinema" (big stacked bold text, dynamic camera zooms and shakes, frosted-glass B-roll, cinematic SFX). Turns a raw talking-head phone video (Urdu / Hindi / English) into a cut, HD, captioned short with a natural pro voice and music, rendered with HyperFrames. Use whenever Hassan sends a video to edit, names one of the styles, or asks for a short / reel / new video project in this repo.
 ---
 
 # Hassan's video edit — three styles
@@ -12,11 +12,11 @@ Repo layout: `scripts/` (shared pipeline), `shared/` (fonts, GSAP), `styles/<sty
 | --- | --- | --- | --- |
 | **Google Soft** | light canvas, Google colours, white pills/cards, video morphs (card / circle), soft pops | `projects/google-soft/` | `styles/google-soft/` |
 | **Bold Cinema** | face full-screen, huge stacked bold text, punch-in zooms / shakes / flashes, dark glass B-roll, boom/riser SFX | `projects/bold-cinema/` | `styles/bold-cinema/` |
-| **Simple Natural** | face untouched, hook in white pill boxes on top, white pill captions below, no effects | `projects/simple-natural/` | `styles/simple-natural/` |
+| **Simple Natural** | face untouched, hook on top + captions below in smaller Bold Cinema text (no boxes), no effects | `projects/simple-natural/` | `styles/simple-natural/` |
 
 **Always ask Hassan which style before editing** (unless he already named it in his message), e.g.
 "Which style for this one — Google Soft, Bold Cinema or Simple Natural?". Then read that style's reference file:
-`styles/google-soft/STYLE.md` (+ `style-guide.md`, `scene-patterns.md` there) `styles/bold-cinema/STYLE.md` or `styles/simple-natural/STYLE.md`. Both styles share everything else
+`styles/google-soft/STYLE.md` (+ `style-guide.md`, `scene-patterns.md` there) `styles/bold-cinema/STYLE.md` or `styles/simple-natural/STYLE.md`. All styles share everything else
 below (cutting, captions rules, natural pro voice, music, delivery).
 
 Talk to Hassan in plain English (he may write in Hindi / Urdu / Roman Urdu — answer in English unless he asks

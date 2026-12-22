@@ -22,8 +22,8 @@ work/                    per-video scratch files (not committed)
 
 ## Edit styles
 
-A third style, **Simple Natural** (`styles/simple-natural/`, first used for reel-6): your video untouched, a hook in
-white rounded boxes at the top, matching white-box captions at the bottom, no effects — just cuts + pro voice.
+A third style, **Simple Natural** (`styles/simple-natural/`, first used for reel-6): your video untouched, a hook at
+the top and captions at the bottom in smaller Bold Cinema text (no boxes), no effects — just cuts + pro voice.
 
 The two fuller styles:
 
