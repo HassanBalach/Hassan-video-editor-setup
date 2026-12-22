@@ -1,0 +1,6 @@
+{
+  "name": "hassan-reel-uploader",
+  "version": "0.1.0",
+  "description": "Posts Hassan Balach's finished reels to his personal Instagram + Facebook (Meta Business Suite), YouTube Shorts and TikTok through Claude in Chrome, with hooks, titles, captions and covers written for each platform. Hassan approves the final Post click.",
+  "author": { "name": "Hassan Balach" }
+}
