@@ -1,9 +1,9 @@
 ---
 name: hassan-video-edit
-description: Hassan's video editing workflow with two named styles — "Google Soft" (light Material motion graphics, white cards, video morphs into card / circle) and "Bold Cinema" (big stacked bold text, dynamic camera zooms and shakes, frosted-glass B-roll, cinematic SFX). Turns a raw talking-head phone video (Urdu / Hindi / English) into a cut, HD, captioned short with a natural pro voice and music, rendered with HyperFrames. Use whenever Hassan sends a video to edit, names one of the styles, or asks for a short / reel / new video project in this repo.
+description: Hassan's video editing workflow with three named styles — "Simple Natural" (untouched face video, hook in white pill boxes on top, white pill captions), "Google Soft" (light Material motion graphics, white cards, video morphs into card / circle) and "Bold Cinema" (big stacked bold text, dynamic camera zooms and shakes, frosted-glass B-roll, cinematic SFX). Turns a raw talking-head phone video (Urdu / Hindi / English) into a cut, HD, captioned short with a natural pro voice and music, rendered with HyperFrames. Use whenever Hassan sends a video to edit, names one of the styles, or asks for a short / reel / new video project in this repo.
 ---
 
-# Hassan's video edit — two styles
+# Hassan's video edit — three styles
 
 Repo layout: `scripts/` (shared pipeline), `shared/` (fonts, GSAP), `styles/<style>/` (STYLE.md rules +
 `template/index.html`), `projects/<style>/<name>/` (every edited video, sorted by style), `work/<name>/` (ignored).
@@ -12,10 +12,11 @@ Repo layout: `scripts/` (shared pipeline), `shared/` (fonts, GSAP), `styles/<sty
 | --- | --- | --- | --- |
 | **Google Soft** | light canvas, Google colours, white pills/cards, video morphs (card / circle), soft pops | `projects/google-soft/` | `styles/google-soft/` |
 | **Bold Cinema** | face full-screen, huge stacked bold text, punch-in zooms / shakes / flashes, dark glass B-roll, boom/riser SFX | `projects/bold-cinema/` | `styles/bold-cinema/` |
+| **Simple Natural** | face untouched, hook in white pill boxes on top, white pill captions below, no effects | `projects/simple-natural/` | `styles/simple-natural/` |
 
 **Always ask Hassan which style before editing** (unless he already named it in his message), e.g.
-"Which style for this one — Google Soft or Bold Cinema?". Then read that style's reference file:
-`styles/google-soft/STYLE.md` (+ `style-guide.md`, `scene-patterns.md` there) or `styles/bold-cinema/STYLE.md`. Both styles share everything else
+"Which style for this one — Google Soft, Bold Cinema or Simple Natural?". Then read that style's reference file:
+`styles/google-soft/STYLE.md` (+ `style-guide.md`, `scene-patterns.md` there) `styles/bold-cinema/STYLE.md` or `styles/simple-natural/STYLE.md`. Both styles share everything else
 below (cutting, captions rules, natural pro voice, music, delivery).
 
 Talk to Hassan in plain English (he may write in Hindi / Urdu / Roman Urdu — answer in English unless he asks
@@ -25,7 +26,7 @@ otherwise). He is a creator, not a video engineer: explain choices in one line e
 
 0. **Setup (once per container):** `./setup.sh` — Whisper (sherpa-onnx, from GitHub releases because
    HuggingFace is blocked in cloud sessions), RNNoise, HyperFrames CLI, headless Chrome.
-1. **Ask the style** (Google Soft or Bold Cinema) — you can start step 2 while waiting for the answer.
+1. **Ask the style** (Google Soft, Bold Cinema or Simple Natural) — you can start step 2 while waiting for the answer.
 2. **Start the project:** `scripts/new.sh <raw.mp4> <name>` → creates `work/<name>/` and runs
    `transcribe.py` (silence-split chunks + English transcript, loudness per chunk).
 3. **Pick what to drop** from `work/<name>/chunks.json`:
@@ -34,7 +35,7 @@ otherwise). He is a creator, not a video engineer: explain choices in one line e
    - never drop real content just to shorten; the short version is a separate cut.
 4. **Cut:** `python3 scripts/cut.py <raw.mp4> work/<name> --drop 0,1,15` → every pause trimmed to ~0.12 s each
    side, 1080×1920 30 fps → `work/<name>/edited_HD.mp4`. Verify a few windows by re-transcribing.
-5. **Stage:** `scripts/stage.sh work/<name> <style> <name>` → `projects/<style>/<name>/` (that style's template,
+5. **Stage:** `scripts/stage.sh work/<name> <style> <name>` (style: google-soft | bold-cinema | simple-natural) → `projects/<style>/<name>/` (that style's template,
    shared fonts + GSAP, footage with dense keyframes). Below, `P` = `projects/<style>/<name>`.
 6. **Captions:** write `P/captions.json` (chunk id → clean English caption, `[keywords]` in
    brackets get the accent colours) and `hide.json` for windows where a hero / stack / B-roll title says the

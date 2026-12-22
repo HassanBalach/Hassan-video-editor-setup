@@ -1,9 +1,9 @@
 # Hassan video editor setup
 
-This repo turns Hassan's raw talking-head videos into edited, animated shorts in two styles.
+This repo turns Hassan's raw talking-head videos into edited, animated shorts in three styles.
 
 - For any video edit request, follow the skill `.claude/skills/hassan-video-edit/SKILL.md`.
-- There are two named styles: **Google Soft** and **Bold Cinema**. Always ask Hassan which one before editing,
+- There are three named styles: **Google Soft**, **Bold Cinema** and **Simple Natural**. Always ask Hassan which one before editing,
   unless he already named it.
 - Layout: `scripts/` shared pipeline, `shared/` fonts + GSAP, `styles/<style>/` rules + template,
   `projects/<style>/<name>/` every edited video sorted by style, `work/<name>/` scratch (ignored).

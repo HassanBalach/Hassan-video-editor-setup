@@ -12,13 +12,20 @@ shared/                  fonts + GSAP used by both styles
 styles/
   google-soft/           STYLE.md, style-guide.md, scene-patterns.md, template/index.html
   bold-cinema/           STYLE.md, template/index.html
+  simple-natural/        STYLE.md, template/index.html
 projects/
   google-soft/           fsc-after-what-next, reel-2, reel-3, reel-4
-  bold-cinema/           reel-5
+  bold-cinema/           reel-5, cyberbullying
+  simple-natural/        reel-6
 work/                    per-video scratch files (not committed)
 ```
 
-## Two edit styles
+## Edit styles
+
+A third style, **Simple Natural** (`styles/simple-natural/`, first used for reel-6): your video untouched, a hook in
+white rounded boxes at the top, matching white-box captions at the bottom, no effects — just cuts + pro voice.
+
+The two fuller styles:
 
 | | **Google Soft** | **Bold Cinema** |
 | --- | --- | --- |

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Step 4: create the project for a video from its style's template and stage the edited footage.
 # usage: scripts/stage.sh <work_dir> <style> <name>
-#   style: google-soft | bold-cinema   (ask Hassan which one, every video)
+#   style: google-soft | bold-cinema | simple-natural   (ask Hassan which one, every video)
 #   -> projects/<style>/<name>/public  (template from styles/<style>/template, fonts + GSAP from shared/)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 W="$1"; STYLE="${2:-}"; NAME="${3:-}"
 if [ ! -d "$ROOT/styles/$STYLE/template" ] || [ -z "$NAME" ]; then
-  echo "usage: stage.sh <work> google-soft|bold-cinema <name>   (ask Hassan which style)"; exit 1
+  echo "usage: stage.sh <work> google-soft|bold-cinema|simple-natural <name>   (ask Hassan which style)"; exit 1
 fi
 P="$ROOT/projects/$STYLE/$NAME"
 mkdir -p "$P/public"
