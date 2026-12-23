@@ -12,4 +12,5 @@ This repo turns Hassan's raw talking-head videos into edited, animated shorts in
   audio, models or node_modules (see `.gitignore`).
 - **Pro voice on every video, both styles** (Hassan's rule): `scripts/voice.py` natural preset — no noise
   reduction. `scripts/mix.sh` makes it automatically if missing and never uses the old denoised audio.
+- Deliver **only the with-music video** (`final_with_music.mp4`) unless Hassan asks for the no-music one by name.
 - Reply to Hassan in English, short and plain.

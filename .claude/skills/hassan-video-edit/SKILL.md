@@ -53,10 +53,11 @@ otherwise). He is a creator, not a video engineer: explain choices in one line e
     rejected denoised voices — RNNoise / FFT denoise made his voice cut out and sound garbled; his room is quiet.
     `mix.sh` creates it automatically if it's missing and never falls back to the `edited_HD.mp4` audio.
 11. **Render + mix:** `scripts/render.sh work/<name> P` (run with the Bash tool's background mode;
-    ~13 s per second of video) → `final_with_music.mp4` + `final_no_music.mp4`. To change only audio later:
+    ~13 s per second of video) → `final_with_music.mp4`. The no-music file is still made by the script, but it is **not delivered**. To change only audio later:
     `scripts/mix.sh work/<name> P` (no re-render).
-12. **Deliver:** send both files, list what's in each section with timestamps and the choices you made, and
-    commit the project's source (not mp4/wav) back to the repo.
+12. **Deliver:** send **only the with-music file** (`final_with_music.mp4`, copied to the repo root as
+    `<name>_with_music.mp4`). Never send or offer the no-music version unless Hassan asks for it by name.
+    List the sections with timestamps and the choices you made, and commit the project's source (not mp4/wav).
 
 ## Audio-only projects (voice-over → full motion-graphics video)
 
@@ -104,5 +105,5 @@ Reference: `projects/bold-cinema/cyberbullying` (16:9, 2:26, no footage). When H
   `Math.random` / `Date.now` (seeded PRNG only); local fonts only; transforms/opacity over layout props;
   never tween visibility on `.clip` elements; `fromTo` with explicit start states.
 - Music: no YouTube Audio Library or other external tracks are reachable from cloud sessions. Use
-  `scripts/music.py` (original, no credit needed) and always also deliver the no-music version.
+  `scripts/music.py` (original, no credit needed). Deliver the **with-music** version only.
 - Don't claim you listened to audio — you can only measure it (loudness, spectrum, re-transcription).
