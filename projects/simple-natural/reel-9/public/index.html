@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Spartan";
+        src: url("fonts/LeagueSpartan-800.woff2") format("woff2");
+        font-weight: 800;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Spartan";
+        src: url("fonts/LeagueSpartan-900.woff2") format("woff2");
+        font-weight: 900;
+        font-display: block;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Spartan", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+      }
+      #video-wrap {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #video-wrap video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      /* hook: Bold Cinema text look, smaller — no boxes (Hassan disliked the white pills) */
+      #hook {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 170px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .hk {
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 0.92;
+        letter-spacing: -1px;
+        white-space: nowrap;
+        padding-top: 0.08em;
+        text-shadow:
+          0 5px 0 rgba(0, 0, 0, 0.22),
+          0 8px 26px rgba(0, 0, 0, 0.55);
+        opacity: 0;
+      }
+      .w { color: #fff; }
+      .y { color: #ffe11a; }
+      .s { color: #5bc8f5; }
+      #hk1 { font-size: 84px; }
+      #hk2 { font-size: 128px; }
+      #hk3 { font-size: 52px; margin-top: 10px; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 4px 18px rgba(0, 0, 0, 0.8); }
+      /* captions: Bold Cinema look, smaller, shadow only */
+      #caps {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1650px;
+        height: 100px;
+      }
+      .cap {
+        position: absolute;
+        left: 30px;
+        right: 30px;
+        top: 0;
+        text-align: center;
+        opacity: 0;
+      }
+      .cap-in {
+        display: inline-block;
+        font-weight: 800;
+        font-size: 58px;
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: -0.5px;
+        color: #fff;
+        white-space: nowrap;
+        text-shadow:
+          0 4px 0 rgba(0, 0, 0, 0.3),
+          0 6px 22px rgba(0, 0, 0, 0.75);
+      }
+      .cap-in span {
+        display: inline-block;
+        margin: 0 8px;
+      }
+      .k {
+        color: #ffe11a;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="reel9" data-start="0" data-duration="51.31" data-fps="30" data-width="1080" data-height="1920">
+      <div id="video-wrap">
+        <video id="bg-video" class="clip" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="51.31" data-track-index="1"></video>
+      </div>
+      <div id="hook">
+        <div class="hk w" id="hk1">Entering a new year</div>
+        <div class="hk y" id="hk2">26 becomes 27</div>
+        <div class="hk s" id="hk3">who knows where we'll be?</div>
+      </div>
+      <div id="caps"></div>
+
+      <script src="vendor/gsap.min.js"></script>
+      <script src="captions.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s);
+          // hook pops in once and stays for the whole video (natural style: no other effects)
+          tl.fromTo("#hk1", { opacity: 0, scale: 0.8, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.1);
+          tl.fromTo("#hk2", { opacity: 0, scale: 0.8, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.35);
+          tl.fromTo("#hk3", { opacity: 0, scale: 0.8, y: -20 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.6);
+
+          // ================= captions =================
+          const host = q("#caps");
+          window.CAPS.forEach((c) => {
+            const [t0, t1, words] = c;
+            const wrap = document.createElement("div");
+            wrap.className = "cap";
+            const inner = document.createElement("div");
+            inner.className = "cap-in";
+            words.forEach(([w, ci]) => {
+              const sp = document.createElement("span");
+              sp.textContent = w;
+              if (ci >= 0) sp.className = "k";
+              inner.appendChild(sp);
+            });
+            wrap.appendChild(inner);
+            host.appendChild(wrap);
+            tl.fromTo(wrap, { opacity: 0, y: 14, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: "power3.out" }, t0);
+            tl.to(wrap, { opacity: 0, duration: 0.08, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.06));
+          });
+
+          window.__timelines["reel9"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>
