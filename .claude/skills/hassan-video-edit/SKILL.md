@@ -74,6 +74,21 @@ Reference: `projects/bold-cinema/cyberbullying` (16:9, 2:26, no footage). When H
   networks, checklists, step timelines, big kinetic text); ask Hassan for his own clips if he wants real footage.
 - Render time for 16:9 is about the same per second as 9:16 (~13 s per second of video).
 
+## Green screen + long form (16:9)
+
+Reference: `projects/bold-cinema/school-long` (its `build/` folder has the scripts used; they contain
+per-session paths, so copy and adjust them).
+- Key with `scripts/greenscreen.py` (needs `models/rvm.onnx`, RobustVideoMatting v1.0.0 mobilenetv3 fp32 from its
+  GitHub releases). FFmpeg's `chromakey` eats his grey hoodie. `--left 50` masks the wall beside the cloth.
+- Backgrounds: `shared/backgrounds/mschool-{studio,classroom,brand}` (HTML + PNG). Hassan chose **Studio**. The
+  sign is plain text until he sends the MSchool logo.
+- Shift him ~250 px right, put text stacks on the left under the sign, and zoom from the left edge
+  (`transformOrigin 0 170px`, max ~1.16) so the sign stays in frame.
+- When he says "like this school" and leaves a gap, insert the second clip there **with its own sound**, mute our
+  music under it, and end on a full sentence. Reuse other shots from it as silent B-roll that matches the words.
+- `cut.py` / `stage.sh` are for vertical video; for 16:9 cut per segment (also avoids running out of memory).
+- Leave other schools' phone numbers / contact screens out of MSchool videos.
+
 ## Shared rules
 
 - B-roll: stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked from cloud sessions, so

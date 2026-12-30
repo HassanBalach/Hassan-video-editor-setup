@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face { font-family: "Spartan"; src: url("fonts/LeagueSpartan-800.woff2") format("woff2"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Spartan"; src: url("fonts/LeagueSpartan-900.woff2") format("woff2"); font-weight: 900; font-display: block; }
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: "Spartan", sans-serif; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; }
+      #cam, #video-wrap, .fill { position: absolute; inset: 0; }
+      video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #shade { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; background: linear-gradient(transparent, rgba(3, 7, 20, 0.82)); }
+      #lshade { position: absolute; left: 0; top: 0; bottom: 0; width: 1000px; background: linear-gradient(90deg, rgba(4, 9, 26, 0.6), rgba(4, 9, 26, 0)); opacity: 0; }
+      .stack { position: absolute; left: 90px; top: 415px; height: 460px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+      .ln { font-weight: 900; text-transform: uppercase; line-height: 0.9; letter-spacing: -2px; white-space: nowrap; padding-top: 0.09em; opacity: 0; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.2), 0 10px 34px rgba(0, 0, 0, 0.55); }
+      .w { color: #fff; } .y { color: #ffe11a; } .o { color: #ff9f1c; } .s { color: #5bc8f5; } .g { color: #4be08a; }
+      .tick { display: flex; align-items: center; gap: 26px; }
+      .tick svg { width: 0.72em; height: 0.72em; flex: none; margin-top: -0.12em; }
+      .bw { position: absolute; inset: 0; opacity: 0; overflow: hidden; background: #000; }
+      .bw .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 560px; background: linear-gradient(transparent, rgba(3, 7, 20, 0.9)); }
+      .bt { position: absolute; left: 90px; bottom: 170px; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+      #caps { position: absolute; left: 0; right: 0; top: 966px; height: 80px; }
+      .cap { position: absolute; left: 0; right: 0; top: 0; text-align: center; opacity: 0; }
+      .cap-in { display: inline-block; font-weight: 800; font-size: 50px; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 4px 22px rgba(0, 0, 0, 0.9); }
+      .cap-in span { display: inline-block; margin: 0 7px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="schoollong" data-start="0" data-duration="136.6" data-fps="30" data-width="1920" data-height="1080">
+      <div id="cam"><div id="video-wrap">
+        <video id="bg-video" class="clip" src="input-video.mp4" muted playsinline data-start="0" data-duration="136.6" data-track-index="1"></video>
+      </div></div>
+      <div id="shade"></div>
+      <div id="lshade"></div>
+
+      <div class="stack" id="S1"><div class="ln w" style="font-size: 92px">What's in</div><div class="ln y" style="font-size: 190px">Your</div><div class="ln y" style="font-size: 190px">books?</div></div>
+      <div class="stack" id="S2"><div class="ln w" style="font-size: 100px">Give me</div><div class="ln o" style="font-size: 170px">One</div><div class="ln o" style="font-size: 170px">minute</div></div>
+      <div class="stack" id="S3"><div class="ln w" style="font-size: 104px">Pre-primary</div><div class="ln s" style="font-size: 120px">Like this</div><div class="ln y" style="font-size: 180px">School?</div></div>
+      <div class="stack" id="S4"><div class="ln w" style="font-size: 104px">But</div><div class="ln y" style="font-size: 260px">Wait</div></div>
+      <div class="stack" id="S5"><div class="ln y" style="font-size: 210px">MKids</div><div class="ln w" style="font-size: 96px">Our new app</div></div>
+      <div class="stack" id="S6"><div class="ln s" style="font-size: 112px">Interactive</div><div class="ln w" style="font-size: 130px">Classroom</div></div>
+      <div class="stack" id="S7"><div class="ln w" style="font-size: 100px">Same</div><div class="ln w" style="font-size: 100px">question</div><div class="ln o" style="font-size: 170px">Again?</div></div>
+      <div class="stack" id="S8"><div class="ln w" style="font-size: 190px">Book</div><div class="ln y" style="font-size: 210px">+ App</div></div>
+      <div class="stack" id="S9"><div class="ln y" style="font-size: 250px">A</div><div class="ln w" style="font-size: 116px">For Apple</div></div>
+      <div class="stack" id="S10"><div class="ln w" style="font-size: 100px">Hear the</div><div class="ln s" style="font-size: 200px">Sound</div></div>
+      <div class="stack" id="OF" style="top: 395px; height: 520px"><div class="ln w tick" style="font-size: 78px">MSchool</div><div class="ln w tick" style="font-size: 78px">MKids</div><div class="ln w tick" style="font-size: 78px">Attendance</div><div class="ln w tick" style="font-size: 78px">MStudent</div><div class="ln g" style="font-size: 180px">Free</div></div>
+      <div class="stack" id="S11"><div class="ln w" style="font-size: 120px">Books</div><div class="ln y" style="font-size: 222px">35% off</div></div>
+      <div class="stack" id="S12"><div class="ln w" style="font-size: 104px">Last date</div><div class="ln o" style="font-size: 210px">1 Feb</div></div>
+      <div class="stack" id="S13"><div class="ln y" style="font-size: 270px">5</div><div class="ln w" style="font-size: 130px">New schools</div><div class="ln s" style="font-size: 78px">This month</div></div>
+      <div class="stack" id="S14"><div class="ln w" style="font-size: 120px">Comment</div><div class="ln y" style="font-size: 178px">"Bundle"</div><div class="ln g" style="font-size: 72px">We'll WhatsApp you</div></div>
+
+      <div class="bw" id="B1"><video class="clip" id="v1" src="b1.mp4" muted playsinline data-start="58.597" data-duration="3.500" data-track-index="2"></video><div class="fade"></div><div class="bt"><div class="ln w" style="font-size: 90px">Changes in</div><div class="ln y" style="font-size: 170px">Admissions</div></div></div>
+      <div class="bw" id="B2"><video class="clip" id="v2" src="b2.mp4" muted playsinline data-start="66.097" data-duration="4.350" data-track-index="3"></video><div class="fade"></div><div class="bt"><div class="ln w" style="font-size: 90px">Learning on</div><div class="ln s" style="font-size: 170px">Tablets</div></div></div>
+      <div class="bw" id="B3"><video class="clip" id="v3" src="b3.mp4" muted playsinline data-start="87.217" data-duration="4.800" data-track-index="2"></video><div class="fade"></div><div class="bt"><div class="ln w" style="font-size: 90px">The page becomes</div><div class="ln y" style="font-size: 170px">A game</div></div></div>
+      <div class="bw" id="B4"><video class="clip" id="v4" src="b4.mp4" muted playsinline data-start="92.167" data-duration="3.650" data-track-index="3"></video><div class="fade"></div><div class="bt"><div class="ln o" style="font-size: 180px">Matching</div></div></div>
+      <div class="bw" id="B5"><video class="clip" id="v5" src="b5.mp4" muted playsinline data-start="98.560" data-duration="3.050" data-track-index="2"></video><div class="fade"></div><div class="bt"><div class="ln s" style="font-size: 180px">Phonics</div></div></div>
+
+      <div id="flash"></div>
+      <div id="caps"></div>
+      <script src="vendor/gsap.min.js"></script>
+      <script src="map.js"></script>
+      <script src="captions.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const q = (s) => document.querySelector(s), qa = (s) => Array.from(document.querySelectorAll(s));
+          // source seconds -> edited seconds (part B of the recording sits at +2000 in the map)
+          const T = (s) => { if (s > 42) s += 2000; for (const [a, b, o] of window.SEG) { if (s < a) return o; if (s <= b) return o + s - a; } return window.DUR; };
+          // camera: origin on the left edge, so the MSchool sign stays put while Hassan moves closer
+          gsap.set("#video-wrap", { transformOrigin: "0px 170px" });
+          const snap = (t, s) => tl.to("#video-wrap", { scale: s, duration: 0.16, ease: "power4.out" }, t);
+          const drift = (a, b, s) => tl.to("#video-wrap", { scale: s, duration: b - a, ease: "none" }, a);
+          const setCam = (t, s) => tl.set("#video-wrap", { scale: s }, t);
+          const shake = (t, a) => tl.to("#cam", { keyframes: [{ x: -a, y: a / 2, duration: 0.04 }, { x: a, y: -a / 2, duration: 0.05 }, { x: -a / 2, y: 0, duration: 0.05 }, { x: 0, y: 0, duration: 0.05 }] }, t);
+          const flash = (t, o) => tl.fromTo("#flash", { opacity: o }, { opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, t);
+          function slam(els, times) { els.forEach((el, i) => tl.fromTo(el, { opacity: 0, y: 60, scale: 1.25, filter: "blur(12px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.34, ease: "expo.out" }, times[i])); }
+          function stack(id, times, out) {
+            const L = qa(id + " .ln"); L.forEach((e) => gsap.set(e, { transformOrigin: "0% 50%" })); slam(L, times);
+            tl.to(L, { opacity: 0, x: -50, duration: 0.2, ease: "power2.in", stagger: 0.02 }, out);
+            tl.to("#lshade", { opacity: 1, duration: 0.3 }, times[0] - 0.05); tl.to("#lshade", { opacity: 0, duration: 0.25 }, out);
+          }
+          function broll(n, tin, tout) {
+            const sel = "#B" + n;
+            tl.to("#cam", { scale: 1.3, filter: "blur(9px)", duration: 0.26, ease: "power2.in" }, tin - 0.26);
+            tl.fromTo(sel, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out", immediateRender: false }, tin - 0.04);
+            tl.to("#v" + n, { scale: 1.07, duration: tout - tin, ease: "none" }, tin);
+            slam(qa(sel + " .ln"), [tin + 0.3, tin + 0.55]);
+            tl.to(sel, { opacity: 0, scale: 0.9, duration: 0.3, ease: "power2.in" }, tout);
+            tl.fromTo("#cam", { scale: 1.2, filter: "blur(6px)" }, { scale: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out", immediateRender: false }, tout + 0.1);
+          }
+          const TK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          qa(".tick").forEach((e) => { const s = document.createElement("span"); s.textContent = e.textContent; e.textContent = ""; e.innerHTML = TK; e.appendChild(s); });
+
+          // ===== opening question =====
+          setCam(0, 1.16); tl.to("#video-wrap", { scale: 1, duration: 0.8, ease: "expo.out" }, 0); drift(0.9, T(20.7), 1.05);
+          stack("#S1", [T(21.1), T(21.7), T(22.2)], T(27.5)); snap(T(21.7), 1.08); snap(T(22.2), 1.13); drift(T(22.5), T(27.6), 1.16);
+          stack("#S2", [T(30.2), T(30.8), T(31.2)], T(32.9)); snap(T(28.1), 1); snap(T(30.8), 1.08); drift(T(31.3), T(33.2), 1.1);
+          stack("#S3", [T(34.0), T(37.7), T(38.5)], 23.2); snap(T(34.0), 1.04); snap(T(37.7), 1.1); snap(T(38.5), 1.16);
+          // ===== the school clip (own voice) =====
+          const s0 = window.SEG[5][2], s1 = window.SEG[6][2];
+          setCam(s0, 1); flash(s0, 0.95); flash(s1, 0.9); setCam(s1, 1);
+          // ===== back to Hassan =====
+          drift(s1 + 0.1, T(53.0), 1.06);
+          stack("#S4", [T(53.0), T(53.5)], T(54.5)); snap(T(53.5), 1.16); shake(T(53.5), 14); snap(T(54.6), 1); drift(T(54.8), T(59.6), 1.05);
+          stack("#S5", [T(59.9), T(60.6)], T(63.0)); snap(T(59.9), 1.12);
+          broll(1, T(63.4), T(66.45)); setCam(T(64.5), 1);
+          stack("#S6", [T(67.4), T(68.4)], T(70.5)); snap(T(67.4), 1.06); snap(T(68.4), 1.12);
+          broll(2, T(70.9), T(74.8)); setCam(T(72), 1);
+          stack("#S7", [T(77.0), T(77.4), T(78.0)], T(80.6)); snap(T(77.0), 1.05); snap(T(78.0), 1.12); drift(T(78.3), T(80.6), 1.14); snap(T(80.8), 1);
+          stack("#S8", [T(84.2), T(86.6)], T(88.6)); snap(T(84.2), 1.05); snap(T(86.6), 1.13); snap(T(88.8), 1.02);
+          stack("#S9", [T(90.6), T(91.4)], T(92.5)); snap(T(90.6), 1.12);
+          broll(3, T(92.95), T(97.3)); setCam(T(95), 1);
+          broll(4, T(97.9), T(101.1));
+          stack("#S10", [T(101.7), T(102.4)], T(104.05)); snap(T(102.4), 1.1);
+          broll(5, T(104.5), T(107.1)); setCam(T(105.5), 1);
+          // ===== the offer =====
+          stack("#OF", [T(109.3), T(111.8), T(113.25), T(114.8), T(116.0)], T(117.3)); snap(T(109.3), 1.03); snap(T(111.8), 1.06); snap(T(113.25), 1.09); snap(T(114.8), 1.12); snap(T(116.0), 1.16); shake(T(116.0), 12);
+          stack("#S11", [T(117.5), T(118.4)], T(120.2)); snap(T(117.5), 1); flash(T(118.4), 0.6); snap(T(118.4), 1.14); shake(T(118.4), 16);
+          stack("#S12", [T(125.7), T(127.8)], T(129.15)); snap(T(125.6), 1.02); snap(T(127.8), 1.14);
+          stack("#S13", [T(130.2), T(131.2), T(134.5)], T(137.7)); snap(T(129.5), 1); snap(T(130.2), 1.1); drift(T(130.5), T(137.7), 1.15);
+          stack("#S14", [T(138.9), T(139.7), T(141.6)], window.DUR + 1); snap(T(137.9), 1); snap(T(139.7), 1.12); flash(T(139.7), 0.4); drift(T(140.2), window.DUR - 0.1, 1.05);
+
+          // ================= captions =================
+          const COLS = ["y", "s", "o", "g"], host = q("#caps");
+          window.CAPS.forEach(([t0, t1, words]) => {
+            const w = document.createElement("div"), n = document.createElement("div"); w.className = "cap"; n.className = "cap-in";
+            words.forEach(([x, c]) => { const s = document.createElement("span"); s.textContent = x; if (c >= 0) s.className = COLS[c]; n.appendChild(s); });
+            w.appendChild(n); host.appendChild(w);
+            tl.fromTo(w, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, t0);
+            tl.to(w, { opacity: 0, duration: 0.08, ease: "none" }, Math.max(t0 + 0.2, t1 - 0.06));
+          });
+          window.T_ = T; window.__timelines["schoollong"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>
