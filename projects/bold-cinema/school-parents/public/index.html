@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><style>
+@font-face{font-family:"Spartan";src:url("fonts/LeagueSpartan-800.woff2") format("woff2");font-weight:800;font-display:block}
+@font-face{font-family:"Spartan";src:url("fonts/LeagueSpartan-900.woff2") format("woff2");font-weight:900;font-display:block}
+*{box-sizing:border-box;margin:0}html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:"Spartan",sans-serif}
+#root{position:relative;width:100%;height:100%;overflow:hidden;background:#000;color:#fff}
+#cam,#video-wrap{position:absolute;inset:0}video{width:100%;height:100%;object-fit:cover;display:block}
+.stack,#caps,#app{position:absolute}.stack{display:flex;flex-direction:column;justify-content:center}
+.ln{font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-2px;white-space:nowrap;padding-top:.09em;opacity:0;text-shadow:0 6px 0 rgba(0,0,0,.2),0 10px 34px rgba(0,0,0,.55)}
+.w{color:#fff}.y{color:#ffe11a}.o{color:#ff9f1c}.s{color:#5bc8f5}.g{color:#4be08a}
+.tick{display:flex;align-items:center;gap:26px}svg{width:.78em;height:.78em;flex:none;margin-top:-.12em}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+.cap{position:absolute;left:0;right:0;top:0;text-align:center;opacity:0}
+.cap-in{display:inline-block;font-weight:800;line-height:1;text-transform:uppercase;white-space:nowrap;text-shadow:0 4px 0 rgba(0,0,0,.35),0 4px 22px rgba(0,0,0,.9)}.cap-in span{display:inline-block;margin:0 7px}
+#app{background:#0f1d4a;border:3px solid #4a78e8;border-radius:34px;opacity:0;font-weight:800;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#app .srch{background:#fff;color:#12235c;border-radius:18px;line-height:1.1}#app .srch i{font-style:normal;opacity:0}
+#app .nm{font-weight:900;color:#ffe11a;opacity:0;line-height:1.1}#app .dm{color:#a9bdf0;font-weight:800;margin-left:14px}
+#app .row{display:flex;justify-content:space-between;align-items:center;border-top:2px solid rgba(120,155,255,.3);opacity:.28;line-height:1.15}#app .k{display:flex;align-items:center;gap:18px}#app b,#app .k svg{opacity:0}#app b{font-weight:900;color:#4be08a}
+#win{position:absolute;inset:0}
+#shade{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(transparent,rgba(3,7,20,.86) 70%)}
+#lshade{position:absolute;left:0;top:0;bottom:0;width:1150px;background:linear-gradient(90deg,rgba(6,14,44,.74),rgba(6,14,44,.66) 55%,rgba(6,14,44,0));opacity:0}
+.stack{left:90px;top:360px;height:560px;align-items:flex-start}
+#caps{left:0;right:0;top:962px;height:80px}.cap-in{font-size:52px}
+#ring{position:absolute;left:14px;top:268px;width:486px;height:438px;border:9px solid #ffe11a;border-radius:22px;box-shadow:0 0 44px rgba(255,225,26,.8);opacity:0}
+#app{left:80px;top:336px;width:740px;padding:28px 38px}#app .row{font-size:44px;padding:10px 0}#app .srch{font-size:42px;padding:14px 28px}#app .nm{font-size:50px;margin:16px 0 8px}#app .dm{font-size:24px}
+</style></head><body>
+<div id="root" data-composition-id="schoolparents" data-start="0" data-duration="146.733" data-fps="30" data-width="1920" data-height="1080">
+<div id="win"><div id="cam"><div id="video-wrap"><video id="bg-video" class="clip" src="input-video.mp4" muted playsinline data-start="0" data-duration="146.733" data-track-index="1"></video><div id="ring"></div></div></div><div id="shade"></div></div>
+<div id="lshade"></div>
+<div class="stack" id="K0"><div class="ln w" style="font-size:120px">Be</div><div class="ln y" style="font-size:210px">Honest</div></div>
+<div class="stack" id="K1"><div class="ln w" style="font-size:170px">200, 300</div><div class="ln y" style="font-size:170px">400, 500</div><div class="ln w" style="font-size:110px">Children</div></div>
+<div class="stack" id="K2"><div class="ln w" style="font-size:120px">Know</div><div class="ln y" style="font-size:140px">Everything?</div></div>
+<div class="stack" id="K3"><div class="ln o" style="font-size:160px">Impossible</div></div>
+<div class="stack" id="K4"><div class="ln y" style="font-size:170px">200 - 400</div><div class="ln w" style="font-size:120px">Children?</div><div class="ln s" style="font-size:92px">This is for you</div></div>
+<div class="stack" id="K5"><div class="ln w" style="font-size:150px">Parents</div><div class="ln w" style="font-size:120px">Expect</div><div class="ln y" style="font-size:146px">Everything</div></div>
+<div class="stack" id="K6"><div class="ln w" style="font-size:110px">I asked</div><div class="ln y" style="font-size:160px">My client</div><div class="ln s" style="font-size:104px">Most unique?</div></div>
+<div class="stack" id="K7"><div class="ln w" style="font-size:110px">Just my</div><div class="ln y" style="font-size:220px">Phone</div></div>
+<div class="stack" id="K8"><div class="ln w" style="font-size:170px">One</div><div class="ln y" style="font-size:250px">Click</div></div>
+<div class="stack" id="K9"><div class="ln w" style="font-size:100px">Parents leave</div><div class="ln g" style="font-size:170px">Satisfied</div></div>
+<div class="stack" id="K10"><div class="ln w" style="font-size:96px">This owner is</div><div class="ln y" style="font-size:220px">Caring</div><div class="ln s" style="font-size:84px">Knows our kids</div></div>
+<div class="stack" id="K11"><div class="ln w" style="font-size:110px">Just</div><div class="ln y" style="font-size:210px">One</div><div class="ln w" style="font-size:150px">System</div></div>
+<div class="stack" id="K12"><div class="ln w" style="font-size:120px">All</div><div class="ln s" style="font-size:180px">MSchool</div><div class="ln w" style="font-size:140px">Systems</div></div>
+<div class="stack" id="K13"><div class="ln w" style="font-size:110px">What an</div><div class="ln y" style="font-size:140px">Impression!</div></div>
+<div class="stack" id="K14"><div class="ln w" style="font-size:100px">This year's</div><div class="ln y" style="font-size:180px">Biggest</div><div class="ln y" style="font-size:180px">Offer</div></div>
+<div class="stack" id="K15"><div class="ln w" style="font-size:110px">Last date</div><div class="ln o" style="font-size:230px">1 Feb</div><div class="ln w" style="font-size:120px">2027</div></div>
+<div class="stack" id="K16"><div class="ln y" style="font-size:260px">5</div><div class="ln w" style="font-size:150px">Schools</div><div class="ln s" style="font-size:90px">This January</div></div>
+<div class="stack" id="K17"><div class="ln w" style="font-size:110px">All systems</div><div class="ln g" style="font-size:250px">Free</div><div class="ln w" style="font-size:110px">Of cost</div></div>
+<div class="stack" id="K18"><div class="ln w" style="font-size:110px">Dreamz</div><div class="ln y" style="font-size:140px">Pre-primary</div><div class="ln y" style="font-size:140px">Books</div></div>
+<div class="stack" id="K19"><div class="ln w tick" style="font-size:88px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Attendance</span></div><div class="ln w tick" style="font-size:88px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Students</span></div><div class="ln w tick" style="font-size:88px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Parent app</span></div><div class="ln g" style="font-size:220px">Free</div></div>
+<div class="stack" id="K20"><div class="ln w" style="font-size:130px">Books</div><div class="ln y" style="font-size:220px">35% off</div></div>
+<div class="stack" id="K21"><div class="ln w" style="font-size:120px">Comment</div><div class="ln y" style="font-size:180px">"Bundle"</div><div class="ln g" style="font-size:72px">We'll WhatsApp you</div></div>
+<div id="app"><div class="srch"><i>R</i><i>o</i><i>l</i><i>l</i><i>&nbsp;</i><i>n</i><i>o</i><i>&nbsp;</i><i>2</i><i>7</i></div><div class="nm">Ali Raza<span class="dm">Sample student</span></div><div class="row"><span class="k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Class</span><b>KG - A</b></div><div class="row"><span class="k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Marks</span><b>455 / 500</b></div><div class="row"><span class="k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Result</span><b>Pass</b></div><div class="row"><span class="k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Attendance</span><b>96%</b></div><div class="row"><span class="k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Performance</span><b>Excellent</b></div></div>
+<div id="flash"></div><div id="caps"></div>
+<script src="vendor/gsap.min.js"></script><script src="captions.js"></script>
+<script>(function(){
+const V=false,D=146.733,tl=gsap.timeline({paused:true}),q=s=>document.querySelector(s),qa=s=>Array.from(document.querySelectorAll(s));
+const K=[[[0, 0], 1.93], [[2.087, 3.087, 4.387], 5.967], [[6.187, 6.887], 8.167], [[8.687], 9.767], [[11.653, 12.953, 15.753], 16.933], [[17.753, 21.383, 25.12], 27.2], [[27.353, 28.553, 32.253], 35.32], [[41.293, 42.193], 45.013], [[65.05, 65.65], 67.43], [[71.867, 74.467], 75.797], [[76.013, 77.803, 81.76], 83.69], [[83.96, 85.03, 85.63], 86.81], [[90.7, 91.5, 92.8], 94.807], [[95.94, 97.54], 100.52], [[100.853, 101.753, 102.353], 106.45], [[106.68, 108.68, 110.03], 111.16], [[112.83, 113.43, 114.83], 116.91], [[117.483, 119.883, 120.583], 122.263], [[123.71, 125.807, 126.707], 127.487], [[130.433, 131.733, 132.933, 133.833], 134.963], [[135.14, 136.24], 137.82], [[140.42, 141.42, 145.0], 147.733]],CUTS=[1.967, 9.867, 11.433, 19.933, 24.4, 27.233, 33.5, 35.367, 36.933, 41.033, 43.533, 45.2, 47.267, 57.0, 57.967, 58.567, 59.5, 62.833, 64.9, 68.867, 75.833, 77.633, 78.8, 83.8, 84.9, 90.6, 93.767, 94.867, 95.8, 100.633, 104.9, 106.5, 108.5, 116.933, 122.333, 123.6, 125.767, 127.5, 130.333, 133.733, 135.0, 140.2, 144.8];
+gsap.set("#video-wrap",{transformOrigin:V?"540px 0px":"700px 0px"});
+const cam=(t,s)=>tl.to("#video-wrap",{scale:s,duration:.16,ease:"power4.out"},t),drift=(a,b,s)=>{if(b-a>.3)tl.to("#video-wrap",{scale:s,duration:b-a,ease:"none"},a)};
+const shake=(t,a)=>tl.to("#cam",{keyframes:[{x:-a,duration:.04},{x:a,duration:.05},{x:-a/2,duration:.05},{x:0,duration:.05}]},t);
+const flash=(t,o)=>tl.fromTo("#flash",{opacity:o},{opacity:0,duration:.4,ease:"power2.out",immediateRender:false},t);
+const org=V?"50% 50%":"0% 50%";
+// camera: punch in on every stack line, push slowly between them, reset after each stack
+const ev=[[0,1.12]];
+K.forEach(([ts,out],i)=>{const L=qa("#K"+i+" .ln");
+  L.forEach((e,j)=>{gsap.set(e,{transformOrigin:org});if(ts[j]===0)tl.set(e,{opacity:1},0);
+    tl.fromTo(e,ts[j]===0?{opacity:1,y:0,scale:1.18}:{opacity:0,y:60,scale:1.25,filter:"blur(12px)"},{opacity:1,y:0,scale:1,filter:"blur(0px)",duration:.34,ease:"expo.out"},ts[j]);
+    ev.push([ts[j]||.01,1.02+.04*(j+1)])});
+  tl.to(L,{opacity:0,y:V?-30:0,x:V?0:-50,duration:.18,ease:"power2.in"},out);ev.push([out+.05,1]);
+  if(!V){const p=i&&ts[0]-K[i-1][1]<.6,n=i+1<K.length&&K[i+1][0][0]-out<.6;if(ts[0]===0)tl.set("#lshade",{opacity:1},0);else if(!p)tl.to("#lshade",{opacity:1,duration:.28},ts[0]-.1);if(!n)tl.to("#lshade",{opacity:0,duration:.25},out)}
+});
+const A0=45.3,A1=64.843;
+ev.push([A0,1.05]);ev.push([57.17,1.06]);ev.push([58.667,1.08]);ev.push([59.72,1.10]);ev.push([61.42,1.12]);ev.push([63.093,1.14]);ev.push([A1,1]);
+ev.sort((a,b)=>a[0]-b[0]);ev.forEach(([t,s],i)=>{cam(t,s);const n=i+1<ev.length?ev[i+1][0]:D;drift(t+.2,Math.min(n-.02,t+7),s+.03)});
+// client story: the student search
+tl.fromTo("#app",{opacity:0,scale:.8,y:60},{opacity:1,scale:1,y:0,duration:.45,ease:"expo.out"},A0);
+qa("#app .srch i").forEach((e,i)=>tl.to(e,{opacity:1,duration:.02},47.577+i*.13));
+tl.fromTo("#app .nm",{opacity:0,x:-30},{opacity:1,x:0,duration:.3,ease:"power3.out"},52.777);
+[57.17, 58.667, 59.72, 61.42, 63.093].forEach((t,i)=>{const e=qa("#app .row")[i];tl.to(e,{opacity:1,duration:.2},t);tl.fromTo([e.querySelector("b"),e.querySelector("svg")],{opacity:0,scale:1.8},{opacity:1,scale:1,duration:.32,ease:"expo.out"},t)});
+tl.to("#app",{opacity:0,scale:.9,duration:.22,ease:"power2.in"},A1);
+if(!V){tl.to("#lshade",{opacity:1,duration:.3},A0);tl.to("#lshade",{opacity:0,duration:.05},A1+.6*0+.01);tl.to("#lshade",{opacity:1,duration:.05},A1+.07);
+  tl.fromTo("#ring",{opacity:0,scale:1.25},{opacity:1,scale:1,duration:.35,ease:"expo.out"},122.463);tl.to("#ring",{opacity:0,duration:.2},123.61-.1)}
+flash(9.907,0.55);flash(65.65,0.45);flash(102.353,0.6);flash(119.883,0.45);flash(136.24,0.55);flash(141.42,0.4);
+shake(8.687,14);shake(102.353,14);shake(119.883,10);shake(136.24,14);
+if(V){ // no text up: the logo grows into the empty panel
+  const busy=K.map(([ts,o])=>[ts[0],o]);busy.push([A0,A1+.2]);busy.sort((a,b)=>a[0]-b[0]);
+  busy.forEach(([,o],i)=>{const n=i+1<busy.length?busy[i+1][0]:D;if(n-o>.9){tl.to("#badge",{scale:1.9,y:230,duration:.4,ease:"back.out(1.4)"},o+.1);tl.to("#badge",{scale:1,y:0,duration:.22,ease:"power3.in"},n-.26)}})}
+const COLS=["y","s","o","g"],host=q("#caps");
+window.CAPS.forEach(([t0,t1,ws])=>{const w=document.createElement("div"),n=document.createElement("div");w.className="cap";n.className="cap-in";
+  ws.forEach(([x,c])=>{const s=document.createElement("span");s.textContent=x;if(c>=0)s.className=COLS[c];n.appendChild(s)});w.appendChild(n);host.appendChild(w);
+  tl.fromTo(w,{opacity:0,y:16},{opacity:1,y:0,duration:.16,ease:"power3.out"},t0);tl.to(w,{opacity:0,duration:.08},Math.max(t0+.2,t1-.06))});
+window.__timelines=window.__timelines||{};window.__timelines["schoolparents"]=tl})();</script>
+</div></body></html>
