@@ -87,6 +87,10 @@ per-session paths, so copy and adjust them).
 - When he says "like this school" and leaves a gap, insert the second clip there **with its own sound**, mute our
   music under it, and end on a full sentence. Reuse other shots from it as silent B-roll that matches the words.
 - `cut.py` / `stage.sh` are for vertical video; for 16:9 cut per segment (also avoids running out of memory).
+- **Vertical version of a 16:9 edit** (`projects/bold-cinema/school-long-vertical`): don't crop the finished video.
+  Top panel (0–760 px) holds the sign + text stacks and B-roll titles; a 1080×1160 window below holds Hassan or the
+  footage, cropped per shot around its subject. Captions at y 1530. Same map.js, voice, music and SFX timing. Put a
+  hook stack in the panel from 0.0 s.
 - Leave other schools' phone numbers / contact screens out of MSchool videos.
 
 ## Shared rules
