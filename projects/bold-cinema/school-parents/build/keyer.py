@@ -30,11 +30,14 @@ from PIL import ImageFilter
 wide=Image.open(R+"/shared/backgrounds/mschool-room-wide.png");tall=Image.open(R+"/shared/backgrounds/mschool-room-tall.png")
 def fit(im,W_,x,y,W,H):
     k=W_/im.width;b=im.resize((W_,round(im.height*k)),3).crop((x,y,x+W,y+H)).filter(ImageFilter.GaussianBlur(1.1));return b
-BH=fit(wide,2060,138,0,1920,1080)
-BV=fit(tall,1080,0,330,1080,1200)
+studio=Image.open(R+"/shared/backgrounds/mschool-studio.png").convert("RGB")
+VH=1060                                   # vertical window height: shows both shoulders
+BH=studio.resize((1920,1080),3)
+BV=BH.crop((800,20,1880,1080))
+XH,XV=250,-440                            # x of the keyed frame in each layout
 def place(bg,fr,sc,dx,W,H):
     k=Image.fromarray(grade(fr)).resize((round(w*sc),H),3);c=bg.copy()
     a=k.getchannel("A");sm=Image.new("L",(W//4,H//4));sm.paste(a.resize((k.width//4,H//4)).point(lambda v:int(v*.34)),((dx+20)//4,4))
     sh=sm.filter(ImageFilter.GaussianBlur(8)).resize((W,H));c.paste((60,38,24),(0,0),sh);c.paste(k,(dx,0),k);return c
-def horiz(o):return place(BH,o,1080/478,385,1920,1080)
-def vert(o):return place(BV,o,1200/478,-445,1080,1200)
+def horiz(o):return place(BH,o,1080/478,XH,1920,1080)
+def vert(o):return place(BV,o,VH/478,XV,1080,VH)

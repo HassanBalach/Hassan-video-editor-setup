@@ -66,28 +66,28 @@ base=open(R+"/projects/bold-cinema/school-long/public/index.html").read()
 TK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4be08a"/><path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#06281a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 def html(V):
     cid="schoolparentsv" if V else "schoolparents";WW,HH=(1080,1920) if V else (1920,1080)
-    st="".join(f'<div class="stack" id="K{i}">'+"".join(f'<div class="ln {"w tick" if c_=="T" else c_}" style="font-size:{(sv if V else sh)}px">{TK+"<span>"+x+"</span>" if c_=="T" else x}</div>' for x,c_,sh,sv in L)+"</div>\n" for i,(L,_,_) in enumerate(K))
+    st="".join(f'<div class="stack" id="K{i}">'+"".join(f'<div class="ln {"w tick" if c_=="T" else c_}" style="font-size:{(sv if V else round(sh*.8))}px">{TK+"<span>"+x+"</span>" if c_=="T" else x}</div>' for x,c_,sh,sv in L)+"</div>\n" for i,(L,_,_) in enumerate(K))
     rows="".join(f'<div class="row"><span class="k">{TK}{k}</span><b>{v_}</b></div>' for k,v_,_ in ROWS)
     typed="".join(f"<i>{ch if ch!=' ' else '&nbsp;'}</i>" for ch in "Roll no 27")
-    vid='<div id="cam"><div id="video-wrap"><video id="bg-video" class="clip" src="input-video.mp4" muted playsinline data-start="0" data-duration="%s" data-track-index="1"></video>%s</div></div>'%(D,"" if V else '<div id="ring"></div>')
-    layout='''#win{position:absolute;left:0;top:720px;width:1080px;height:1200px;overflow:hidden}
-#panel{position:absolute;left:0;right:0;top:0;height:720px;background:radial-gradient(ellipse 80% 75% at 50% 38%,#2350b4,rgba(20,42,98,0) 75%),#0d1838}
-#edge{position:absolute;left:0;right:0;top:716px;height:8px;background:#ffe11a}
-#badge{position:absolute;left:50%;margin-left:-140px;top:52px;width:260px;height:156px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center}#badge img{width:210px}
-.stack{left:0;right:0;top:216px;height:496px;align-items:center}.tick{width:600px}
+    vid='<div id="cam"><div id="video-wrap"><video id="bg-video" class="clip" src="input-video.mp4" muted playsinline data-start="0" data-duration="%s" data-track-index="1"></video>%s</div></div>'%(D,"")
+    layout='''#win{position:absolute;left:0;top:860px;width:1080px;height:1060px;overflow:hidden}
+#panel{position:absolute;left:0;right:0;top:0;height:860px;background:radial-gradient(ellipse 75% 70% at 50% 34%,#2350b4,rgba(20,42,98,0) 75%),repeating-linear-gradient(90deg,#142044 0 92px,#0a1230 92px 96px)}
+#edge{position:absolute;left:0;right:0;top:857px;height:6px;background:#6da0ff;box-shadow:0 0 26px 5px rgba(80,140,255,.85)}
+#badge{position:absolute;left:0;right:0;top:112px;text-align:center;font-family:"Outfit";font-weight:800;font-size:70px;letter-spacing:-2px;line-height:1;text-shadow:0 0 30px rgba(90,150,255,.95),0 0 70px rgba(60,120,255,.8)}#badge span{display:block;margin-top:10px;font-weight:600;font-size:30px;letter-spacing:10px;text-indent:10px;color:#bcd3ff}
+.stack{left:0;right:0;top:272px;height:564px;align-items:center}.tick{width:600px}
 #shade{position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(transparent,rgba(3,7,20,.85) 62%)}
 #caps{left:0;right:0;top:1530px;height:90px}.cap-in{font-size:64px}
-#app{left:140px;top:226px;width:800px;padding:18px 30px}#app .row{font-size:38px;padding:6px 0}#app .srch{font-size:38px;padding:12px 24px}#app .nm{font-size:42px;margin:12px 0 4px}#app .dm{font-size:22px}''' if V else '''#win{position:absolute;inset:0}
+#app{left:130px;top:284px;width:820px;padding:24px 34px}#app .row{font-size:42px;padding:9px 0}#app .srch{font-size:38px;padding:12px 24px}#app .nm{font-size:42px;margin:12px 0 4px}#app .dm{font-size:22px}''' if V else '''#win{position:absolute;inset:0}
 #shade{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(transparent,rgba(3,7,20,.86) 70%)}
-#lshade{position:absolute;left:0;top:0;bottom:0;width:1150px;background:linear-gradient(90deg,rgba(6,14,44,.74),rgba(6,14,44,.66) 55%,rgba(6,14,44,0));opacity:0}
-.stack{left:90px;top:360px;height:560px;align-items:flex-start}
+#lshade{position:absolute;left:0;top:0;bottom:0;width:1150px;background:linear-gradient(90deg,rgba(4,9,26,.14),rgba(4,9,26,.1) 55%,rgba(6,14,44,0));opacity:0}
+.stack{left:90px;top:372px;height:540px;align-items:flex-start}
 #caps{left:0;right:0;top:962px;height:80px}.cap-in{font-size:52px}
-#ring{position:absolute;left:14px;top:268px;width:486px;height:438px;border:9px solid #ffe11a;border-radius:22px;box-shadow:0 0 44px rgba(255,225,26,.8);opacity:0}
-#app{left:80px;top:336px;width:740px;padding:28px 38px}#app .row{font-size:44px;padding:10px 0}#app .srch{font-size:42px;padding:14px 28px}#app .nm{font-size:50px;margin:16px 0 8px}#app .dm{font-size:24px}'''
+#app{zoom:.86;left:104px;top:462px;width:690px;padding:28px 38px}#app .row{font-size:44px;padding:10px 0}#app .srch{font-size:42px;padding:14px 28px}#app .nm{font-size:50px;margin:16px 0 8px}#app .dm{font-size:24px}'''
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><style>
 @font-face{{font-family:"Spartan";src:url("fonts/LeagueSpartan-800.woff2") format("woff2");font-weight:800;font-display:block}}
 @font-face{{font-family:"Spartan";src:url("fonts/LeagueSpartan-900.woff2") format("woff2");font-weight:900;font-display:block}}
+@font-face{{font-family:"Outfit";src:url("fonts/Outfit.ttf") format("truetype");font-weight:100 900;font-display:block}}
 *{{box-sizing:border-box;margin:0}}html,body{{width:100%;height:100%;overflow:hidden;background:#000;font-family:"Spartan",sans-serif}}
 #root{{position:relative;width:100%;height:100%;overflow:hidden;background:#000;color:#fff}}
 #cam,#video-wrap{{position:absolute;inset:0}}video{{width:100%;height:100%;object-fit:cover;display:block}}
@@ -106,43 +106,42 @@ def html(V):
 </style></head><body>
 <div id="root" data-composition-id="{cid}" data-start="0" data-duration="{D}" data-fps="30" data-width="{WW}" data-height="{HH}">
 <div id="win">{vid}<div id="shade"></div></div>
-{'<div id="panel"></div><div id="edge"></div><div id="badge"><img src="logo.png" alt="" /></div>' if V else '<div id="lshade"></div>'}
+{'<div id="panel"></div><div id="edge"></div><div id="badge">MSchool<span>PAKISTAN</span></div>' if V else '<div id="lshade"></div>'}
 {st}<div id="app"><div class="srch">{typed}</div><div class="nm">Ali Raza<span class="dm">Sample student</span></div>{rows}</div>
 <div id="flash"></div><div id="caps"></div>
 <script src="vendor/gsap.min.js"></script><script src="captions.js"></script>
 <script>(function(){{
 const V={str(V).lower()},D={D},tl=gsap.timeline({{paused:true}}),q=s=>document.querySelector(s),qa=s=>Array.from(document.querySelectorAll(s));
 const K={json.dumps(stk)},CUTS={json.dumps([round(m[2],3) for m in M[1:]])};
-gsap.set("#video-wrap",{{transformOrigin:V?"540px 0px":"700px 0px"}});
+gsap.set("#video-wrap",{{transformOrigin:V?"540px 0px":"500px 0px"}});
 const cam=(t,s)=>tl.to("#video-wrap",{{scale:s,duration:.16,ease:"power4.out"}},t),drift=(a,b,s)=>{{if(b-a>.3)tl.to("#video-wrap",{{scale:s,duration:b-a,ease:"none"}},a)}};
 const shake=(t,a)=>tl.to("#cam",{{keyframes:[{{x:-a,duration:.04}},{{x:a,duration:.05}},{{x:-a/2,duration:.05}},{{x:0,duration:.05}}]}},t);
 const flash=(t,o)=>tl.fromTo("#flash",{{opacity:o}},{{opacity:0,duration:.4,ease:"power2.out",immediateRender:false}},t);
 const org=V?"50% 50%":"0% 50%";
 // camera: punch in on every stack line, push slowly between them, reset after each stack
-const ev=[[0,1.12]];
+const ev=[[0,V?1.08:1.11]];
 K.forEach(([ts,out],i)=>{{const L=qa("#K"+i+" .ln");
   L.forEach((e,j)=>{{gsap.set(e,{{transformOrigin:org}});if(ts[j]===0)tl.set(e,{{opacity:1}},0);
     tl.fromTo(e,ts[j]===0?{{opacity:1,y:0,scale:1.18}}:{{opacity:0,y:60,scale:1.25,filter:"blur(12px)"}},{{opacity:1,y:0,scale:1,filter:"blur(0px)",duration:.34,ease:"expo.out"}},ts[j]);
-    ev.push([ts[j]||.01,1.02+.04*(j+1)])}});
+    ev.push([ts[j]||.01,(V?1.0:1.02)+.03*(j+1)])}});
   tl.to(L,{{opacity:0,y:V?-30:0,x:V?0:-50,duration:.18,ease:"power2.in"}},out);ev.push([out+.05,1]);
   if(!V){{const p=i&&ts[0]-K[i-1][1]<.6,n=i+1<K.length&&K[i+1][0][0]-out<.6;if(ts[0]===0)tl.set("#lshade",{{opacity:1}},0);else if(!p)tl.to("#lshade",{{opacity:1,duration:.28}},ts[0]-.1);if(!n)tl.to("#lshade",{{opacity:0,duration:.25}},out)}}
 }});
 const A0={T(74.8)},A1={T(96.45)};
-ev.push([A0,1.05]);{"".join(f"ev.push([{T(x)},{1.06+.02*i:.2f}]);" for i,(*_,x) in enumerate(ROWS))}ev.push([A1,1]);
-ev.sort((a,b)=>a[0]-b[0]);ev.forEach(([t,s],i)=>{{cam(t,s);const n=i+1<ev.length?ev[i+1][0]:D;drift(t+.2,Math.min(n-.02,t+7),s+.03)}});
+ev.push([A0,1.03]);{"".join(f"ev.push([{T(x)},{1.03+.012*i:.3f}]);" for i,(*_,x) in enumerate(ROWS))}ev.push([A1,1]);
+ev.sort((a,b)=>a[0]-b[0]);ev.forEach(([t,s],i)=>{{cam(t,s);const n=i+1<ev.length?ev[i+1][0]:D;drift(t+.2,Math.min(n-.02,t+7),s+.02)}});
 // client story: the student search
 tl.fromTo("#app",{{opacity:0,scale:.8,y:60}},{{opacity:1,scale:1,y:0,duration:.45,ease:"expo.out"}},A0);
 qa("#app .srch i").forEach((e,i)=>tl.to(e,{{opacity:1,duration:.02}},{T(77.2)}+i*.13));
 tl.fromTo("#app .nm",{{opacity:0,x:-30}},{{opacity:1,x:0,duration:.3,ease:"power3.out"}},{T(82.4)});
 {json.dumps([T(x) for *_,x in ROWS])}.forEach((t,i)=>{{const e=qa("#app .row")[i];tl.to(e,{{opacity:1,duration:.2}},t);tl.fromTo([e.querySelector("b"),e.querySelector("svg")],{{opacity:0,scale:1.8}},{{opacity:1,scale:1,duration:.32,ease:"expo.out"}},t)}});
 tl.to("#app",{{opacity:0,scale:.9,duration:.22,ease:"power2.in"}},A1);
-if(!V){{tl.to("#lshade",{{opacity:1,duration:.3}},A0);tl.to("#lshade",{{opacity:0,duration:.05}},A1+.6*0+.01);tl.to("#lshade",{{opacity:1,duration:.05}},A1+.07);
-  tl.fromTo("#ring",{{opacity:0,scale:1.25}},{{opacity:1,scale:1,duration:.35,ease:"expo.out"}},{T(160.95)});tl.to("#ring",{{opacity:0,duration:.2}},{T(162.2)}-.1)}}
+if(!V){{tl.to("#lshade",{{opacity:1,duration:.3}},A0);tl.to("#lshade",{{opacity:0,duration:.05}},A1+.6*0+.01);tl.to("#lshade",{{opacity:1,duration:.05}},A1+.07);}}
 {"".join(f"flash({T(x)},{o_});" for x,o_ in ((20.9,.55),(97.6,.45),(138.4,.6),(158.0,.45),(181.0,.55),(186.4,.4)))}
 {"".join(f"shake({T(x)},{a});" for x,a in ((53.1,14),(138.4,14),(158.0,10),(181.0,14)))}
 if(V){{ // no text up: the logo grows into the empty panel
   const busy=K.map(([ts,o])=>[ts[0],o]);busy.push([A0,A1+.2]);busy.sort((a,b)=>a[0]-b[0]);
-  busy.forEach(([,o],i)=>{{const n=i+1<busy.length?busy[i+1][0]:D;if(n-o>.9){{tl.to("#badge",{{scale:1.9,y:230,duration:.4,ease:"back.out(1.4)"}},o+.1);tl.to("#badge",{{scale:1,y:0,duration:.22,ease:"power3.in"}},n-.26)}}}})}}
+  busy.forEach(([,o],i)=>{{const n=i+1<busy.length?busy[i+1][0]:D;if(n-o>.9){{tl.to("#badge",{{scale:1.7,y:250,duration:.4,ease:"back.out(1.4)"}},o+.1);tl.to("#badge",{{scale:1,y:0,duration:.22,ease:"power3.in"}},n-.26)}}}})}}
 const COLS=["y","s","o","g"],host=q("#caps");
 window.CAPS.forEach(([t0,t1,ws])=>{{const w=document.createElement("div"),n=document.createElement("div");w.className="cap";n.className="cap-in";
   ws.forEach(([x,c])=>{{const s=document.createElement("span");s.textContent=x;if(c>=0)s.className=COLS[c];n.appendChild(s)}});w.appendChild(n);host.appendChild(w);
@@ -153,7 +152,6 @@ for V,P,WK in((False,PH,W),(True,PV,WV)):
     os.makedirs(P+"/public",exist_ok=True);os.makedirs(WK,exist_ok=True)
     for d in("fonts","vendor"):shutil.copytree(R+"/shared/"+d,P+"/public/"+d,dirs_exist_ok=True)
     if not V:open(P+"/wide","w").close()
-    else:shutil.copy(R+"/shared/backgrounds/mschool-logo.png",P+"/public/logo.png")
     ww=wave.open(WK+"/voice_pro.wav","wb");ww.setnchannels(1);ww.setsampwidth(2);ww.setframerate(48000);ww.writeframes((np.clip(o,-1,1)*32767).astype(np.int16).tobytes());ww.close()
     json.dump(fx,open(P+"/sfx_events.json","w"));json.dump({str(i):x for i,(_,_,x) in enumerate(c)},open(P+"/captions.json","w"),indent=1);open(P+"/hide.json","w").write("[]")
     vt=S+"/virt";os.makedirs(vt,exist_ok=True);json.dump([[0,D]],open(vt+"/segments.json","w"));json.dump([{"i":i,"start":a,"end":b,"text":""} for i,(a,b,_) in enumerate(c)],open(vt+"/chunks.json","w"))

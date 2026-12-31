@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8" /><style>
 @font-face{font-family:"Spartan";src:url("fonts/LeagueSpartan-800.woff2") format("woff2");font-weight:800;font-display:block}
 @font-face{font-family:"Spartan";src:url("fonts/LeagueSpartan-900.woff2") format("woff2");font-weight:900;font-display:block}
+@font-face{font-family:"Outfit";src:url("fonts/Outfit.ttf") format("truetype");font-weight:100 900;font-display:block}
 *{box-sizing:border-box;margin:0}html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:"Spartan",sans-serif}
 #root{position:relative;width:100%;height:100%;overflow:hidden;background:#000;color:#fff}
 #cam,#video-wrap{position:absolute;inset:0}video{width:100%;height:100%;object-fit:cover;display:block}
@@ -16,18 +17,18 @@
 #app .srch{background:#fff;color:#12235c;border-radius:18px;line-height:1.1}#app .srch i{font-style:normal;opacity:0}
 #app .nm{font-weight:900;color:#ffe11a;opacity:0;line-height:1.1}#app .dm{color:#a9bdf0;font-weight:800;margin-left:14px}
 #app .row{display:flex;justify-content:space-between;align-items:center;border-top:2px solid rgba(120,155,255,.3);opacity:.28;line-height:1.15}#app .k{display:flex;align-items:center;gap:18px}#app b,#app .k svg{opacity:0}#app b{font-weight:900;color:#4be08a}
-#win{position:absolute;left:0;top:720px;width:1080px;height:1200px;overflow:hidden}
-#panel{position:absolute;left:0;right:0;top:0;height:720px;background:radial-gradient(ellipse 80% 75% at 50% 38%,#2350b4,rgba(20,42,98,0) 75%),#0d1838}
-#edge{position:absolute;left:0;right:0;top:716px;height:8px;background:#ffe11a}
-#badge{position:absolute;left:50%;margin-left:-140px;top:52px;width:260px;height:156px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center}#badge img{width:210px}
-.stack{left:0;right:0;top:216px;height:496px;align-items:center}.tick{width:600px}
+#win{position:absolute;left:0;top:860px;width:1080px;height:1060px;overflow:hidden}
+#panel{position:absolute;left:0;right:0;top:0;height:860px;background:radial-gradient(ellipse 75% 70% at 50% 34%,#2350b4,rgba(20,42,98,0) 75%),repeating-linear-gradient(90deg,#142044 0 92px,#0a1230 92px 96px)}
+#edge{position:absolute;left:0;right:0;top:857px;height:6px;background:#6da0ff;box-shadow:0 0 26px 5px rgba(80,140,255,.85)}
+#badge{position:absolute;left:0;right:0;top:112px;text-align:center;font-family:"Outfit";font-weight:800;font-size:70px;letter-spacing:-2px;line-height:1;text-shadow:0 0 30px rgba(90,150,255,.95),0 0 70px rgba(60,120,255,.8)}#badge span{display:block;margin-top:10px;font-weight:600;font-size:30px;letter-spacing:10px;text-indent:10px;color:#bcd3ff}
+.stack{left:0;right:0;top:272px;height:564px;align-items:center}.tick{width:600px}
 #shade{position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(transparent,rgba(3,7,20,.85) 62%)}
 #caps{left:0;right:0;top:1530px;height:90px}.cap-in{font-size:64px}
-#app{left:140px;top:226px;width:800px;padding:18px 30px}#app .row{font-size:38px;padding:6px 0}#app .srch{font-size:38px;padding:12px 24px}#app .nm{font-size:42px;margin:12px 0 4px}#app .dm{font-size:22px}
+#app{left:130px;top:284px;width:820px;padding:24px 34px}#app .row{font-size:42px;padding:9px 0}#app .srch{font-size:38px;padding:12px 24px}#app .nm{font-size:42px;margin:12px 0 4px}#app .dm{font-size:22px}
 </style></head><body>
 <div id="root" data-composition-id="schoolparentsv" data-start="0" data-duration="146.733" data-fps="30" data-width="1080" data-height="1920">
 <div id="win"><div id="cam"><div id="video-wrap"><video id="bg-video" class="clip" src="input-video.mp4" muted playsinline data-start="0" data-duration="146.733" data-track-index="1"></video></div></div><div id="shade"></div></div>
-<div id="panel"></div><div id="edge"></div><div id="badge"><img src="logo.png" alt="" /></div>
+<div id="panel"></div><div id="edge"></div><div id="badge">MSchool<span>PAKISTAN</span></div>
 <div class="stack" id="K0"><div class="ln w" style="font-size:120px">Be</div><div class="ln y" style="font-size:220px">Honest</div></div>
 <div class="stack" id="K1"><div class="ln w" style="font-size:170px">200, 300</div><div class="ln y" style="font-size:170px">400, 500</div><div class="ln w" style="font-size:120px">Children</div></div>
 <div class="stack" id="K2"><div class="ln w" style="font-size:120px">Know</div><div class="ln y" style="font-size:165px">Everything?</div></div>
@@ -56,36 +57,35 @@
 <script>(function(){
 const V=true,D=146.733,tl=gsap.timeline({paused:true}),q=s=>document.querySelector(s),qa=s=>Array.from(document.querySelectorAll(s));
 const K=[[[0, 0], 1.93], [[2.087, 3.087, 4.387], 5.967], [[6.187, 6.887], 8.167], [[8.687], 9.767], [[11.653, 12.953, 15.753], 16.933], [[17.753, 21.383, 25.12], 27.2], [[27.353, 28.553, 32.253], 35.32], [[41.293, 42.193], 45.013], [[65.05, 65.65], 67.43], [[71.867, 74.467], 75.797], [[76.013, 77.803, 81.76], 83.69], [[83.96, 85.03, 85.63], 86.81], [[90.7, 91.5, 92.8], 94.807], [[95.94, 97.54], 100.52], [[100.853, 101.753, 102.353], 106.45], [[106.68, 108.68, 110.03], 111.16], [[112.83, 113.43, 114.83], 116.91], [[117.483, 119.883, 120.583], 122.263], [[123.71, 125.807, 126.707], 127.487], [[130.433, 131.733, 132.933, 133.833], 134.963], [[135.14, 136.24], 137.82], [[140.42, 141.42, 145.0], 147.733]],CUTS=[1.967, 9.867, 11.433, 19.933, 24.4, 27.233, 33.5, 35.367, 36.933, 41.033, 43.533, 45.2, 47.267, 57.0, 57.967, 58.567, 59.5, 62.833, 64.9, 68.867, 75.833, 77.633, 78.8, 83.8, 84.9, 90.6, 93.767, 94.867, 95.8, 100.633, 104.9, 106.5, 108.5, 116.933, 122.333, 123.6, 125.767, 127.5, 130.333, 133.733, 135.0, 140.2, 144.8];
-gsap.set("#video-wrap",{transformOrigin:V?"540px 0px":"700px 0px"});
+gsap.set("#video-wrap",{transformOrigin:V?"540px 0px":"500px 0px"});
 const cam=(t,s)=>tl.to("#video-wrap",{scale:s,duration:.16,ease:"power4.out"},t),drift=(a,b,s)=>{if(b-a>.3)tl.to("#video-wrap",{scale:s,duration:b-a,ease:"none"},a)};
 const shake=(t,a)=>tl.to("#cam",{keyframes:[{x:-a,duration:.04},{x:a,duration:.05},{x:-a/2,duration:.05},{x:0,duration:.05}]},t);
 const flash=(t,o)=>tl.fromTo("#flash",{opacity:o},{opacity:0,duration:.4,ease:"power2.out",immediateRender:false},t);
 const org=V?"50% 50%":"0% 50%";
 // camera: punch in on every stack line, push slowly between them, reset after each stack
-const ev=[[0,1.12]];
+const ev=[[0,V?1.08:1.11]];
 K.forEach(([ts,out],i)=>{const L=qa("#K"+i+" .ln");
   L.forEach((e,j)=>{gsap.set(e,{transformOrigin:org});if(ts[j]===0)tl.set(e,{opacity:1},0);
     tl.fromTo(e,ts[j]===0?{opacity:1,y:0,scale:1.18}:{opacity:0,y:60,scale:1.25,filter:"blur(12px)"},{opacity:1,y:0,scale:1,filter:"blur(0px)",duration:.34,ease:"expo.out"},ts[j]);
-    ev.push([ts[j]||.01,1.02+.04*(j+1)])});
+    ev.push([ts[j]||.01,(V?1.0:1.02)+.03*(j+1)])});
   tl.to(L,{opacity:0,y:V?-30:0,x:V?0:-50,duration:.18,ease:"power2.in"},out);ev.push([out+.05,1]);
   if(!V){const p=i&&ts[0]-K[i-1][1]<.6,n=i+1<K.length&&K[i+1][0][0]-out<.6;if(ts[0]===0)tl.set("#lshade",{opacity:1},0);else if(!p)tl.to("#lshade",{opacity:1,duration:.28},ts[0]-.1);if(!n)tl.to("#lshade",{opacity:0,duration:.25},out)}
 });
 const A0=45.3,A1=64.843;
-ev.push([A0,1.05]);ev.push([57.17,1.06]);ev.push([58.667,1.08]);ev.push([59.72,1.10]);ev.push([61.42,1.12]);ev.push([63.093,1.14]);ev.push([A1,1]);
-ev.sort((a,b)=>a[0]-b[0]);ev.forEach(([t,s],i)=>{cam(t,s);const n=i+1<ev.length?ev[i+1][0]:D;drift(t+.2,Math.min(n-.02,t+7),s+.03)});
+ev.push([A0,1.03]);ev.push([57.17,1.030]);ev.push([58.667,1.042]);ev.push([59.72,1.054]);ev.push([61.42,1.066]);ev.push([63.093,1.078]);ev.push([A1,1]);
+ev.sort((a,b)=>a[0]-b[0]);ev.forEach(([t,s],i)=>{cam(t,s);const n=i+1<ev.length?ev[i+1][0]:D;drift(t+.2,Math.min(n-.02,t+7),s+.02)});
 // client story: the student search
 tl.fromTo("#app",{opacity:0,scale:.8,y:60},{opacity:1,scale:1,y:0,duration:.45,ease:"expo.out"},A0);
 qa("#app .srch i").forEach((e,i)=>tl.to(e,{opacity:1,duration:.02},47.577+i*.13));
 tl.fromTo("#app .nm",{opacity:0,x:-30},{opacity:1,x:0,duration:.3,ease:"power3.out"},52.777);
 [57.17, 58.667, 59.72, 61.42, 63.093].forEach((t,i)=>{const e=qa("#app .row")[i];tl.to(e,{opacity:1,duration:.2},t);tl.fromTo([e.querySelector("b"),e.querySelector("svg")],{opacity:0,scale:1.8},{opacity:1,scale:1,duration:.32,ease:"expo.out"},t)});
 tl.to("#app",{opacity:0,scale:.9,duration:.22,ease:"power2.in"},A1);
-if(!V){tl.to("#lshade",{opacity:1,duration:.3},A0);tl.to("#lshade",{opacity:0,duration:.05},A1+.6*0+.01);tl.to("#lshade",{opacity:1,duration:.05},A1+.07);
-  tl.fromTo("#ring",{opacity:0,scale:1.25},{opacity:1,scale:1,duration:.35,ease:"expo.out"},122.463);tl.to("#ring",{opacity:0,duration:.2},123.61-.1)}
+if(!V){tl.to("#lshade",{opacity:1,duration:.3},A0);tl.to("#lshade",{opacity:0,duration:.05},A1+.6*0+.01);tl.to("#lshade",{opacity:1,duration:.05},A1+.07);}
 flash(9.907,0.55);flash(65.65,0.45);flash(102.353,0.6);flash(119.883,0.45);flash(136.24,0.55);flash(141.42,0.4);
 shake(8.687,14);shake(102.353,14);shake(119.883,10);shake(136.24,14);
 if(V){ // no text up: the logo grows into the empty panel
   const busy=K.map(([ts,o])=>[ts[0],o]);busy.push([A0,A1+.2]);busy.sort((a,b)=>a[0]-b[0]);
-  busy.forEach(([,o],i)=>{const n=i+1<busy.length?busy[i+1][0]:D;if(n-o>.9){tl.to("#badge",{scale:1.9,y:230,duration:.4,ease:"back.out(1.4)"},o+.1);tl.to("#badge",{scale:1,y:0,duration:.22,ease:"power3.in"},n-.26)}})}
+  busy.forEach(([,o],i)=>{const n=i+1<busy.length?busy[i+1][0]:D;if(n-o>.9){tl.to("#badge",{scale:1.7,y:250,duration:.4,ease:"back.out(1.4)"},o+.1);tl.to("#badge",{scale:1,y:0,duration:.22,ease:"power3.in"},n-.26)}})}
 const COLS=["y","s","o","g"],host=q("#caps");
 window.CAPS.forEach(([t0,t1,ws])=>{const w=document.createElement("div"),n=document.createElement("div");w.className="cap";n.className="cap-in";
   ws.forEach(([x,c])=>{const s=document.createElement("span");s.textContent=x;if(c>=0)s.className=COLS[c];n.appendChild(s)});w.appendChild(n);host.appendChild(w);
