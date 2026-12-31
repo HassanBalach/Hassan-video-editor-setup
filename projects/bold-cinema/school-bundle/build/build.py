@@ -7,6 +7,8 @@ M=[];t=0
 for s,n in SEG:M.append((s,s+n/30,t));t+=n/30
 D=round(t,3)
 def T(x):
+    if x>1000:  # +1000 = second use of a source time (the full line at the end)
+        x-=1000;return round(next(o+x-a for a,b,o in reversed(M) if a<=x<=b),3)
     for a,b,o in M:
         if a<=x<=b:return round(o+x-a,3)
     c=[(a-x,o) for a,b,o in M if a>x];return round(min(c)[1],3) if c else D
@@ -16,11 +18,11 @@ o=[]
 for s,n in SEG:
     x=v[int(s*48000):int(s*48000)+n*1600].copy();x=np.pad(x,(0,n*1600-len(x)));x[:480]*=np.linspace(0,1,480);x[-720:]*=np.linspace(1,0,720);o.append(x)
 o=np.concatenate(o)
-C=[(97.94,100.43,"So who will get this [bundle]?"),(101.02,104.83,"Schools with a strength below [500]."),(106.9,108.58,"And that too, [free] [of] [cost]."),
+C=[(97.94,100.43,"So who will get this [bundle]?"),(101.02,104.83,"Schools with a strength below [500]."),(106.4,108.58,"And that too, [free] [of] [cost]."),
 (3.95,6.71,"If you're a [small] [school] owner"),(6.99,9.21,"with 200 or [300] students,"),(9.98,13.08,"or close to [400], and you want to [grow],"),(13.36,16.1,"but you're thinking and feel [stuck]:"),(16.66,18.88,"what should we do"),(19.21,22.22,"to [empower] ourselves,"),(22.49,25.2,"build a [system] in our schools"),(25.2,28.18,"and reach a [prominent] position?"),(29.03,30.35,"Then this video is for [you]."),
-(30.76,32.36,"[MSchool] [Pakistan],"),(32.81,36.82,"in 2027, for [5] schools like these,"),(37.53,38.55,"will [empower] them"),(39.07,41.61,"by giving them [all] its systems:"),(41.87,44.73,"the [School] [Management] System"),(45.04,46.2,"of MSchool Pakistan,"),(46.2,48.44,"along with a [parent] [app],"),(49.04,51.66,"then [interactive] versions of the books."),(51.98,57.3,"The software installs on the [parents'] mobile phones,"),(57.3,63.08,"so they can teach their children the [same] [books] on their phone."),(65.0,69.33,"They'll also give you the [attendance] system,"),(69.69,73.82,"and make you part of a [group] where school owners"),(74.08,76.85,"are already using our [systems]"),(77.08,80.38,"and [growing] themselves."),
+(30.76,32.36,"[MSchool] [Pakistan],"),(32.81,36.82,"in 2027, for [5] schools like these,"),(37.53,38.55,"will [empower] them"),(39.07,41.61,"by giving them [all] its systems:"),(41.87,44.73,"the [School] [Management] System"),(45.04,46.2,"of MSchool Pakistan,"),(46.2,48.44,"along with a [parent] [app],"),(49.04,51.66,"then [interactive] versions of the books."),(51.98,57.3,"The software installs on the [parents'] mobile phones,"),(57.3,63.08,"so they can teach their children the [same] [books] on their phone."),(63.7,65.0,"And third and fourth,"),(65.0,69.33,"they'll also give you the [attendance] system,"),(69.69,73.82,"and make you part of a [group] where school owners"),(74.08,76.85,"are already using our [systems]"),(77.08,80.38,"and [growing] themselves."),
 (81.84,84.6,"They have [grown], and today, Alhamdulillah,"),(84.6,88.4,"they hold such a [position] in the market"),(88.65,92.44,"that if their [name] isn't mentioned in their area,"),(92.69,95.63,"I think [education] there is incomplete."),
-(109.17,110.91,"So now write [Bundle]."),(111.2,112.73,"My team and I"),(113.49,116.72,"will talk to you later on.")]
+(1105.25,1108.6,"So if you want it, and that too [free] [of] [cost],"),(109.17,110.91,"then write [Bundle] now."),(111.2,112.73,"My team and I"),(113.49,116.75,"will talk to you on [Messenger] later on,"),(116.97,118.4,"about [what] to do next.")]
 c=sorted((T(a),round(T(a)+min(b,next(e for s,e,_ in M if s<=a<=e) if False else b)-a,3),x) for a,b,x in C)
 c=[(a,min(b,D),x) for a,b,x in c]
 # fix ends that cross a cut
@@ -45,6 +47,7 @@ K=[([("Who gets","w",140,135),("This","w",120,120),("Bundle?","y",190,200)],[-1,
 ([("They","w",120,130),("Have grown","g",136,146)],[82.0,82.8],84.6),
 ([("Position","w",140,150),("In the","w",110,120),("Market","y",200,215)],[85.4,86.6,87.2],89.15),
 ([("Education","s",138,165),("Incomplete","o",130,155),("Without them","w",92,108)],[92.8,94.4,95.0],95.7),
+([("Free","g",290,300),("Of cost","w",150,150)],[1107.2,1107.9],1108.88),
 ([("Write","w",140,150),("\"Bundle\"","y",185,215),("We'll contact you","g",76,96)],[109.3,110.1,113.6],999)]
 stk=[];fx=[[0.02,"whoosh",.7],[.05,"hit",.5]]
 for L,ts,out in K:
