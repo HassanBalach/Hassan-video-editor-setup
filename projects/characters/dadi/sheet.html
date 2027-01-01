@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Outfit;src:url(../../../shared/fonts/Outfit.ttf);font-weight:100 900}
+body{margin:0;width:1920px;height:1080px;background:#FBF3E1;position:relative;overflow:hidden}canvas{position:absolute;inset:0}
+.l{position:absolute;top:1000px;width:360px;margin-left:-180px;text-align:center;font:600 34px Outfit;color:#1F2A44}</style>
+<div id="labels"></div><script type="module">
+import {THREE,createSani,addLights,shadowFloor} from '../sani/character.js';
+import {createDadi} from './character.js';
+import {createAbbu} from '../abbu/character.js';
+const q=new URLSearchParams(location.search),W=1920,H=1080,r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(r.domElement);
+const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(13.4,W/H,1,100);addLights(s,{size:7});s.add(shadowFloor());
+const P=(f,x,z,ry,p,m)=>{const k=f();k.setPose(p).setFeeling(m);k.group.position.set(x,0,z);k.group.rotation.y=ry;s.add(k.group);return k;};
+P(createDadi,-4.25,0,0,'relaxed','normal');P(createDadi,-2.70,0,Math.PI/2,'relaxed','normal');P(createDadi,-.80,0,0,'hug','happy');
+P(createAbbu,1.45,-.35,.10,'relaxed','normal').lookAt(.15,-.15);P(createDadi,2.97,.1,0,'relaxed','happy');const k=P(createSani,4.38,.25,-.14,'relaxed','happy');k.joints.head.rotation.set(-.05,-.10,.05);k.lookAt(-.4,.2);
+const L=[['Front',-4.25],['Side',-2.70],['Happy',-.80],['Family',2.95]],cy=2.12,z=q.get('zoom');
+c.position.set(0,cy+.9,24.6);c.lookAt(0,cy,0);if(z){const [x,y,f]=z.split(',').map(Number);c.fov=f;c.position.set(x,y+.3,24.6);c.lookAt(x,y,0);}c.updateProjectionMatrix();c.updateMatrixWorld();
+if(!z)for(const [n,x] of L){const v=new THREE.Vector3(x,0,0).project(c),e=document.createElement('div');e.className='l';e.textContent=n;e.style.left=(v.x*.5+.5)*W+'px';document.getElementById('labels').appendChild(e);}
+await document.fonts.ready;r.render(s,c);window.ready=true;
+</script>
+
