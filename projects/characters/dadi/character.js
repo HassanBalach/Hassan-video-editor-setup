@@ -159,9 +159,10 @@ export function createDadi(){
 
   J.glasses.traverse(o=>{o.castShadow=false;});
   /* mouth: rebuilt from numbers, always sits on the face */
+  const wipe=g=>{g.traverse(o=>{if(o.geometry)o.geometry.dispose();});g.clear();};
   const mouth=new THREE.Group();head.add(mouth);
   function buildMouth({w=.1,open=0,smile=0,teeth=0,tongue=0,lip=.016,drop=0,y=0}){
-    mouth.clear(); const jaw=drop||open*.78,N=40,up=[],lo=[],cy=MOUTH_Y+y;
+    wipe(mouth); const jaw=drop||open*.78,N=40,up=[],lo=[],cy=MOUTH_Y+y;
     for(let i=0;i<=N;i++){const u=i/N*2-1,x=u*w,k=Math.sqrt(Math.max(0,1-u*u)),c=smile*(u*u); // corner lift
       up.push([x,cy+c+open*.22*k+.006*(1-Math.abs(u))]); lo.push([x,cy+c-open*.78*k]);}
     const P=(x,y,o)=>{const yy=y>cy?y:cy+(y-cy)*.35,p=facePoint(x,yy,o);p.y+=y-yy;return p;};  // follow the opened jaw
@@ -186,14 +187,15 @@ export function createDadi(){
   function lids(){ const r=Math.PI/180; for(const e of eyes){const u=mix(feel.up,-28,blinkV),l=mix(feel.lo,28,blinkV); e.up.rotation.x=-u*r; e.lo.rotation.x=l*r; e.upG.rotation.z=-(feel.lidTilt||0)*e.s; } }
   const api={group:root,joints:J,
     setMouth(s){buildMouth(typeof s==='string'?MOUTHS[s]:s);return api;},
-    setFeeling(n){feel=FEEL[n];api.setMouth(feel.m);for(const b of brows){b.g.clear();const up=(feel.one&&b.s>0?feel.one:0),pts=[],N=8;
+    FEEL:null,MOUTHS,POSES:null,
+    setFeeling(n){feel=typeof n==='string'?FEEL[n]:n;api.setMouth(feel.mouth||feel.m);for(const b of brows){wipe(b.g);const up=(feel.one&&b.s>0?feel.one:0),pts=[],N=8;
         for(let i=0;i<=N;i++){const t=i/N,x=mix(.075,.385,t)*b.s,y=.272+feel.y+up+feel.tilt*(1-2*t)+feel.arch*Math.sin(Math.PI*Math.min(1,t*1.05))-.03*t*t;pts.push(facePoint(x,y,.03));}
         rope(b.g,pts,[.014,.021,.020,.014,.007],M.brow,{seg:36,sides:16});}
-      for(const e of eyes){const k=feel.iris;e.ir.geometry=cap(.1505,.70*k);e.pu.geometry=cap(.1525,.43*k);} lids(); const l=feel.look||[0,0];api.lookAt(...l);return api;},
+      for(const e of eyes){const k=feel.iris;if(e.k===k)continue;e.k=k;e.ir.geometry.dispose();e.pu.geometry.dispose();e.ir.geometry=cap(.1505,.70*k);e.pu.geometry=cap(.1525,.43*k);} lids(); const l=feel.look||[0,0];api.lookAt(...l);return api;},
     lookAt(x,y){for(const e of eyes)e.look.rotation.set(-y*.6,x*.6-.20*e.s*.75,0);return api;},   // -1..1, x+ = his left
     blink(v){blinkV=clamp(v);lids();return api;},
     holdItem(o,hand='R'){const p=J['palm'+hand];p.clear();if(o)p.add(o);return api;},
-    setPose(n){const P=POSES[n];for(const k of['neck','head','torso','hips','shoulderL','shoulderR','elbowL','elbowR','wristL','wristR','hipL','hipR','kneeL','kneeR'])J[k].rotation.set(...(P[k]||[0,0,0]));
+    setPose(n){const P=typeof n==='string'?POSES[n]:n;for(const k of['neck','head','torso','hips','shoulderL','shoulderR','elbowL','elbowR','wristL','wristR','hipL','hipR','kneeL','kneeR'])J[k].rotation.set(...(P[k]||[0,0,0]));
       const b=P.lift||0;J.shoulderL.position.y=J.shoulderR.position.y=.85+b;
       for(const h of['L','R']){const s=h==='L'?1:-1;J['fingers'+h].forEach((f,i)=>f.rotation.set((1.4-i)*-(P.spread??.05),0,-s*(P.curl??.22)));J['thumb'+h].rotation.set(-(P.spread??.05)*2.2,0,-s*.2);}return api;}};
   const POSES={
@@ -203,6 +205,13 @@ export function createDadi(){
     sad:{torso:[.09,0,0],neck:[.16,0,0],head:[.10,0,.05],lift:-.06,shoulderL:[-.10,0,.07],shoulderR:[-.08,0,-.20],elbowL:[-.12,0,-.04],elbowR:[-.10,0,0],curl:.3},
     thinking:{head:[0,.12,-.06],shoulderL:[-.55,0,.10],elbowL:[-2.15,0,-.45],wristL:[0,0,0],shoulderR:[0,0,-.24],elbowR:[-.2,0,0],curl:.5},
     wave:{shoulderL:[0,0,1.0],elbowL:[-.2,0,1.5],wristL:[0,-1.5,0],shoulderR:[.02,0,-.24],elbowR:[-.16,0,.02],spread:.16,curl:0}};
+  // reach(hand, [x,y,z] in chest space, [elbow direction]) bends the arm so the palm gets there
+  api.reach=(h,t,pole)=>{const s=h==='L'?1:-1,A=.42,B=.55,sh=J['shoulder'+h],T=V(...t).sub(sh.position),d=Math.min(A+B-.004,Math.max(.2,T.length())),th=Math.PI-Math.acos(clamp((A*A+B*B-d*d)/(2*A*B),-1,1));
+    const a=V(0,-A-B*Math.cos(th),B*Math.sin(th)).normalize(),dn=V(0,-1,0),b=dn.clone().addScaledVector(a,-dn.dot(a));if(b.length()<1e-4)b.set(0,0,-1);b.normalize();
+    const a2=T.normalize(),p=pole?V(...pole):V(.55*s,-.7,-.35),b2=p.addScaledVector(a2,-p.dot(a2)).normalize();
+    const m=new THREE.Matrix4().makeBasis(a,b,a.clone().cross(b)),m2=new THREE.Matrix4().makeBasis(a2,b2,a2.clone().cross(b2));
+    sh.quaternion.setFromRotationMatrix(m2.multiply(m.transpose()));J['elbow'+h].rotation.set(-th,0,0);return api;};
+  api.FEEL=FEEL;api.POSES=POSES;
   api.setPose('relaxed').setFeeling('normal');
   return api;
 }
