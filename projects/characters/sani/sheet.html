@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Outfit;src:url(../../../shared/fonts/Outfit.ttf);font-weight:100 900}
+body{margin:0;width:1920px;height:1080px;background:#FBF3E1;position:relative;overflow:hidden}canvas{position:absolute;inset:0}
+.l{position:absolute;top:992px;width:300px;margin-left:-150px;text-align:center;font:600 34px Outfit;color:#1F2A44}</style>
+<div id="labels"></div><script type="module">
+import {THREE,createSani,addLights,shadowFloor} from './character.js';
+const q=new URLSearchParams(location.search),W=1920,H=1080,r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.setSize(W,H);r.setPixelRatio(+(q.get('dpr')||1));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(r.domElement);
+const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(10,W/H,1,100);addLights(s,{size:5.2});
+s.add(shadowFloor());
+const X=[-2.72,-.92,.92,2.75],set=[['Front',0,'relaxed','normal'],['Side',Math.PI/2*.999,'relaxed','normal'],['Shocked',0,'shocked','shocked'],['Sad',0,'sad','sad']];
+const test=q.get('test');const z=q.get('zoom'),cy=1.66;c.position.set(0,cy+.9,24.6);c.lookAt(0,cy,0);
+if(test){const T=[['happy','wave'],['thinking','thinking'],['normal','relaxed','A'],['normal','relaxed','E'],['normal','relaxed','O'],['normal','relaxed','M'],['normal','relaxed','F'],['normal','relaxed',0,1]];T.forEach(([f,p,m,b],i)=>{const k=createSani();k.setPose(p).setFeeling(f);if(m)k.setMouth(m);if(b){k.blink(1).openBag(1);}k.group.scale.setScalar(.75);k.group.position.x=-3.45+i*.99;s.add(k.group);});}else set.forEach(([n,ry,p,f],i)=>{const k=createSani();k.setPose(p).setFeeling(f);k.group.position.x=X[i];k.group.rotation.y=ry;s.add(k.group);});
+if(z){const [x,y,f]=z.split(',').map(Number);c.fov=f;c.position.set(x,y+.3,24.6);c.lookAt(x,y,0);}c.updateProjectionMatrix();c.updateMatrixWorld();
+if(!z&&!test)set.forEach(([n],i)=>{const v=new THREE.Vector3(X[i],0,0).project(c),d=document.createElement('div');d.className='l';d.textContent=n;d.style.left=(v.x*.5+.5)*W+'px';document.getElementById('labels').appendChild(d);});
+await document.fonts.ready;r.render(s,c);window.ready=true;
+</script>
