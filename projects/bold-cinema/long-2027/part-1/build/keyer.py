@@ -1,6 +1,6 @@
 import sys,subprocess,numpy as np,os
 from PIL import Image
-from scipy.ndimage import gaussian_filter,maximum_filter
+from scipy.ndimage import gaussian_filter,maximum_filter,minimum_filter,gaussian_filter as gf
 R="/home/user/hassan-video-editor-setup";S="/tmp/claude-0/s/856850478583/scratchpad/long/e1";RAW=R+"/work/long2027/p1.mp4"
 _a=sys.argv;sys.argv=["x",RAW,"/tmp/none.png"]
 src=open(R+"/scripts/greenscreen.py").read();src=src[:src.index("dec = subprocess")].replace("os.path.abspath(__file__)",f"'{R}/scripts/greenscreen.py'")
@@ -11,7 +11,14 @@ def frame(f):
     """float rgb -> rgba uint8 (h+PAD): choked matte, clean edge colour, rounded hair top"""
     al=matte(f);wide=maximum_filter(P,13);al=np.minimum(al,np.clip(wide*2.2-.1,0,1))
     al=np.clip((gaussian_filter(al,.9)-.42)/.5,0,1)
-    c=despill(f);core=(al>.98).astype(np.float32);core=(gaussian_filter(core,1.2)>.93).astype(np.float32)
+    # inside the body nothing may be see-through: green reflections in the glasses are not background
+    inside=np.clip((gaussian_filter(minimum_filter(P,11),1.2)-.55)/.4,0,1);al=np.maximum(al,inside)
+    k=(f[...,1]-f[...,0])/(f[...,1]+12);rf=np.clip((gaussian_filter(k,.8)-.02)/.10,0,1)*inside          # where a lens mirrors the screen
+    c=despill(f)
+    if rf.max()>.05:                                                                                # calm it: nearby skin colour, own light and shadow
+        rf=np.clip(gaussian_filter(maximum_filter(rf,5),1.4),0,1);q=(1-rf)*inside+1e-3;sk=np.dstack([gaussian_filter(c[...,i]*q,9)/gaussian_filter(q,9) for i in range(3)])
+        lu=c.mean(-1);d=np.clip(lu/(gaussian_filter(lu,8)+1),.45,1.25);t=sk*d[...,None];c=c*(1-.72*rf[...,None])+t*(.72*rf[...,None])
+    core=(al>.98).astype(np.float32);core=(gaussian_filter(core,1.2)>.93).astype(np.float32)
     d=gaussian_filter(core,3)+1e-4;inner=np.dstack([gaussian_filter(c[...,i]*core,3)/d for i in range(3)])
     m=(1-core)*np.clip(d*8,0,1);c=c*(1-m[...,None])+inner*m[...,None]
     o=np.dstack([c,al*255])
