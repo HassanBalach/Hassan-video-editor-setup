@@ -19,3 +19,7 @@ projects/*/*/.hyperframes/
 /*.plugin
 /*.zip
 projects/*/*/public/*.mp4
+# projects with parts (projects/<style>/<name>/part-N/)
+projects/**/public/*.mp4
+projects/**/public/fonts/
+projects/**/public/vendor/
