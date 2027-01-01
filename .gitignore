@@ -25,3 +25,4 @@ projects/**/public/fonts/
 projects/**/public/vendor/
 projects/**/.render_hf.*/
 projects/**/work-*/
+/part_*.mp4
