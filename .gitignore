@@ -23,3 +23,5 @@ projects/*/*/public/*.mp4
 projects/**/public/*.mp4
 projects/**/public/fonts/
 projects/**/public/vendor/
+projects/**/.render_hf.*/
+projects/**/work-*/
