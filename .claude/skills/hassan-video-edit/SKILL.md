@@ -93,6 +93,20 @@ per-session paths, so copy and adjust them).
   hook stack in the panel from 0.0 s.
 - Leave other schools' phone numbers / contact screens out of MSchool videos.
 
+### Every thought must be complete (Hassan's feedback on the 2027 long video)
+His words: it shows that clips were stuck together; some ideas don't attach to the next one. Clean audio cuts are not enough.
+- **Cut by idea, not by line.** Before cutting, write each idea as: setup -> point -> result. Keep all of it or remove all of it.
+- **Never end a part on an open problem.** Part 7 stopped at "now I must earn for my wife and children" because the answer
+  (16:01-16:29, "I'll work hard and try before graduation, people will say be like us") was dropped together with a sensitive bit.
+  If a sensitive bit sits in the middle, remove only that bit and keep the conclusion.
+- **Check the first words after every jump.** "It's not like that", "so", "if someone heard it", "that thing" need the sentence before them.
+  Part 5 jumped from "today I understand" to "if someone heard one thing" without the advice idea in between (9:11-9:31).
+- **Read the kept text only, top to bottom**, without the removed lines, before keying. Every join must make sense to a stranger.
+  Then list the joins that jump over more than ~5 s and show Hassan those joins when he approves the script.
+- **If a jump can't be avoided, bridge it on purpose:** a short title card, a new place, or ask him to record one linking sentence.
+- **Joined video:** parts need a small breath (about 0.4-0.6 s) and a clear chapter change between topics, not a hard jump.
+- After the render, listen across every join in the *full* video for meaning, not only for clipped words.
+
 ## Shared rules
 
 - B-roll: stock sites (Pexels, Pixabay, YouTube, Wikimedia, archive.org) are blocked from cloud sessions, so
